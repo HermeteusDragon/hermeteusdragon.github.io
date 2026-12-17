@@ -264,6 +264,14 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s ease, col
 .banner .info small { color: var(--muted); font-size: 12px; }
 .banner .info .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .banner .info { display: flex; flex-direction: column; gap: 2px; }
+/* Juegos de navegador: el banner es un botón que abre la ventana de juego */
+button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; padding: 0; position: relative; }
+.banner .jugar-aqui { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; background: var(--accent, #7c5cff); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+/* Ventana de juego: el juego ocupa todo y abajo una barrita */
+.win-juego { display: flex; flex-direction: column; gap: 8px; padding: 8px !important; }
+.juego-marco { flex: 1; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; }
+.juego-marco iframe { width: 100%; height: 100%; border: 0; display: block; }
+.juego-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
 
 .res-group { margin-bottom: 16px; }
 .res-group h3 { margin: 0 0 6px; font-size: 13px; font-family: "Exo 2", sans-serif; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }

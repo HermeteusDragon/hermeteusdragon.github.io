@@ -132,6 +132,24 @@ function ventanaJuego(j) {
   } });
 }
 
+/* ── Juegos de navegador: se juegan en una ventana, con el reproductor oficial de itch.io ──
+   Hace falta la etiqueta «Navegador» y el campo jugar (número de upload de itch.io) en proyectos.json. */
+const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas || []).some((t) => sinAcentos(t).toLowerCase() === "navegador");
+
+function ventanaJugar(j) {
+  const id = "jugar-" + j.jugar;
+  V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 820, alto: 600, pintar: (c) => {
+    c.classList.add("win-juego");
+    c.innerHTML = `<div class="juego-marco">
+        <iframe src="https://itch.io/embed-upload/${j.jugar}?color=0a0c18" title="${esc(j.nombre)}" allow="autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share"></iframe>
+      </div>
+      <div class="juego-pie">
+        <span class="muted">Se juega con el reproductor de itch.io.</span>
+        ${j.url ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Ver en itch.io ↗</a>` : ""}
+      </div>`;
+  } });
+}
+
 /* ── Ventana «Proyectos»: banners de los juegos en itch.io ──
    En proyectos.json van de más viejo a más nuevo; por defecto se enseñan al revés (lo último, arriba). */
 function ventanaProyectos() {
@@ -139,7 +157,7 @@ function ventanaProyectos() {
     const juegos = datos.proyectos.juegos || [];
     let orden = "nuevos";
     c.innerHTML = `<h2>Mis juegos</h2>
-      <p class="muted">Juegos que he creado. Cada uno se abre en su página de itch.io.</p>
+      <p class="muted">Juegos que he creado. Los de navegador se juegan aquí mismo; el resto se abre en su página de itch.io.</p>
       ${juegos.length > 1 ? `<div class="seg" role="group" aria-label="Orden">
         <button type="button" data-orden="nuevos" aria-pressed="true">Más nuevos primero</button>
         <button type="button" data-orden="viejos" aria-pressed="false">Más antiguos primero</button>
@@ -152,9 +170,11 @@ function ventanaProyectos() {
         const dentro = `<span class="pic">${j.banner ? `<img src="${esc(j.banner)}" alt="" loading="lazy">` : `<span class="ph">${esc((j.nombre || "?").slice(0, 2).toUpperCase())}</span>`}</span>
           <span class="info"><b>${esc(j.nombre)}${ejemplo(j)}</b><small>${esc(j.descripcion || "")}</small>
             ${(j.etiquetas || []).length ? `<span class="tags">${j.etiquetas.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span>` : ""}</span>`;
+        if (seJuegaAqui(j)) return `<button type="button" class="banner jugable" data-jugar="${juegos.indexOf(j)}" aria-label="Jugar a ${esc(j.nombre)} aquí">${dentro}<span class="jugar-aqui">▶ Jugar aquí</span></button>`;
         return j.url ? `<a class="banner" href="${esc(j.url)}" target="_blank" rel="noopener">${dentro}</a>` : `<div class="banner">${dentro}</div>`;
       }).join("")}</div>`
       : `<div class="empty">Pronto habrá juegos aquí.</div>`;
+      lista.querySelectorAll("[data-jugar]").forEach((b) => b.addEventListener("click", () => ventanaJugar(juegos[+b.dataset.jugar])));
     };
     c.querySelectorAll("[data-orden]").forEach((b) => b.addEventListener("click", () => {
       orden = b.dataset.orden;
@@ -185,6 +205,7 @@ function ventanaCookies() {
       </tbody></table>
       <p>Además, para que la Guarida abra aunque no tengas conexión, el navegador guarda una copia de la web (sus archivos, no tus datos).</p>
       <h3>Vídeos de YouTube</h3>
+      <p>Los juegos de navegador (en Proyectos) se cargan desde itch.io solo cuando abres uno para jugar; itch.io puede usar sus propias cookies.</p>
       <p>Las miniaturas de los vídeos se cargan desde los servidores de imágenes de YouTube, sin cookies.
         Los vídeos no se reproducen dentro de la Guarida: al pulsar uno se abre en YouTube, en otra pestaña.</p>
       <p class="muted">Los enlaces a YouTube, itch.io y otras webs se abren en otra pestaña; allí se aplican sus propias normas de cookies.</p>
