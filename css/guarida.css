@@ -152,6 +152,7 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s ease, col
 .hex.c-week     { background: linear-gradient(150deg, #0f6aa8, #3b2a97 55%, #1d1650); }
 .hex.c-res      { background: linear-gradient(150deg, #7cc4d8, #0b5d3a 55%, #062b2f); }
 .hex.c-proj     { background: linear-gradient(150deg, #ff7a45, #b4232c 55%, #3b0a1a); }
+.hex.c-discord  { background: linear-gradient(150deg, #8b96ff, #5865f2 55%, #2c318f); }
 .hex.c-cookie   { background: linear-gradient(150deg, #c9a227, #8a5a12 55%, #3b2508); }
 .hex.md { width: 64px; height: 70px; }
 .hex.md svg { width: 26px; height: 26px; }
@@ -436,6 +437,13 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
   :root { --barra-sup: 44px; }
   .desktop { inset: var(--barra-sup) 0 64px 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); align-content: start; gap: 18px 6px; padding: 22px 10px; }
   .desk-icon { position: relative; left: auto !important; top: auto !important; width: auto; touch-action: manipulation; }
+  /* Orden en el móvil: Discord al lado de los dos canales (en el ordenador no cambia nada) */
+  .desk-icon[data-app="dragon"] { order: 1; }
+  .desk-icon[data-app="dreamforge"] { order: 2; }
+  .desk-icon[data-app="discord"] { order: 3; }
+  .desk-icon[data-app="calendario"] { order: 4; }
+  .desk-icon[data-app="recursos"] { order: 5; }
+  .desk-icon[data-app="proyectos"] { order: 6; }
   .win, .win.is-max { inset: var(--barra-sup) 0 64px 0 !important; width: auto !important; height: auto !important; max-width: none; max-height: none; border-radius: 0; border-width: 0 0 1px; background: var(--panel); backdrop-filter: none; }
   .win-bar { border-radius: 0; cursor: default; height: 46px; }
   .win-body { margin: 0; padding-bottom: 16px; }
@@ -464,3 +472,11 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
   .boot .name, .boot .log span { opacity: 1; }
   .hex, .tb-btn, .tb-btn .tip, .card, .banner, .win-grip::after, .game-ic img, html.theme-anim, html.theme-anim * { transition: none !important; }
 }
+
+/* ── Ventana «Discord» ── */
+.discord-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.discord-head h2 { margin: 0 0 2px; }
+.discord-head p { margin: 0; }
+.discord-head .hex svg { width: 34px; height: 34px; fill: #fff; }
+.btn.btn-discord { background: #5865f2; color: #fff; }
+.small { font-size: 12px; }

@@ -19,6 +19,7 @@ const APPS = [
   { id: "calendario", nombre: "Calendario", hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
   { id: "recursos", nombre: "Recursos", hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
   { id: "proyectos", nombre: "Proyectos", sub: "itch.io", hex: "c-proj", icono: "proyectos", img: "img/escritorio/proyectos.png", tam: "grande", abrir: () => ventanaProyectos() },
+  { id: "discord", nombre: "Discord", sub: "Comunidad", hex: "c-discord", icono: "discord", tam: "grande", abrir: () => ventanaDiscord() },
 ];
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
@@ -149,6 +150,24 @@ function ventanaJugar(j) {
         <span class="muted">Se juega con el reproductor de itch.io.</span>
         ${j.url ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Ver en itch.io ↗</a>` : ""}
       </div>`;
+  } });
+}
+
+/* ── Ventana «Discord»: invitación al servidor de la comunidad ──
+   Solo un botón que abre la invitación en otra pestaña: no se carga nada de Discord dentro de la Guarida. */
+function ventanaDiscord() {
+  const d = datos.comunidad.discord || {};
+  V.abrir({ id: "discord", titulo: "Discord", icono: "discord", ancho: 460, alto: 360, pintar: (c) => {
+    c.innerHTML = `<div class="discord-head">
+        <span class="hex c-discord md">${ICONOS.discord}</span>
+        <div><h2>${esc(d.nombre || "Discord")}</h2><p class="muted">La comunidad en Discord</p></div>
+      </div>
+      <p>${esc(d.descripcion || "")}</p>
+      ${d.invitacion
+        ? `<div class="actions"><button type="button" class="btn btn-discord" id="unirme">Unirme al Discord ↗</button></div>
+           <p class="muted small">Se abre en Discord, en otra pestaña. Allí se aplican las normas de privacidad de Discord.</p>`
+        : `<div class="empty">La invitación estará disponible pronto.</div>`}`;
+    c.querySelector("#unirme")?.addEventListener("click", () => abrirFuera(d.invitacion));
   } });
 }
 
@@ -295,6 +314,7 @@ function indice() {
   const add = (t, k, tipo, icono, ir) => r.push({ t, k: sinAcentos(t + " " + k), tipo, icono, ir });
   APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos" : ""), a.canal ? "Canal" : "App", a.icono, a.abrir));
   add("Esta semana", "proximos dias semana calendario", "App", "semana", ventanaSemana);
+  if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || "comunidad"), "discord comunidad servidor server chat unirse invitacion", "Comunidad", "discord", ventanaDiscord);
   add("Cookies y datos guardados", "privacidad almacenamiento borrar", "App", "cookies", ventanaCookies);
   add("Modo noche / día", "tema oscuro claro", "Ajuste", "tema", cambiarTema);
   (datos.recursos.juegos || []).forEach((j) => {
