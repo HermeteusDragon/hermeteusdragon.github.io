@@ -1,0 +1,35 @@
+# Tarea automática de GuaridaOS: cada 3 horas lee los vídeos nuevos de los canales
+# (tools/actualizar_videos.py) y, si hay cambios, guarda datos/videos.json en el repositorio.
+# GitHub Pages vuelve a publicar la web sola después de cada cambio.
+name: Actualizar vídeos
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # cada 3 horas (hora UTC)
+  workflow_dispatch:         # botón «Run workflow» para lanzarla a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-videos
+  cancel-in-progress: false
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer los RSS de YouTube
+        run: python3 tools/actualizar_videos.py
+      - name: Guardar si hay cambios
+        run: |
+          if git diff --quiet -- datos/videos.json && ! git ls-files --others --exclude-standard -- datos/videos.json | grep -q .; then
+            echo "Sin vídeos nuevos."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/videos.json
+          git commit -m "Vídeos actualizados"
+          git push

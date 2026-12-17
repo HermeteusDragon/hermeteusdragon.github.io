@@ -1,0 +1,82 @@
+/* Canales de YouTube dentro de GuaridaOS: ventana del canal y globo rojo de vídeos nuevos.
+   Los vídeos salen de datos/videos.json, que actualiza la tarea automática de GitHub (tools/actualizar_videos.py).
+   No hay reproductor dentro de la web: cada vídeo es su miniatura y se abre en YouTube, en una pestaña nueva. */
+import * as V from "./ventanas.js";
+import { esc, guardado, abrirFuera, datos, fechaLarga } from "./util.js";
+
+const CLAVE_VISTOS = "gos_vistos";       // { dragon: "fecha del último vídeo visto", ... }
+const DIAS_PRIMERA_VEZ = 7;              // la primera vez, cuentan como nuevos los vídeos de la última semana
+let alCambiarGlobos = () => {};
+export function siCambianGlobos(fn) { alCambiarGlobos = fn; }
+
+export const videosDe = (canal) => datos.videos?.canales?.[canal] || [];
+
+/* Desde cuándo un vídeo cuenta como nuevo para este canal. */
+function desde(canal) {
+  const v = guardado.leer(CLAVE_VISTOS, {});
+  if (v[canal]) return v[canal];
+  return new Date(Date.now() - DIAS_PRIMERA_VEZ * 864e5).toISOString();
+}
+
+/* Cuántos vídeos nuevos tiene el canal (el número del globo rojo). */
+export const nuevos = (canal) => {
+  const d = new Date(desde(canal));
+  return videosDe(canal).filter((x) => new Date(x.fecha) > d).length;
+};
+
+function marcarVisto(canal) {
+  const lista = videosDe(canal);
+  const v = guardado.leer(CLAVE_VISTOS, {});
+  v[canal] = lista.length ? lista[0].fecha : new Date().toISOString();
+  guardado.escribir(CLAVE_VISTOS, v);
+  alCambiarGlobos();
+}
+
+const urlVideo = (v) => `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+
+/* Ventana de un canal: el vídeo elegido en grande y la lista de los anteriores. Todo se abre en YouTube. */
+export function ventanaCanal(canal, idVideo = null) {
+  const info = datos.canales[canal] || {};
+  const lista = videosDe(canal);
+  const marcaNuevo = new Date(desde(canal));      // se guarda antes de poner el globo a cero
+  const id = "canal-" + canal;
+  const ya = V.lista().find((w) => w.id === id);
+  if (ya) V.cerrar(id);                            // si se pide otro vídeo, la ventana se vuelve a pintar
+
+  V.abrir({ id, titulo: info.nombre || canal, icono: canal, ancho: 680, alto: 640, pintar: (c) => {
+    if (!lista.length) {
+      c.innerHTML = `<h2>${esc(info.nombre || canal)}</h2>
+        <p class="muted">${esc(info.descripcion || "")}</p>
+        <div class="empty">Aún no se han cargado los vídeos de este canal.<br>Mientras tanto, puedes verlos en YouTube.</div>
+        <div class="actions"><button type="button" class="btn" id="ir-canal">Ir al canal ↗</button></div>`;
+      c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
+      return;
+    }
+
+    const actual = Math.max(0, lista.findIndex((x) => x.id === idVideo));
+    const v = lista[actual];
+    const resto = lista.filter((_, i) => i !== actual).slice(0, 5);
+    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ' <span class="nuevo">NUEVO</span>' : "");
+    c.innerHTML = `<div class="canal-head">
+        <div><h2>${esc(info.nombre || canal)}</h2><p class="muted">${esc(info.descripcion || "")}</p></div>
+        <button type="button" class="btn ghost" id="ir-canal">Ir al canal ↗</button>
+      </div>
+      <a class="player" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="Ver en YouTube: ${esc(v.titulo)}">
+        <img src="${esc(v.miniatura)}" alt="" loading="lazy">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="player-aviso">Se abre en YouTube ↗</span>
+      </a>
+      <div class="video-info">
+        <b>${esc(v.titulo)}${nuevo(v)}</b>
+        <span class="muted">${esc(fechaLarga(v.fecha))}</span>
+      </div>
+      ${resto.length ? `<h3>Más vídeos</h3><ul class="list videos">${resto.map((x) => `
+        <li><a class="row video-row" href="${esc(urlVideo(x))}" target="_blank" rel="noopener">
+          <img src="${esc(x.miniatura)}" alt="" loading="lazy">
+          <span class="what"><b>${esc(x.titulo)}${nuevo(x)}</b><small>${esc(fechaLarga(x.fecha))}</small></span>
+          <span class="go">↗</span>
+        </a></li>`).join("")}</ul>` : ""}`;
+    c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
+  } });
+  marcarVisto(canal);
+}

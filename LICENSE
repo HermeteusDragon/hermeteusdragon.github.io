@@ -1,0 +1,51 @@
+GuaridaOS · Licencias
+=====================
+
+Este repositorio mezcla tres tipos de contenido, cada uno con su licencia.
+
+1. CÓDIGO: licencia MIT (texto completo más abajo)
+   index.html, manifest.webmanifest, sw.js, css/, js/, tools/ y .github/.
+   Puedes reutilizarlo, cambiarlo y compartirlo, también en proyectos comerciales,
+   siempre que mantengas el aviso de copyright y esta licencia.
+
+2. MARCA Y CONTENIDO DE HERMETEUS: todos los derechos reservados
+   Copyright (c) 2026 Hermeteus.
+   - Logos e iconos de Hermeteus Dragon, Hermeteus Dreamforge y GuaridaOS
+     (img/escritorio/, img/app/ e img/favicon.svg).
+   - Banners de los juegos (img/proyectos/).
+   - Textos y datos de datos/ (descripciones, calendario, recursos, proyectos y vídeos).
+   No se pueden usar, copiar ni modificar fuera de esta web sin permiso.
+   Si reutilizas el código para tu propia web, cambia estos archivos por los tuyos.
+
+3. CONTENIDO DE TERCEROS: pertenece a sus dueños
+   - Fuentes Days One y Exo 2 (fuentes/): SIL Open Font License 1.1,
+     ver fuentes/OFL-DaysOne.txt y fuentes/OFL-Exo2.txt.
+   - Iconos de Subnautica y Minecraft (img/recursos/): son marcas y obras de sus
+     respectivos dueños (Unknown Worlds Entertainment y Mojang Studios / Microsoft).
+     Se usan solo para identificar cada juego; no forman parte de la licencia MIT
+     ni de los derechos de Hermeteus.
+   - Las miniaturas de los vídeos se cargan desde YouTube y no están en este repositorio.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Hermeteus
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

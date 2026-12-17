@@ -1,0 +1,96 @@
+{
+  "_ayuda": "Cada juego es una carpeta en la ventana Recursos. Cada sección agrupa enlaces. url puede ir vacía. Si algo es de prueba, añade \"ejemplo\": true. icono: imagen cuadrada de 256x256 con fondo transparente, ya recortada (hexágono, cubo…); si no hay, sale el hexágono genérico.",
+  "juegos": [
+    {
+      "id": "subnautica",
+      "nombre": "Subnautica",
+      "icono": "img/recursos/subnautica.png",
+      "descripcion": "Lugares de interés, mods y la historia de Subnautica.",
+      "secciones": [
+        {
+          "titulo": "Lugares de interés",
+          "items": [
+            {
+              "nombre": "Wiki de Subnautica 2",
+              "descripcion": "Biomas, criaturas, recursos y dónde encontrarlos.",
+              "url": "https://wiki.subnautica.com/sn2/"
+            }
+          ]
+        },
+        {
+          "titulo": "Páginas de mods",
+          "items": [
+            {
+              "nombre": "Nexus Mods",
+              "descripcion": "Sección de Subnautica 2 en la web de mods más grande.",
+              "url": "https://www.nexusmods.com/games/subnautica2"
+            },
+            {
+              "nombre": "Submodica",
+              "descripcion": "Web de mods dedicada a Subnautica.",
+              "url": "https://submodica.xyz/"
+            }
+          ]
+        },
+        {
+          "titulo": "Historia",
+          "items": [
+            {
+              "nombre": "Línea del tiempo de Subnautica",
+              "descripcion": "Los hechos de la saga, en orden. Se abre en Google Drive.",
+              "url": "https://drive.google.com/file/d/1aWvsnh7qOU4JuJpTn54oVuRuUeaokV3u/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minecraft",
+      "nombre": "Minecraft",
+      "icono": "img/recursos/minecraft.png",
+      "descripcion": "Lugares de interés, páginas de mods y mis modpacks.",
+      "secciones": [
+        {
+          "titulo": "Mis modpacks",
+          "items": [
+            {
+              "nombre": "MisventureHD",
+              "descripcion": "Minecraft 1.19.2 · Forge · un jugador. Sencillo y con esencia vanilla, con texturas, animaciones y algunas mecánicas renovadas.",
+              "url": "https://modrinth.com/modpack/misventurehd"
+            },
+            {
+              "nombre": "Golden Apple Feelings",
+              "descripcion": "Minecraft 1.19.2. Para revivir la época en que los mods no añadían mecánicas complejas ni jefes increíbles.",
+              "url": "https://modrinth.com/project/dqY499LR"
+            }
+          ]
+        },
+        {
+          "titulo": "Lugares de interés",
+          "items": [
+            {
+              "nombre": "Minecraft Wiki",
+              "descripcion": "Bloques, biomas, estructuras y mecánicas del juego.",
+              "url": "https://minecraft.wiki/"
+            }
+          ]
+        },
+        {
+          "titulo": "Páginas de mods",
+          "items": [
+            {
+              "nombre": "CurseForge",
+              "descripcion": "Mods, modpacks, mapas y texturas.",
+              "url": "https://www.curseforge.com/minecraft"
+            },
+            {
+              "nombre": "Modrinth",
+              "descripcion": "Plataforma abierta de mods y modpacks.",
+              "url": "https://modrinth.com/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

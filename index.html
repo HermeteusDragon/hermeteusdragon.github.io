@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GuaridaOS · La guarida de Hermeteus</title>
+  <meta name="description" content="La guarida de Hermeteus: vídeos de HermeteusDragon y HermeteusDreamforge, calendario, recursos y juegos, todo en un mismo sitio.">
+  <meta name="theme-color" content="#0a0c18">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="GuaridaOS">
+  <link rel="preload" href="fuentes/exo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/guarida.css">
+  <script>
+    /* Modo noche/día antes de pintar, para que no parpadee. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("gos_tema"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <!-- Pantalla de arranque: una vez al día. -->
+  <div class="boot" id="boot" hidden aria-hidden="true">
+    <svg viewBox="0 0 120 132">
+      <path class="ring" pathLength="100" d="M60 4 116 35v62L60 128 4 97V35z"/>
+      <path class="core" d="M60 34 90 50.5v33L60 100 30 83.5v-33z"/>
+    </svg>
+    <div class="name">GUARIDAOS</div>
+    <div class="log">
+      <span>&gt; Abriendo las puertas de la guarida…</span>
+      <span>&gt; Cargando vídeos, recursos y juegos…</span>
+      <span>&gt; Sistema en línea</span>
+    </div>
+    <div class="skip">toca o pulsa cualquier tecla para saltar</div>
+  </div>
+
+  <main class="desktop" id="desktop" aria-label="Escritorio"></main>
+  <div id="windows"></div>
+
+  <nav class="taskbar" aria-label="Barra de tareas">
+    <button type="button" class="tb-btn tb-logo" id="tb-home" aria-label="Esta semana">
+      <svg viewBox="0 0 22 24" aria-hidden="true">
+        <path d="M11 1 21 6.5v11L11 23 1 17.5v-11z" fill="none" stroke="#ffb02e" stroke-width="2"/>
+        <path d="M11 6.5 16 9.25v5.5L11 17.5 6 14.75v-5.5z" fill="#7c5cff"/>
+      </svg>
+      <span class="tip">Esta semana</span>
+    </button>
+    <div class="tb-wins" id="tb-wins"></div>
+    <span class="tb-sep"></span>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+      <input type="search" id="search" placeholder="Buscar…  (Ctrl+K)" autocomplete="off" aria-label="Buscar en la guarida" aria-controls="search-results">
+      <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+    </div>
+    <button type="button" class="tb-btn" id="tb-cookies" aria-label="Cookies y datos guardados">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-7 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+      <span class="tip">Cookies</span>
+    </button>
+    <button type="button" class="tb-btn" id="tb-theme" aria-label="Cambiar modo noche o día">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"/></svg>
+      <span class="tip">Modo noche / día</span>
+    </button>
+    <span class="tb-clock" id="tb-clock"></span>
+  </nav>
+
+  <noscript>
+    <p style="position:fixed;inset:40% 20px auto;text-align:center">GuaridaOS necesita JavaScript para funcionar.</p>
+  </noscript>
+  <script type="module" src="js/guarida.js"></script>
+</body>
+</html>
