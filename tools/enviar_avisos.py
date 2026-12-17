@@ -27,6 +27,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 VIDEOS = RAIZ / "datos" / "videos.json"
 CANALES = RAIZ / "datos" / "canales.json"
 AVISADOS = RAIZ / "datos" / "avisados.json"
+CONFIG = RAIZ / "datos" / "avisos.json"
 HORAS_MAX = 48          # solo se avisa de vídeos publicados en las últimas 48 horas
 GUARDAR = 100           # cuántos vídeos avisados se recuerdan
 WEB = "https://hermeteusdragon.github.io"
@@ -88,6 +89,9 @@ def pedir(url, token, metodo="GET", cuerpo=None):
 def main():
     prueba = "--prueba" in sys.argv
     simular = "--simular" in sys.argv
+    if leer_json(CONFIG, {}).get("emergencia") is True:
+        print("EMERGENCIA activada en datos/avisos.json: no se envía ningún aviso.")
+        return
     videos = leer_json(VIDEOS, {})
     nombres = {k: v.get("nombre", k) for k, v in leer_json(CANALES, {}).items() if isinstance(v, dict)}
 

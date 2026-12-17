@@ -17,6 +17,15 @@ const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.p
 const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
 export const suscrito = (canal) => leer().canales.includes(canal);
+const emergencia = () => datos.avisos?.emergencia === true;
+
+/* Interruptor de emergencia (datos/avisos.json → "emergencia": true): al abrir la Guarida, este dispositivo se da de baja solo. */
+export async function revisarEmergencia() {
+  if (!emergencia() || !soportado()) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = reg && (await reg.pushManager.getSubscription());
+  if (sub || leer().canales.length) await bajaTotal();
+}
 
 function claveBytes(b64) {
   const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64.length % 4)) % 4));
@@ -92,6 +101,10 @@ export function conectarAvisos(contenedor, canal) {
   const caja = contenedor.querySelector(`[data-avisos="${canal}"]`);
   if (!caja) return;
   const pintar = (mensaje = "", ocupado = false) => {
+    if (emergencia()) {
+      caja.innerHTML = `<p class="muted">🔕 Los avisos de vídeos están desactivados por seguridad. Volverán pronto.</p>`;
+      return;
+    }
     if (!soportado()) {
       caja.innerHTML = esIOS() && !instalada()
         ? `<p class="muted">🔔 Para recibir avisos de vídeos nuevos en iPhone o iPad, instala la Guarida: botón Compartir → «Añadir a pantalla de inicio», y ábrela desde ahí.</p>`

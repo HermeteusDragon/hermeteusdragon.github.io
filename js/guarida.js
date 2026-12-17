@@ -7,7 +7,7 @@ import * as V from "./ventanas.js";
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
 import { ventanaSemana, ventanaCalendario } from "./calendario.js";
 import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
-import { bajaTotal } from "./avisos.js";
+import { bajaTotal, revisarEmergencia } from "./avisos.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -382,6 +382,7 @@ async function iniciar() {
   $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#0a0c18" : "#e9ecf5";
   pintarEscritorio();
   pintarGlobos();
+  revisarEmergencia().catch((e) => console.warn("Avisos:", e));
   // Si la pantalla cambia de tamaño, ningún icono se queda fuera.
   addEventListener("resize", () => document.querySelectorAll(".desk-icon").forEach((b) => colocar(b, { x: b.offsetLeft, y: b.offsetTop })));
   reloj();
