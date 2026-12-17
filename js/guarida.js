@@ -138,7 +138,7 @@ const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas |
 
 function ventanaJugar(j) {
   const id = "jugar-" + j.jugar;
-  V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 820, alto: 600, pintar: (c) => {
+  V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
     c.classList.add("win-juego");
     c.innerHTML = `<div class="juego-marco">
         <iframe src="https://itch.io/embed-upload/${j.jugar}?color=0a0c18" title="${esc(j.nombre)}" allow="autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share"></iframe>
