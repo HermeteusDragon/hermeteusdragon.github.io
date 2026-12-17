@@ -1,0 +1,117 @@
+/* Avisos de vídeos nuevos (Web Push).
+   El visitante pulsa «Avisarme» en la ventana de un canal → el navegador pide permiso y crea un «buzón» cifrado →
+   se guarda en el Worker de Cloudflare (worker/avisos.js). La tarea de GitHub (tools/enviar_avisos.py) manda el aviso
+   cuando sale un vídeo y el service worker (sw.js) lo enseña. Nunca se pide permiso sin que la persona pulse el botón. */
+import { esc, guardado, datos } from "./util.js";
+
+const CLAVE = "gos_avisos";                     // { canales: ["dragon", ...] } en este dispositivo
+const leer = () => guardado.leer(CLAVE, { canales: [] });
+const nombre = (c) => datos.canales?.[c]?.nombre || c;
+
+export const soportado = () =>
+  isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window &&
+  !!datos.avisos?.worker && !!datos.avisos?.clavePublica;
+
+// En iPhone/iPad solo hay avisos con la Guarida instalada en la pantalla de inicio
+const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+export const suscrito = (canal) => leer().canales.includes(canal);
+
+function claveBytes(b64) {
+  const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64.length % 4)) % 4));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+
+async function registro() {
+  // El service worker puede tardar un poco en estar listo la primera vez
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_, no) => setTimeout(() => no(new Error("sin service worker")), 8000)),
+  ]);
+}
+
+async function llamar(ruta, cuerpo) {
+  const r = await fetch(datos.avisos.worker.replace(/\/+$/, "") + ruta, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+  });
+  if (!r.ok) throw new Error("El servicio de avisos ha respondido " + r.status);
+}
+
+async function buzon(crear) {
+  const reg = await registro();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && crear) {
+    // Si el buzón se creó con otra clave (claves cambiadas), se hace uno nuevo
+    const k = sub.options?.applicationServerKey;
+    const actual = claveBytes(datos.avisos.clavePublica);
+    if (k && !new Uint8Array(k).every((b, i) => b === actual[i])) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub && crear) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveBytes(datos.avisos.clavePublica) });
+  return sub;
+}
+
+async function activar(canal) {
+  const permiso = await Notification.requestPermission();
+  if (permiso !== "granted") throw new Error(permiso === "denied"
+    ? "Las notificaciones están bloqueadas para esta web. Puedes permitirlas en los ajustes del navegador (el candado junto a la dirección)."
+    : "No se ha dado permiso para las notificaciones.");
+  const sub = await buzon(true);
+  const canales = [...new Set([...leer().canales, canal])];
+  await llamar("/suscribir", { suscripcion: sub.toJSON(), canales });
+  guardado.escribir(CLAVE, { canales });
+}
+
+async function desactivar(canal) {
+  const canales = leer().canales.filter((c) => c !== canal);
+  const sub = await buzon(false);
+  if (sub && canales.length) await llamar("/suscribir", { suscripcion: sub.toJSON(), canales });
+  if (!canales.length) await bajaTotal();
+  else guardado.escribir(CLAVE, { canales });
+}
+
+/* Quita todas las suscripciones de este dispositivo (también lo usa «Borrar mis datos»). */
+export async function bajaTotal() {
+  try {
+    const sub = soportado() ? await buzon(false) : null;
+    if (sub) {
+      await llamar("/baja", { endpoint: sub.endpoint }).catch(() => {});
+      await sub.unsubscribe();
+    }
+  } catch { /* sin conexión o sin service worker: se borra igualmente lo local */ }
+  try { localStorage.removeItem(CLAVE); } catch { /* nada */ }
+}
+
+/* Bloque «🔔 Avisarme» para la ventana de un canal. Devuelve HTML; luego hay que llamar a conectarAvisos(). */
+export function bloqueAvisos(canal) {
+  if (!datos.avisos?.worker) return "";
+  return `<div class="avisos" data-avisos="${esc(canal)}"></div>`;
+}
+
+export function conectarAvisos(contenedor, canal) {
+  const caja = contenedor.querySelector(`[data-avisos="${canal}"]`);
+  if (!caja) return;
+  const pintar = (mensaje = "", ocupado = false) => {
+    if (!soportado()) {
+      caja.innerHTML = esIOS() && !instalada()
+        ? `<p class="muted">🔔 Para recibir avisos de vídeos nuevos en iPhone o iPad, instala la Guarida: botón Compartir → «Añadir a pantalla de inicio», y ábrela desde ahí.</p>`
+        : `<p class="muted">🔔 Este navegador no permite avisos de vídeos nuevos.</p>`;
+      return;
+    }
+    const si = suscrito(canal);
+    caja.innerHTML = `<button type="button" class="btn ${si ? "ghost" : ""}" ${ocupado ? "disabled" : ""}>
+        ${si ? "🔕 Dejar de avisarme" : "🔔 Avisarme de vídeos nuevos"}</button>
+      <span class="muted">${esc(mensaje || (si ? `Te llegará una notificación con cada vídeo nuevo de ${nombre(canal)}.` : "Una notificación cuando salga un vídeo. Puedes quitarlo cuando quieras."))}</span>`;
+    caja.querySelector("button").addEventListener("click", async () => {
+      pintar("Un momento…", true);
+      try {
+        if (suscrito(canal)) { await desactivar(canal); pintar("Listo: ya no te llegarán avisos de este canal."); }
+        else { await activar(canal); pintar(`¡Hecho! Te avisaremos de cada vídeo nuevo de ${nombre(canal)}.`); }
+      } catch (e) {
+        console.warn("Avisos:", e);
+        pintar(e?.message?.startsWith("Las notificaciones") || e?.message?.startsWith("No se ha dado") ? e.message : "No se ha podido completar. Inténtalo de nuevo en un rato.");
+      }
+    });
+  };
+  pintar();
+}

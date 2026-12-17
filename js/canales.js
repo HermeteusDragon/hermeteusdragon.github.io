@@ -3,6 +3,7 @@
    No hay reproductor dentro de la web: cada vídeo es su miniatura y se abre en YouTube, en una pestaña nueva. */
 import * as V from "./ventanas.js";
 import { esc, guardado, abrirFuera, datos, fechaLarga } from "./util.js";
+import { bloqueAvisos, conectarAvisos } from "./avisos.js";
 
 const CLAVE_VISTOS = "gos_vistos";       // { dragon: "fecha del último vídeo visto", ... }
 const DIAS_PRIMERA_VEZ = 7;              // la primera vez, cuentan como nuevos los vídeos de la última semana
@@ -61,6 +62,7 @@ export function ventanaCanal(canal, idVideo = null) {
         <div><h2>${esc(info.nombre || canal)}</h2><p class="muted">${esc(info.descripcion || "")}</p></div>
         <button type="button" class="btn ghost" id="ir-canal">Ir al canal ↗</button>
       </div>
+      ${bloqueAvisos(canal)}
       <a class="player" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="Ver en YouTube: ${esc(v.titulo)}">
         <img src="${esc(v.miniatura)}" alt="" loading="lazy">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
@@ -77,6 +79,7 @@ export function ventanaCanal(canal, idVideo = null) {
           <span class="go">↗</span>
         </a></li>`).join("")}</ul>` : ""}`;
     c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
+    conectarAvisos(c, canal);
   } });
   marcarVisto(canal);
 }

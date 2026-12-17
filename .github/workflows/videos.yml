@@ -1,12 +1,20 @@
-# Tarea automática de GuaridaOS: cada 3 horas lee los vídeos nuevos de los canales
-# (tools/actualizar_videos.py) y, si hay cambios, guarda datos/videos.json en el repositorio.
-# GitHub Pages vuelve a publicar la web sola después de cada cambio.
+# Tarea automática de GuaridaOS:
+# 1. lee los vídeos nuevos de los canales (tools/actualizar_videos.py) y guarda datos/videos.json;
+# 2. manda los avisos de vídeos nuevos a quien los pidió (tools/enviar_avisos.py) y apunta cuáles ya se avisaron;
+# 3. si algo ha cambiado, lo guarda en el repositorio. GitHub Pages vuelve a publicar la web sola.
 name: Actualizar vídeos
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # cada 3 horas (hora UTC)
-  workflow_dispatch:         # botón «Run workflow» para lanzarla a mano
+    - cron: "17 */3 * * *"          # cada 3 horas, para vídeos a cualquier hora (hora UTC)
+    - cron: "5,20,45 18,19 * * *"   # justo después de las 20:00 en España: 20:05, 20:20 y 20:45
+                                    # (en invierno son las 19 UTC y en verano las 18 UTC; la pasada que sobra no hace nada)
+  workflow_dispatch:                # botón «Run workflow» para lanzarla a mano
+    inputs:
+      prueba:
+        description: "Mandar un aviso de PRUEBA a todos los suscritos"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,16 +28,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Leer los RSS de YouTube
-        run: python3 tools/actualizar_videos.py
+        run: python tools/actualizar_videos.py
+
+      - name: Instalar la librería de avisos
+        run: pip install --quiet "pywebpush>=2,<3"
+
+      - name: Enviar avisos de vídeos nuevos
+        env:
+          VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
+          AVISOS_URL: ${{ secrets.AVISOS_URL }}
+          AVISOS_TOKEN: ${{ secrets.AVISOS_TOKEN }}
+        run: python tools/enviar_avisos.py ${{ inputs.prueba && '--prueba' || '' }}
+
       - name: Guardar si hay cambios
         run: |
-          if git diff --quiet -- datos/videos.json && ! git ls-files --others --exclude-standard -- datos/videos.json | grep -q .; then
-            echo "Sin vídeos nuevos."
+          git add datos/videos.json datos/avisados.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios que guardar."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos/videos.json
           git commit -m "Vídeos actualizados"
+          # Si mientras tanto se ha subido algo, se junta; en caso de choque, gana lo de la tarea (más reciente)
+          git pull --rebase -X theirs
           git push

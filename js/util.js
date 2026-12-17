@@ -40,6 +40,7 @@ export const datos = {
   recursos: { juegos: [] },
   proyectos: { juegos: [] },
   videos: { canales: {} },        // lo genera la tarea automática de GitHub (tools/actualizar_videos.py)
+  avisos: {},                     // dirección del Worker y clave pública de los avisos (js/avisos.js)
 };
 export async function cargarDatos() {
   await Promise.all(Object.keys(datos).map(async (k) => {

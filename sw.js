@@ -3,12 +3,12 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v2";
+const VERSION = "gos-v3";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
-  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/calendario.js", "js/canales.js",
-  "datos/canales.json", "datos/calendario.json", "datos/recursos.json", "datos/proyectos.json", "datos/videos.json",
+  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/calendario.js", "js/canales.js", "js/avisos.js",
+  "datos/canales.json", "datos/calendario.json", "datos/recursos.json", "datos/proyectos.json", "datos/videos.json", "datos/avisos.json",
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png",
   "img/escritorio/dragon.png", "img/escritorio/dreamforge.png", "img/escritorio/semana.png", "img/escritorio/proyectos.png",
@@ -37,4 +37,25 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
   );
+});
+
+/* ── Avisos de vídeos nuevos (los manda tools/enviar_avisos.py desde GitHub) ──
+   El aviso trae { titulo, cuerpo, url, icono, etiqueta }. Al pulsarlo se abre el vídeo en YouTube. */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { cuerpo: e.data ? e.data.text() : "" }; }
+  const base = self.registration.scope;
+  e.waitUntil(self.registration.showNotification(d.titulo || "GuaridaOS", {
+    body: d.cuerpo || "",
+    icon: new URL(d.icono || "img/app/icono-192.png", base).href,
+    badge: new URL("img/app/icono-192.png", base).href,
+    tag: d.etiqueta || undefined,
+    data: { url: d.url || base },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = e.notification.data?.url || self.registration.scope;
+  e.waitUntil(self.clients.openWindow(url));
 });

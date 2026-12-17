@@ -7,6 +7,7 @@ import * as V from "./ventanas.js";
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
 import { ventanaSemana, ventanaCalendario } from "./calendario.js";
 import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
+import { bajaTotal } from "./avisos.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -193,6 +194,7 @@ const CLAVES = [
   ["gos_bienvenida", "Que ya has visto la ventana de bienvenida, para no enseñártela cada vez."],
   ["gos_arranque", "El día de tu última visita, para enseñar la animación de arranque solo una vez al día."],
   ["gos_vistos", "La fecha del último vídeo que has visto de cada canal, para el globo rojo de vídeos nuevos."],
+  ["gos_avisos", "De qué canales has pedido avisos de vídeos nuevos (solo si lo has activado)."],
 ];
 function ventanaCookies() {
   V.abrir({ id: "cookies", titulo: "Cookies y datos guardados", icono: "cookies", ancho: 560, alto: 520, pintar: (c) => {
@@ -204,8 +206,13 @@ function ventanaCookies() {
         ${CLAVES.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${esc(d)}</td></tr>`).join("")}
       </tbody></table>
       <p>Además, para que la Guarida abra aunque no tengas conexión, el navegador guarda una copia de la web (sus archivos, no tus datos).</p>
-      <h3>Vídeos de YouTube</h3>
+      <h3>Avisos de vídeos nuevos</h3>
+      <p>Solo si pulsas «🔔 Avisarme» en un canal: tu navegador crea una dirección anónima para recibir notificaciones
+        (sin nombre, correo ni IP) y se guarda en un servicio de Cloudflare, con los canales que has elegido. Solo se usa para avisarte de vídeos nuevos.
+        Para dejar de recibirlos, pulsa «🔕 Dejar de avisarme» o «Borrar mis datos» aquí abajo: se borra también de Cloudflare.</p>
+      <h3>Juegos de navegador</h3>
       <p>Los juegos de navegador (en Proyectos) se cargan desde itch.io solo cuando abres uno para jugar; itch.io puede usar sus propias cookies.</p>
+      <h3>Vídeos de YouTube</h3>
       <p>Las miniaturas de los vídeos se cargan desde los servidores de imágenes de YouTube, sin cookies.
         Los vídeos no se reproducen dentro de la Guarida: al pulsar uno se abre en YouTube, en otra pestaña.</p>
       <p class="muted">Los enlaces a YouTube, itch.io y otras webs se abren en otra pestaña; allí se aplican sus propias normas de cookies.</p>
@@ -214,8 +221,9 @@ function ventanaCookies() {
         <button type="button" class="btn" id="cookies-ok">Entendido</button>
       </div>`;
     c.querySelector("#cookies-ok").addEventListener("click", () => V.cerrar("cookies"));
-    c.querySelector("#borrar-datos").addEventListener("click", () => {
-      if (!confirm("Se borrarán tus preferencias de GuaridaOS en este dispositivo y la página se recargará. ¿Seguir?")) return;
+    c.querySelector("#borrar-datos").addEventListener("click", async () => {
+      if (!confirm("Se borrarán tus preferencias de GuaridaOS en este dispositivo (y tus avisos de vídeos, si los tenías) y la página se recargará. ¿Seguir?")) return;
+      await bajaTotal();
       try { Object.keys(localStorage).filter((k) => k.startsWith("gos_")).forEach((k) => localStorage.removeItem(k)); } catch { /* nada */ }
       if ("caches" in window) caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("gos-")).map((k) => caches.delete(k)))).finally(() => location.reload());
       else location.reload();

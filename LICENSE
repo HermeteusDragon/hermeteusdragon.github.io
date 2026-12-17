@@ -4,7 +4,7 @@ GuaridaOS · Licencias
 Este repositorio mezcla tres tipos de contenido, cada uno con su licencia.
 
 1. CÓDIGO: licencia MIT (texto completo más abajo)
-   index.html, manifest.webmanifest, sw.js, css/, js/, tools/ y .github/.
+   index.html, manifest.webmanifest, sw.js, css/, js/, tools/, worker/ y .github/.
    Puedes reutilizarlo, cambiarlo y compartirlo, también en proyectos comerciales,
    siempre que mantengas el aviso de copyright y esta licencia.
 
