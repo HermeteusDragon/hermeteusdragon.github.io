@@ -8,6 +8,8 @@ let zTop = 10;
 let alCambiar = () => {};
 
 export const esMovil = () => matchMedia("(max-width: 900px)").matches;
+/* Alto de la barra superior (variable --barra-sup del CSS): ninguna ventana se pone encima de ella. */
+export const barraSup = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue("--barra-sup"), 10) || 0;
 export const lista = () => [...ventanas.entries()].map(([id, v]) => ({ id, ...v, foco: v.el.classList.contains("is-focus") }));
 export function siCambia(fn) { alCambiar = fn; }
 
@@ -36,12 +38,13 @@ export function abrir({ id, titulo, icono = "info", ancho = 520, alto = 440, pin
 
   // Tamaño y posición: centrada en el escritorio, en cascada si hay más abiertas.
   const w = Math.min(ancho, innerWidth - 16);
-  const h = Math.min(alto, innerHeight - 90);
+  const sup = barraSup();
+  const h = Math.min(alto, innerHeight - 90 - sup);
   const paso = (ventanas.size % 6) * 26;
   el.style.width = w + "px";
   el.style.height = h + "px";
   el.style.left = Math.max(8, Math.round((innerWidth - w) / 2) + paso - 52) + "px";
-  el.style.top = Math.max(8, Math.round((innerHeight - 64 - h) / 2) + paso - 40) + "px";
+  el.style.top = Math.max(sup + 8, sup + Math.round((innerHeight - 64 - sup - h) / 2) + paso - 40) + "px";
 
   let velo = null;
   if (modal) {
@@ -133,7 +136,7 @@ function arrastrable(el) {
     el.classList.add("is-dragging");
     const mover = (ev) => {
       const x = Math.min(Math.max(ev.clientX - dx, 60 - el.offsetWidth), innerWidth - 60);
-      const y = Math.min(Math.max(ev.clientY - dy, 0), innerHeight - 110);
+      const y = Math.min(Math.max(ev.clientY - dy, barraSup()), innerHeight - 110);
       el.style.left = x + "px";
       el.style.top = y + "px";
     };
@@ -193,6 +196,6 @@ addEventListener("resize", () => {
   for (const { el } of ventanas.values()) {
     if (esMovil()) continue;
     el.style.left = Math.min(el.offsetLeft, Math.max(8, innerWidth - 120)) + "px";
-    el.style.top = Math.min(el.offsetTop, Math.max(8, innerHeight - 140)) + "px";
+    el.style.top = Math.max(barraSup(), Math.min(el.offsetTop, Math.max(8, innerHeight - 140))) + "px";
   }
 });

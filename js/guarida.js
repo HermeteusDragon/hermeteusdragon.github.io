@@ -3,6 +3,7 @@
    Lo único que se guarda es en el almacenamiento local del navegador (claves gos_*), ver ventanaCookies(). */
 import { ICONOS } from "./iconos.js";
 import * as V from "./ventanas.js";
+import { barraSup } from "./ventanas.js";
 
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
 import { ventanaSemana, ventanaCalendario } from "./calendario.js";
@@ -25,7 +26,7 @@ const CLAVE_ICONOS = "gos_iconos";
 function pintarEscritorio() {
   const escritorio = $("#desktop");
   const pos = guardado.leer(CLAVE_ICONOS, {});
-  const altoUtil = innerHeight - 64;
+  const altoUtil = innerHeight - 64 - barraSup();
   const porColumna = Math.max(1, Math.floor((altoUtil - 24) / 160));
 
   APPS.forEach((app, i) => {
@@ -63,7 +64,7 @@ function pintarGlobos() {
 
 function colocar(b, { x, y }) {
   b.style.left = Math.min(Math.max(0, x), Math.max(0, innerWidth - 110)) + "px";
-  b.style.top = Math.min(Math.max(0, y), Math.max(0, innerHeight - 64 - 160)) + "px";
+  b.style.top = Math.min(Math.max(0, y), Math.max(0, innerHeight - 64 - barraSup() - 160)) + "px";
 }
 
 function arrastrarIcono(b) {
