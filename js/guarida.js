@@ -16,19 +16,19 @@ const APPS = [
     abrir: () => ventanaCanal("dragon"), canal: true },
   { id: "dreamforge", nombre: "Hermeteus Dreamforge", sub: "YouTube", hex: "c-forge", icono: "dreamforge", img: "img/escritorio/dreamforge-blanco.png", tam: "logo",
     abrir: () => ventanaCanal("dreamforge"), canal: true },
-  { id: "calendario", nombre: "Calendario", hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
-  { id: "recursos", nombre: "Recursos", hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
-  { id: "proyectos", nombre: "Proyectos", sub: "itch.io", hex: "c-proj", icono: "proyectos", img: "img/escritorio/proyectos.png", tam: "grande", abrir: () => ventanaProyectos() },
   { id: "discord", nombre: "Discord", sub: "Comunidad", hex: "c-discord", icono: "discord", tam: "grande", abrir: () => ventanaDiscord() },
+  { id: "proyectos", nombre: "Proyectos", sub: "itch.io", hex: "c-proj", icono: "proyectos", img: "img/escritorio/proyectos.png", tam: "grande", abrir: () => ventanaProyectos() },
+  { id: "recursos", nombre: "Recursos", hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
+  { id: "calendario", nombre: "Calendario", hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
 ];
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
 const CLAVE_ICONOS = "gos_iconos";
 
-/* Sitio de partida del icono número i: en columnas, de arriba abajo, según lo que quepa en la pantalla. */
+/* Sitio de partida del icono número i: en filas de tres, en el orden de APPS. */
+const POR_FILA = 3;
 function sitioInicial(i) {
-  const porColumna = Math.max(1, Math.floor((innerHeight - 64 - barraSup() - 24) / 160));
-  return { x: 24 + Math.floor(i / porColumna) * 128, y: 24 + (i % porColumna) * 160 };
+  return { x: 24 + (i % POR_FILA) * 128, y: 24 + Math.floor(i / POR_FILA) * 160 };
 }
 
 /* Botón «Ordenar iconos»: olvida los sitios guardados y devuelve cada icono al suyo. */
