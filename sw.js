@@ -3,11 +3,11 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v9";
+const VERSION = "gos-v11";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
-  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/calendario.js", "js/canales.js", "js/avisos.js",
+  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/calendario.js", "js/canales.js", "js/avisos.js", "js/tienda.js",
   "datos/canales.json", "datos/calendario.json", "datos/recursos.json", "datos/proyectos.json", "datos/videos.json", "datos/avisos.json", "datos/comunidad.json",
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png",

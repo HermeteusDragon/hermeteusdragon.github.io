@@ -8,6 +8,7 @@ import { barraSup } from "./ventanas.js";
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
 import { ventanaSemana, ventanaCalendario } from "./calendario.js";
 import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
+import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia } from "./avisos.js";
 
 /* ── Aplicaciones del escritorio ── */
@@ -20,6 +21,7 @@ const APPS = [
   { id: "proyectos", nombre: "Proyectos", sub: "itch.io", hex: "c-proj", icono: "proyectos", img: "img/escritorio/proyectos.png", tam: "grande", abrir: () => ventanaProyectos() },
   { id: "recursos", nombre: "Recursos", hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
   { id: "calendario", nombre: "Calendario", hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
+  { id: "tienda", nombre: "Zona juegos", sub: "Juegos web", hex: "c-tienda", icono: "tienda", tam: "grande", abrir: () => ventanaTienda() },
 ];
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
@@ -166,6 +168,9 @@ function ventanaJugar(j) {
   } });
 }
 
+/* ── Ventana «Zona juegos» (js/tienda.js): solo los juegos que se juegan aquí ── */
+const ventanaTienda = () => abrirTienda((datos.proyectos.juegos || []).filter(seJuegaAqui), ventanaJugar);
+
 /* ── Ventana «Discord»: invitación al servidor de la comunidad ──
    Solo un botón que abre la invitación en otra pestaña: no se carga nada de Discord dentro de la Guarida. */
 function ventanaDiscord() {
@@ -244,7 +249,7 @@ function ventanaCookies() {
         (sin nombre, correo ni IP) y se guarda en un servicio de Cloudflare, con los canales que has elegido. Solo se usa para avisarte de vídeos nuevos.
         Para dejar de recibirlos, pulsa «🔕 Dejar de avisarme» o «Borrar mis datos» aquí abajo: se borra también de Cloudflare.</p>
       <h3>Juegos de navegador</h3>
-      <p>Los juegos de navegador (en Proyectos) se cargan desde itch.io solo cuando abres uno para jugar; itch.io puede usar sus propias cookies.</p>
+      <p>Los juegos de navegador (en Proyectos y en Zona juegos) se cargan desde itch.io solo cuando abres uno para jugar; itch.io puede usar sus propias cookies.</p>
       <h3>Vídeos de YouTube</h3>
       <p>Las miniaturas de los vídeos se cargan desde los servidores de imágenes de YouTube, sin cookies.
         Los vídeos no se reproducen dentro de la Guarida: al pulsar uno se abre en YouTube, en otra pestaña.</p>
