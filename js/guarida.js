@@ -24,11 +24,25 @@ const APPS = [
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
 const CLAVE_ICONOS = "gos_iconos";
+
+/* Sitio de partida del icono número i: en columnas, de arriba abajo, según lo que quepa en la pantalla. */
+function sitioInicial(i) {
+  const porColumna = Math.max(1, Math.floor((innerHeight - 64 - barraSup() - 24) / 160));
+  return { x: 24 + Math.floor(i / porColumna) * 128, y: 24 + (i % porColumna) * 160 };
+}
+
+/* Botón «Ordenar iconos»: olvida los sitios guardados y devuelve cada icono al suyo. */
+function ordenarIconos() {
+  guardado.escribir(CLAVE_ICONOS, {});
+  const escritorio = $("#desktop");
+  escritorio.classList.add("is-ordenando");
+  APPS.forEach((app, i) => colocar(escritorio.querySelector(`[data-app="${app.id}"]`), sitioInicial(i)));
+  setTimeout(() => escritorio.classList.remove("is-ordenando"), 350);
+}
+
 function pintarEscritorio() {
   const escritorio = $("#desktop");
   const pos = guardado.leer(CLAVE_ICONOS, {});
-  const altoUtil = innerHeight - 64 - barraSup();
-  const porColumna = Math.max(1, Math.floor((altoUtil - 24) / 160));
 
   APPS.forEach((app, i) => {
     const b = document.createElement("button");
@@ -40,8 +54,7 @@ function pintarEscritorio() {
       <span class="hex ${app.hex} ${app.tam || ""}">${app.img ? `<img src="${app.img}" alt="" draggable="false">` : ICONOS[app.icono]}</span>
       ${app.canal ? `<span class="badge" hidden></span>` : ""}
       <span class="label">${esc(app.nombre)}${app.sub ? `<span class="sub">${esc(app.sub)}</span>` : ""}</span>`;
-    const def = { x: 24 + Math.floor(i / porColumna) * 128, y: 24 + (i % porColumna) * 160 };
-    colocar(b, pos[app.id] || (app.id === "calendario" && pos.semana) || def);
+    colocar(b, pos[app.id] || (app.id === "calendario" && pos.semana) || sitioInicial(i));
     b.addEventListener("click", () => {
       if (b.dataset.arrastrado) { delete b.dataset.arrastrado; return; }
       app.abrir();
@@ -409,6 +422,7 @@ async function iniciar() {
   reloj();
   buscador();
   $("#tb-home").addEventListener("click", ventanaSemana);
+  $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-cookies").addEventListener("click", ventanaCookies);
   $("#tb-theme").addEventListener("click", cambiarTema);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "search") V.cerrarModal(); });
