@@ -146,8 +146,8 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s ease, col
 .hex.grande img { width: 48px; height: 48px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .3)); }
 .hex.grande svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .3)); }
 .desk-icon:hover .hex { transform: translateY(-3px) scale(1.04); filter: drop-shadow(0 0 14px rgb(124 92 255 / .6)) brightness(1.08); }
-/* Dragon: fondo claro para que el logo azul (con el dragón calado) se vea como es */
-.hex.c-dragon   { background: linear-gradient(150deg, #ffffff, #dff6ff 55%, #94edff); }
+/* Canales: logo en blanco sobre un degradado vivo de tres colores, para que destaquen */
+.hex.c-dragon   { background: linear-gradient(150deg, #2fe0ff, #0a78d6 50%, #0b1f6b); }
 .hex.c-forge    { background: linear-gradient(150deg, #ffb02e, #7c5cff 50%, #2a1a6e); }
 .hex.c-week     { background: linear-gradient(150deg, #0f6aa8, #3b2a97 55%, #1d1650); }
 .hex.c-res      { background: linear-gradient(150deg, #7cc4d8, #0b5d3a 55%, #062b2f); }

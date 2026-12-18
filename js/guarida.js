@@ -12,9 +12,9 @@ import { bajaTotal, revisarEmergencia } from "./avisos.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
-  { id: "dragon", nombre: "Hermeteus Dragon", sub: "YouTube", hex: "c-dragon", icono: "dragon", img: "img/escritorio/dragon.png", tam: "logo",
+  { id: "dragon", nombre: "Hermeteus Dragon", sub: "YouTube", hex: "c-dragon", icono: "dragon", img: "img/escritorio/dragon-blanco.png", tam: "logo",
     abrir: () => ventanaCanal("dragon"), canal: true },
-  { id: "dreamforge", nombre: "Hermeteus Dreamforge", sub: "YouTube", hex: "c-forge", icono: "dreamforge", img: "img/escritorio/dreamforge.png", tam: "logo",
+  { id: "dreamforge", nombre: "Hermeteus Dreamforge", sub: "YouTube", hex: "c-forge", icono: "dreamforge", img: "img/escritorio/dreamforge-blanco.png", tam: "logo",
     abrir: () => ventanaCanal("dreamforge"), canal: true },
   { id: "calendario", nombre: "Calendario", hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
   { id: "recursos", nombre: "Recursos", hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
