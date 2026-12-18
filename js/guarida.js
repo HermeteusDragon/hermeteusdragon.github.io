@@ -168,8 +168,9 @@ function ventanaJugar(j) {
   } });
 }
 
-/* ── Ventana «Zona juegos» (js/tienda.js): solo los juegos que se juegan aquí ── */
-const ventanaTienda = () => abrirTienda((datos.proyectos.juegos || []).filter(seJuegaAqui), ventanaJugar);
+/* ── Ventana «Zona juegos» (js/tienda.js): los juegos de datos/zona.json ── */
+const juegosZona = () => (datos.zona.juegos || []).filter((j) => /^\d+$/.test(String(j.jugar || "")));
+const ventanaTienda = () => abrirTienda(juegosZona(), ventanaJugar);
 
 /* ── Ventana «Discord»: invitación al servidor de la comunidad ──
    Solo un botón que abre la invitación en otra pestaña: no se carga nada de Discord dentro de la Guarida. */
@@ -342,6 +343,7 @@ function indice() {
   });
   (datos.proyectos.juegos || []).forEach((j) => add(j.nombre, "juego itch.io proyecto " + (j.descripcion || "") + " " + (j.etiquetas || []).join(" "), "itch.io", "proyectos",
     () => (j.url ? abrirFuera(j.url) : ventanaProyectos())));
+  juegosZona().forEach((j) => add(j.nombre, "juego web " + (j.descripcion || "") + " " + (j.etiquetas || []).join(" "), "Zona juegos", "tienda", ventanaTienda));
   eventosOrdenados().filter((e) => e.fecha >= hoyISO()).forEach((e) =>
     add(e.titulo, `${e.canal || ""} calendario evento ${e.fecha}`, diaCorto(e.fecha), "semana", () => ventanaCalendario(e.fecha)));
   ["dragon", "dreamforge"].forEach((canal) => videosDe(canal).forEach((v) =>

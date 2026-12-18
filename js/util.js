@@ -39,6 +39,7 @@ export const datos = {
   calendario: { eventos: [] },
   recursos: { juegos: [] },
   proyectos: { juegos: [] },
+  zona: { juegos: [] },           // juegos de la ventana «Zona juegos»
   videos: { canales: {} },        // lo genera la tarea automática de GitHub (tools/actualizar_videos.py)
   avisos: {},
   comunidad: {},                  // servidor de Discord (ventana «Discord»)                     // dirección del Worker y clave pública de los avisos (js/avisos.js)

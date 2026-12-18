@@ -1,5 +1,5 @@
 /* Ventana «Zona juegos»: con aspecto de tienda de aplicaciones; cada app es un juego de navegador de itch.io.
-   Se rellena sola con los juegos de datos/proyectos.json que llevan la etiqueta «Navegador» y el campo jugar.
+   Los juegos salen de datos/zona.json (lista aparte de la ventana «Proyectos»).
    Al pulsar un juego se abre su ficha, y el botón «Jugar» de la ficha lo abre en su ventana (jugar, en guarida.js).
    No se carga nada de itch.io hasta entonces. */
 import * as V from "./ventanas.js";
@@ -42,7 +42,7 @@ function abrirFicha(j, jugar) {
 }
 
 export function abrirTienda(juegosWeb, jugar) {
-  const juegos = [...juegosWeb].reverse();   // en proyectos.json van de más viejo a más nuevo
+  const juegos = [...juegosWeb].reverse();   // en zona.json van de más viejo a más nuevo
   const todas = [...new Set(juegos.flatMap(etiquetas))].sort((a, b) => a.localeCompare(b, "es"));
   const activas = new Set();   // etiquetas marcadas: el juego tiene que llevarlas todas
 
