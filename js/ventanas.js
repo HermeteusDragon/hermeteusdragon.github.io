@@ -1,5 +1,5 @@
 /* Gestor de ventanas de GuaridaOS: abrir, enfocar, mover, minimizar, maximizar y cerrar.
-   En móvil (menos de 900 px) las ventanas van a pantalla completa y no se arrastran (lo hace el CSS). */
+   En móvil (menos de 900 px de ancho, o de lado con poca altura) las ventanas van a pantalla completa y no se arrastran (lo hace el CSS). */
 import { ICONOS, BOTONES } from "./iconos.js";
 
 const capa = document.getElementById("windows");
@@ -7,7 +7,7 @@ const ventanas = new Map();      // id -> { el, titulo, icono, min }
 let zTop = 10;
 let alCambiar = () => {};
 
-export const esMovil = () => matchMedia("(max-width: 900px)").matches;
+export const esMovil = () => matchMedia("(max-width: 900px), (max-height: 500px) and (orientation: landscape)").matches;
 /* Alto de la barra superior (variable --barra-sup del CSS): ninguna ventana se pone encima de ella. */
 export const barraSup = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue("--barra-sup"), 10) || 0;
 export const lista = () => [...ventanas.entries()].map(([id, v]) => ({ id, ...v, foco: v.el.classList.contains("is-focus") }));

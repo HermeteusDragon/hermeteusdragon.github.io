@@ -1,7 +1,7 @@
 /* GuaridaOS (web pública): escritorio, aplicaciones, barra de tareas, buscador y bienvenida.
    Todo funciona en el navegador, sin servidor: los contenidos salen de los archivos de datos/.
    Lo único que se guarda es en el almacenamiento local del navegador (claves gos_*), ver ventanaCookies(). */
-import { ICONOS } from "./iconos.js";
+import { ICONOS, BOTONES } from "./iconos.js";
 import * as V from "./ventanas.js";
 import { barraSup } from "./ventanas.js";
 
@@ -27,10 +27,30 @@ const APPS = [
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
 const CLAVE_ICONOS = "gos_iconos";
 
-/* Sitio de partida del icono número i: en filas de tres, en el orden de APPS. */
-const POR_FILA = 3;
+/* Sitio de partida del icono número i: en filas de tres, en el orden de APPS (en más columnas si no caben a lo alto). */
 function sitioInicial(i) {
-  return { x: 24 + (i % POR_FILA) * 128, y: 24 + Math.floor(i / POR_FILA) * 160 };
+  const filas = Math.max(1, Math.floor((innerHeight - 64 - barraSup() - 24) / 160));
+  const porFila = Math.max(3, Math.ceil(APPS.length / filas));
+  return { x: 24 + (i % porFila) * 128, y: 24 + Math.floor(i / porFila) * 160 };
+}
+
+const sitioDe = (app, i, pos) => pos[app.id] || (app.id === "calendario" && pos.semana) || sitioInicial(i);
+
+/* Al cambiar el tamaño o girar la pantalla, cada icono vuelve a su sitio sin quedarse fuera (en el móvil los coloca el CSS). */
+function recolocar() {
+  if (V.esMovil()) return;
+  const pos = guardado.leer(CLAVE_ICONOS, {});
+  APPS.forEach((app, i) => colocar($(`.desk-icon[data-app="${app.id}"]`), sitioDe(app, i, pos)));
+}
+
+/* En el móvil los iconos se deslizan: la flecha de abajo sale solo si quedan más por ver. */
+function avisarMasIconos() {
+  const d = $("#desktop");
+  const mirar = () => d.classList.toggle("hay-mas", V.esMovil() && d.scrollHeight - d.clientHeight - d.scrollTop > 12);
+  d.addEventListener("scroll", mirar, { passive: true });
+  new ResizeObserver(mirar).observe(d);
+  $("#mas-iconos").addEventListener("click", () => d.scrollBy({ top: d.clientHeight * 0.8, behavior: "smooth" }));
+  mirar();
 }
 
 /* Botón «Ordenar iconos»: olvida los sitios guardados y devuelve cada icono al suyo. */
@@ -56,7 +76,7 @@ function pintarEscritorio() {
       <span class="hex ${app.hex} ${app.tam || ""}">${app.img ? `<img src="${app.img}" alt="" draggable="false">` : ICONOS[app.icono]}</span>
       ${app.canal ? `<span class="badge" hidden></span>` : ""}
       <span class="label">${esc(app.nombre)}${app.sub ? `<span class="sub">${esc(app.sub)}</span>` : ""}</span>`;
-    colocar(b, pos[app.id] || (app.id === "calendario" && pos.semana) || sitioInicial(i));
+    colocar(b, sitioDe(app, i, pos));
     b.addEventListener("click", () => {
       if (b.dataset.arrastrado) { delete b.dataset.arrastrado; return; }
       app.abrir();
@@ -156,16 +176,55 @@ const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas |
 
 function ventanaJugar(j) {
   const id = "jugar-" + j.jugar;
-  V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
+  const el = V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
     c.classList.add("win-juego");
     c.innerHTML = `<div class="juego-marco">
         <iframe src="https://itch.io/embed-upload/${j.jugar}?color=0a0c18" title="${esc(j.nombre)}" allow="autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share"></iframe>
       </div>
       <div class="juego-pie">
-        <span class="muted">Se juega con el reproductor de itch.io.</span>
+        <span class="muted gira">Gira el móvil para jugar en grande.</span>
+        <span class="muted fuente">Se juega con el reproductor de itch.io.</span>
         ${j.url ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">Ver en itch.io ↗</a>` : ""}
       </div>`;
+    ajustarJuego(c.querySelector(".juego-marco"), j);
   } });
+  if (el.classList.contains("win-jugando")) return;   // ya estaba abierta
+  el.classList.add("win-jugando");
+  botonPantallaCompleta(el);
+}
+
+/* Si el juego tiene tamaño fijo (campos ancho y alto), se encoge o se agranda hasta caber entero en la ventana.
+   Al reproductor de itch.io se le suma lo suyo: 1 px de borde y 20 px de su barra de abajo. Sin tamaño, ocupa todo el hueco. */
+function ajustarJuego(marco, j) {
+  const w = Number(j.ancho) + 2, h = Number(j.alto) + 21;
+  if (!(w > 2 && h > 21)) return;
+  const f = marco.querySelector("iframe");
+  f.classList.add("a-escala");
+  f.style.width = w + "px";
+  f.style.height = h + "px";
+  new ResizeObserver(() => {
+    const escala = Math.min(marco.clientWidth / w, marco.clientHeight / h);
+    if (escala > 0) f.style.transform = `translate(-50%, -50%) scale(${escala})`;
+  }).observe(marco);
+}
+
+/* Botón de pantalla completa en la barra de la ventana. En Android, además, pone la pantalla de lado.
+   El iPhone no lo permite: allí no sale el botón. */
+function botonPantallaCompleta(el) {
+  if (!document.fullscreenEnabled) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "win-btn full";
+  b.title = "Pantalla completa";
+  b.setAttribute("aria-label", "Pantalla completa");
+  b.innerHTML = BOTONES.full;
+  el.querySelector(".win-btn.min").before(b);
+  b.addEventListener("click", async () => {
+    try {
+      await el.querySelector(".juego-marco").requestFullscreen({ navigationUI: "hide" });
+      await screen.orientation?.lock?.("landscape");
+    } catch { /* en el ordenador no se puede girar la pantalla: no pasa nada */ }
+  });
 }
 
 /* ── Ventana «Zona juegos» (js/tienda.js): los juegos de datos/zona.json ── */
@@ -278,7 +337,7 @@ function ventanaBienvenida() {
       c.innerHTML = `<h2>Bienvenido a GuaridaOS</h2>
         <p>Este es el rincón de <b>Hermeteus</b>: aquí tienes los vídeos de <b>HermeteusDragon</b> y
           <b>HermeteusDreamforge</b>, el calendario de lo que va a salir, recursos para tus juegos y los juegos que he creado.</p>
-        <p>Abre los iconos, arrastra las ventanas y usa el buscador de abajo para encontrar lo que quieras.</p>
+        <p>Abre los iconos, arrastra las ventanas y usa el buscador para encontrar lo que quieras.</p>
         <p class="muted">Antes de empezar, te recomiendo leer qué guardamos: solo preferencias para que la web funcione,
           ningún dato personal.</p>
         <div class="actions">
@@ -424,8 +483,8 @@ async function iniciar() {
   pintarEscritorio();
   pintarGlobos();
   revisarEmergencia().catch((e) => console.warn("Avisos:", e));
-  // Si la pantalla cambia de tamaño, ningún icono se queda fuera.
-  addEventListener("resize", () => document.querySelectorAll(".desk-icon").forEach((b) => colocar(b, { x: b.offsetLeft, y: b.offsetTop })));
+  addEventListener("resize", recolocar);
+  avisarMasIconos();
   reloj();
   buscador();
   $("#tb-home").addEventListener("click", ventanaSemana);

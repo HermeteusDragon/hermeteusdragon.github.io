@@ -21,6 +21,7 @@ export const ICONOS = {
 
 /* Botones de la barra de cada ventana: minimizar, maximizar, cerrar. */
 export const BOTONES = {
+  full: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5V2h2.5M7.5 2H10v2.5M10 7.5V10H7.5M4.5 10H2V7.5"/></svg>`,
   min: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 9h8"/></svg>`,
   max: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5h7v7h-7z"/></svg>`,
   close: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 2.5 7 7m0-7-7 7"/></svg>`,

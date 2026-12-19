@@ -285,8 +285,9 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .banner .jugar-aqui { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; background: var(--accent, #7c5cff); color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 /* Ventana de juego: el juego ocupa todo y abajo una barrita */
 .win-juego { display: flex; flex-direction: column; gap: 8px; padding: 8px !important; }
-.juego-marco { flex: 1; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; }
+.juego-marco { position: relative; flex: 1; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; }
 .juego-marco iframe { width: 100%; height: 100%; border: 0; display: block; }
+.juego-marco iframe.a-escala { position: absolute; left: 50%; top: 50%; }   /* tamaño y escala: ajustarJuego() en guarida.js */
 .juego-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
 
 /* ── Zona juegos: ventana con aspecto de programa (menú a la izquierda, barra de búsqueda y barra de estado) ── */
@@ -490,10 +491,28 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 @keyframes fade { to { opacity: 1; } }
 
 /* ── Móvil y tableta estrecha: cuadrícula de iconos y ventanas a pantalla completa ── */
-@media (max-width: 900px) {
-  :root { --barra-sup: 44px; }
-  .desktop { inset: var(--barra-sup) 0 64px 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); align-content: start; gap: 18px 6px; padding: 22px 10px; }
-  .desk-icon { position: relative; left: auto !important; top: auto !important; width: auto; touch-action: manipulation; }
+.mas-iconos { display: none; }
+@media (max-width: 900px), (max-height: 500px) and (orientation: landscape) {
+  /* --arriba y --abajo: lo que ocupan las barras, contando la muesca y el borde de los móviles */
+  :root {
+    --barra-sup: 28px; --barra-inf: 60px;
+    --izq: env(safe-area-inset-left, 0px); --der: env(safe-area-inset-right, 0px);
+    --arriba: calc(var(--barra-sup) + env(safe-area-inset-top, 0px));
+    --abajo: calc(var(--barra-inf) + env(safe-area-inset-bottom, 0px));
+  }
+  .os-bar { height: var(--arriba); padding: env(safe-area-inset-top, 0px) calc(12px + var(--der)) 0 calc(12px + var(--izq)); }
+  .os-logo { gap: 6px; }
+  .os-logo svg { width: 15px; height: 17px; }
+  .os-logo b { font-size: 12px; }
+  .desktop { inset: var(--arriba) var(--der) var(--abajo) var(--izq); overscroll-behavior: contain; scrollbar-gutter: stable; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); align-content: start; gap: 18px 6px; padding: 16px 10px; }
+  /* Si hay más iconos de los que caben: se desliza, el borde se difumina y sale una flecha */
+  .desktop.hay-mas { mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
+  .desktop.hay-mas ~ .mas-iconos {
+    position: fixed; left: 50%; bottom: calc(var(--abajo) + 4px); z-index: 4; display: grid; place-items: center; width: 44px; height: 32px; margin-left: -22px; padding: 0;
+    color: var(--text); background: var(--bar-bg); border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer;
+  }
+  .mas-iconos svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .desk-icon { position: relative; left: auto !important; top: auto !important; width: auto; touch-action: manipulation; order: 99; }   /* 99: un icono nuevo sin orden va al final */
   /* Orden en el móvil: Discord al lado de los dos canales (en el ordenador no cambia nada) */
   .desk-icon[data-app="dragon"] { order: 1; }
   .desk-icon[data-app="dreamforge"] { order: 2; }
@@ -502,16 +521,16 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
   .desk-icon[data-app="recursos"] { order: 5; }
   .desk-icon[data-app="proyectos"] { order: 6; }
   .desk-icon[data-app="tienda"] { order: 7; }
-  .win, .win.is-max { inset: var(--barra-sup) 0 64px 0 !important; width: auto !important; height: auto !important; max-width: none; max-height: none; border-radius: 0; border-width: 0 0 1px; background: var(--panel); backdrop-filter: none; }
-  .win-bar { border-radius: 0; cursor: default; height: 46px; }
+  .win, .win.is-max { inset: var(--arriba) 0 var(--abajo) 0 !important; padding: 0 var(--der) 0 var(--izq); width: auto !important; height: auto !important; max-width: none; max-height: none; border-radius: 0; border-width: 0 0 1px; background: var(--panel); backdrop-filter: none; }
+  .win-bar { border-radius: 0; cursor: default; height: 42px; }
   .win-body { margin: 0; padding-bottom: 16px; }
   .win-grip { display: none; }
   .win-btn { width: 40px; height: 36px; }
   .win-btn.max { display: none; }
   /* La bienvenida, como una hoja que sube desde abajo */
-  .win.is-modal { inset: auto 8px 72px 8px !important; border-radius: 14px; border-width: 1px; max-height: calc(100dvh - 90px); }
+  .win.is-modal { inset: auto 8px calc(var(--abajo) + 8px) 8px !important; padding: 0; border-radius: 14px; border-width: 1px; max-height: calc(100dvh - var(--arriba) - var(--abajo) - 16px); }
   .win.is-modal .win-bar { border-radius: 14px 14px 0 0; }
-  .taskbar { bottom: 6px; gap: 2px; padding: 4px; }
+  .taskbar { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; padding: 4px; }
   .tb-wins, .tb-wins + .tb-sep, .tb-clock { display: none; }
   #tb-ordenar { display: none; }   /* en el móvil los iconos ya van siempre ordenados */
   .search input { width: 150px; }
@@ -522,6 +541,41 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 }
 @media (max-width: 380px) {
   .search input { width: 120px; }
+}
+
+/* ── Móvil de lado: hay poca altura, así que el nombre y la barra de tareas comparten una sola franja arriba ── */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --barra-sup: 40px; --barra-inf: 0px; }
+  .os-logo svg { width: 17px; height: 19px; }
+  .os-logo b { font-size: 13px; }
+  .desktop { gap: 10px 6px; padding: 10px; }
+  .taskbar {
+    top: calc(2px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: calc(6px + var(--der)); transform: none;
+    height: 36px; padding: 0; background: none; backdrop-filter: none; border: 0; box-shadow: none;
+  }
+  .tb-btn { height: 36px; }
+  .search input { width: 180px; height: 32px; }
+  .search > svg { top: 8px; }
+  .search-results { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; transform: none; max-height: calc(100dvh - 60px); }
+  .win-bar { height: 34px; }
+  .win-btn { height: 30px; }
+  .win-body { padding-top: 10px; }
+  .tienda-sup { padding: 8px 12px; }
+  .tienda-vista { padding: 12px; }
+  .tienda-pie { display: none; }
+  /* El juego ocupa toda la pantalla; sus botones van en una tira a la derecha */
+  .win.win-jugando.is-focus { inset: 0 !important; z-index: 850 !important; flex-direction: row-reverse; border: 0; background: #000; }
+  .win-jugando .win-bar { flex-direction: column-reverse; justify-content: flex-end; width: 42px; height: auto; padding: 4px 0; border-bottom: 0; border-left: 1px solid var(--border); }
+  .win-jugando .win-bar .ic, .win-jugando .win-bar .title, .win-jugando .juego-pie { display: none; }
+  .win-jugando .win-btn { width: 40px; height: 44px; }
+  .win-jugando .win-body { min-width: 0; padding: 0 !important; }
+  .win-jugando .juego-marco { min-height: 0; border-radius: 0; }
+}
+/* «Gira el móvil»: solo en una pantalla estrecha y en vertical */
+.gira { display: none; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .gira { display: inline; }
+  .gira + .fuente { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
