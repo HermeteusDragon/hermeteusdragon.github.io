@@ -11,7 +11,7 @@ export const LOCAL = t("es-ES", "en-GB");        // formato de fechas y horas
 /* Etiquetas de los juegos: en los datos se escriben en español. Una que no esté aquí se enseña tal cual. */
 const ETIQUETAS_EN = {
   "Navegador": "Browser", "Plataformas": "Platformer", "Puzles": "Puzzle", "Simulación": "Simulation", "Aventura": "Adventure",
-  "Acción": "Action", "Terror": "Horror", "Estrategia": "Strategy", "Carreras": "Racing", "Rol": "RPG", "Deportes": "Sports", "Multijugador": "Multiplayer",
+  "Acción": "Action", "Supervivencia": "Survival", "Terror": "Horror", "Estrategia": "Strategy", "Carreras": "Racing", "Rol": "RPG", "Deportes": "Sports", "Multijugador": "Multiplayer",
 };
 export const etiqueta = (e) => t(e, ETIQUETAS_EN[e] || e);
 
