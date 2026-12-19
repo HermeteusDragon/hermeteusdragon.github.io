@@ -1,13 +1,24 @@
 /* Calendario de GuaridaOS: la ventana del mes y la ventana «Esta semana».
    Las dos leen datos/calendario.json (una sola lista de eventos). */
 import * as V from "./ventanas.js";
-import { esc, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
+import { esc, guardado, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
 import { t, LOCAL } from "./idioma.js";
 
 const MESES = t(
   ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
   ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
-const DIAS = t(["L", "M", "X", "J", "V", "S", "D"], ["M", "T", "W", "T", "F", "S", "S"]);
+const DIAS = t(["D", "L", "M", "X", "J", "V", "S"], ["S", "M", "T", "W", "T", "F", "S"]);   // desde el domingo (0)
+
+/* Primer día de la semana: 1 = lunes, 0 = domingo. El elegido (clave gos_semana) o, si no, el habitual en la región del navegador. */
+const CLAVE_SEMANA = "gos_semana";
+function primerDia() {
+  const v = guardado.leer(CLAVE_SEMANA);
+  if (v === 0 || v === 1) return v;
+  try {
+    const l = new Intl.Locale(navigator.language);
+    return (l.getWeekInfo?.() || l.weekInfo)?.firstDay === 7 ? 0 : 1;
+  } catch { return 1; }
+}
 
 /* Una fila de evento (la misma en el mes y en la semana). */
 function filaEvento(e, i, conDia = true) {
@@ -49,14 +60,15 @@ export function ventanaCalendario(diaInicial = hoyISO()) {
       const porDia = {};
       eventos.forEach((e) => (porDia[e.fecha] ||= []).push(e));
 
-      // Rejilla de lunes a domingo, con los días del mes anterior y siguiente en gris.
+      // Rejilla de semanas completas, con los días del mes anterior y siguiente en gris.
       const primero = new Date(anio, mes, 1);
-      const desfase = (primero.getDay() + 6) % 7;
+      const ini = primerDia();
+      const desfase = (primero.getDay() - ini + 7) % 7;
       const inicio = new Date(anio, mes, 1 - desfase);
       const celdas = [];
       for (let i = 0; i < 42; i++) {
         const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
-        if (i >= 35 && d.getMonth() !== mes) break;         // sin una sexta fila vacía
+        if (i === 35 && d.getMonth() !== mes) break;         // sin una sexta fila vacía
         const iso = isoLocal(d);
         const evs = porDia[iso] || [];
         const canales = [...new Set(evs.map((e) => e.canal || "otro"))];
@@ -78,8 +90,13 @@ export function ventanaCalendario(diaInicial = hoyISO()) {
           <button type="button" class="win-btn cal-nav" data-mov="1" aria-label="${t("Mes siguiente", "Next month")}">›</button>
           <button type="button" class="btn ghost cal-hoy">${t("Hoy", "Today")}</button>
         </div>
-        <div class="cal-grid" role="grid">${DIAS.map((d) => `<span class="cal-wd">${d}</span>`).join("")}${celdas.join("")}</div>
+        <div class="cal-grid" role="grid">${DIAS.map((_, i) => `<span class="cal-wd">${DIAS[(i + ini) % 7]}</span>`).join("")}${celdas.join("")}</div>
         <div class="cal-leyenda"><span><i class="dot dragon"></i>Dragon</span><span><i class="dot dreamforge"></i>Dreamforge</span><span><i class="dot otro"></i>${t("Otros", "Other")}</span></div>
+        <div class="cal-semana"><span class="muted">${t("La semana empieza en", "Week starts on")}</span>
+          <div class="seg" role="group" aria-label="${t("La semana empieza en", "Week starts on")}">
+            <button type="button" data-semana="1" aria-pressed="${ini === 1}">${t("Lunes", "Monday")}</button>
+            <button type="button" data-semana="0" aria-pressed="${ini === 0}">${t("Domingo", "Sunday")}</button>
+          </div></div>
         <h3 class="cal-dia">${tituloDia.charAt(0).toUpperCase() + tituloDia.slice(1)}</h3>
         ${delDia.length ? `<ul class="list cal-lista">${delDia.map((e, i) => filaEvento(e, i, false)).join("")}</ul>`
           : `<p class="muted">${t("Nada este día.", "Nothing on this day.")}${proximos.length ? "" : t(" Todavía no hay nada anunciado.", " Nothing announced yet.")}</p>`}
@@ -89,6 +106,11 @@ export function ventanaCalendario(diaInicial = hoyISO()) {
         mes += Number(b.dataset.mov);
         if (mes < 0) { mes = 11; anio--; } else if (mes > 11) { mes = 0; anio++; }
         pintar();
+      }));
+      c.querySelectorAll("[data-semana]").forEach((b) => b.addEventListener("click", () => {
+        guardado.escribir(CLAVE_SEMANA, Number(b.dataset.semana));
+        pintar();
+        c.querySelector(`[data-semana="${b.dataset.semana}"]`).focus({ preventScroll: true });
       }));
       c.querySelector(".cal-hoy").addEventListener("click", () => {
         elegido = hoyISO(); [anio, mes] = elegido.split("-").map(Number); mes -= 1; pintar();

@@ -387,6 +387,8 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .dot.dreamforge { background: var(--warn); }
 .cal-leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
 .cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-semana { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-size: 13px; }
+.cal-semana .seg { margin: 0; }
 .cal-dia { margin-top: 16px !important; }
 
 /* ── Ventana de un canal ── */
