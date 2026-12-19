@@ -175,12 +175,18 @@ function ventanaJuego(j) {
    Hace falta la etiqueta «Navegador» y el campo jugar (número de upload de itch.io) en proyectos.json. */
 const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas || []).some((t) => sinAcentos(t).toLowerCase() === "navegador");
 
+/* En móvil y tableta, los juegos que se adaptan solos (sin ancho y alto) se abren en otra pestaña, a toda la página:
+   dentro de una ventana, el iPhone se queda sin memoria al sacar el teclado. Los de tamaño fijo siguen en su ventana. */
+const reproductor = (j) => `https://itch.io/embed-upload/${j.jugar}?color=0a0c18`;
+const esTactil = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 function ventanaJugar(j) {
+  if (esTactil() && !(j.ancho && j.alto)) return abrirFuera(reproductor(j));
   const id = "jugar-" + j.jugar;
   const el = V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
     c.classList.add("win-juego");
     c.innerHTML = `<div class="juego-marco">
-        <iframe src="https://itch.io/embed-upload/${j.jugar}?color=0a0c18" title="${esc(j.nombre)}" allow="autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share"></iframe>
+        <iframe src="${reproductor(j)}" title="${esc(j.nombre)}" allow="autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share"></iframe>
       </div>
       <div class="juego-pie">
         <span class="muted gira">${t("Gira el móvil para jugar en grande.", "Turn your phone sideways to play bigger.")}</span>
