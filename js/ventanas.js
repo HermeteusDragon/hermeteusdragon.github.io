@@ -1,6 +1,7 @@
 /* Gestor de ventanas de GuaridaOS: abrir, enfocar, mover, minimizar, maximizar y cerrar.
    En móvil (menos de 900 px de ancho, o de lado con poca altura) las ventanas van a pantalla completa y no se arrastran (lo hace el CSS). */
 import { ICONOS, BOTONES } from "./iconos.js";
+import { t } from "./idioma.js";
 
 const capa = document.getElementById("windows");
 const ventanas = new Map();      // id -> { el, titulo, icono, min }
@@ -28,9 +29,9 @@ export function abrir({ id, titulo, icono = "info", ancho = 520, alto = 440, pin
     <header class="win-bar">
       <span class="ic">${ICONOS[icono] || ""}</span>
       <span class="title"></span>
-      ${modal ? "" : `<button type="button" class="win-btn min" aria-label="Minimizar">${BOTONES.min}</button>
-      <button type="button" class="win-btn max" aria-label="Maximizar">${BOTONES.max}</button>`}
-      <button type="button" class="win-btn close" aria-label="Cerrar">${BOTONES.close}</button>
+      ${modal ? "" : `<button type="button" class="win-btn min" aria-label="${t("Minimizar", "Minimise")}">${BOTONES.min}</button>
+      <button type="button" class="win-btn max" aria-label="${t("Maximizar", "Maximise")}">${BOTONES.max}</button>`}
+      <button type="button" class="win-btn close" aria-label="${t("Cerrar", "Close")}">${BOTONES.close}</button>
     </header>
     <div class="win-body"></div>
     ${modal ? "" : `<span class="win-grip l" aria-hidden="true"></span><span class="win-grip r" aria-hidden="true"></span>`}`;

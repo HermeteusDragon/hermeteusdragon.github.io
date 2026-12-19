@@ -3,6 +3,7 @@
    No hay reproductor dentro de la web: cada vídeo es su miniatura y se abre en YouTube, en una pestaña nueva. */
 import * as V from "./ventanas.js";
 import { esc, guardado, abrirFuera, datos, fechaLarga } from "./util.js";
+import { t } from "./idioma.js";
 import { bloqueAvisos, conectarAvisos } from "./avisos.js";
 
 const CLAVE_VISTOS = "gos_vistos";       // { dragon: "fecha del último vídeo visto", ... }
@@ -48,8 +49,8 @@ export function ventanaCanal(canal, idVideo = null) {
     if (!lista.length) {
       c.innerHTML = `<h2>${esc(info.nombre || canal)}</h2>
         <p class="muted">${esc(info.descripcion || "")}</p>
-        <div class="empty">Aún no se han cargado los vídeos de este canal.<br>Mientras tanto, puedes verlos en YouTube.</div>
-        <div class="actions"><button type="button" class="btn" id="ir-canal">Ir al canal ↗</button></div>`;
+        <div class="empty">${t("Aún no se han cargado los vídeos de este canal.<br>Mientras tanto, puedes verlos en YouTube.", "This channel's videos haven't loaded yet.<br>You can watch them on YouTube in the meantime.")}</div>
+        <div class="actions"><button type="button" class="btn" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button></div>`;
       c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
       return;
     }
@@ -57,22 +58,22 @@ export function ventanaCanal(canal, idVideo = null) {
     const actual = Math.max(0, lista.findIndex((x) => x.id === idVideo));
     const v = lista[actual];
     const resto = lista.filter((_, i) => i !== actual).slice(0, 5);
-    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ' <span class="nuevo">NUEVO</span>' : "");
+    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ' <span class="nuevo">${t("NUEVO", "NEW")}</span>' : "");
     c.innerHTML = `<div class="canal-head">
         <div><h2>${esc(info.nombre || canal)}</h2><p class="muted">${esc(info.descripcion || "")}</p></div>
-        <button type="button" class="btn ghost" id="ir-canal">Ir al canal ↗</button>
+        <button type="button" class="btn ghost" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button>
       </div>
       ${bloqueAvisos(canal)}
-      <a class="player" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="Ver en YouTube: ${esc(v.titulo)}">
+      <a class="player" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="${t("Ver en YouTube:", "Watch on YouTube:")} ${esc(v.titulo)}">
         <img src="${esc(v.miniatura)}" alt="" loading="lazy">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="player-aviso">Se abre en YouTube ↗</span>
+        <span class="player-aviso">${t("Se abre en YouTube ↗", "Opens on YouTube ↗")}</span>
       </a>
       <div class="video-info">
         <b>${esc(v.titulo)}${nuevo(v)}</b>
         <span class="muted">${esc(fechaLarga(v.fecha))}</span>
       </div>
-      ${resto.length ? `<h3>Más vídeos</h3><ul class="list videos">${resto.map((x) => `
+      ${resto.length ? `<h3>${t("Más vídeos", "More videos")}</h3><ul class="list videos">${resto.map((x) => `
         <li><a class="row video-row" href="${esc(urlVideo(x))}" target="_blank" rel="noopener">
           <img src="${esc(x.miniatura)}" alt="" loading="lazy">
           <span class="what"><b>${esc(x.titulo)}${nuevo(x)}</b><small>${esc(fechaLarga(x.fecha))}</small></span>

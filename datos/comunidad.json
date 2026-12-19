@@ -1,8 +1,8 @@
 {
-  "_ayuda": "Comunidad. discord.invitacion: enlace de invitación PERMANENTE (en Discord: «Caducar después de: Nunca» y «Número máximo de usos: Sin límite»). descripcion: el texto de la ventana; cámbialo cuando quieras.",
+  "_ayuda": "Comunidad. discord.invitacion: enlace de invitación PERMANENTE (en Discord: «Caducar después de: Nunca» y «Número máximo de usos: Sin límite»). descripcion: el texto de la ventana; cámbialo cuando quieras. Los textos con «_en» son la versión en inglés; si falta, sale el español.",
   "discord": {
     "nombre": "Hermeteus Den",
-    "descripcion": "El servidor de Discord oficial de la comunidad de Hermeteus.",
+    "descripcion": "El servidor de Discord oficial de la comunidad de Hermeteus.", "descripcion_en": "The official Discord server of the Hermeteus community.",
     "invitacion": "https://discord.gg/5XGQC3Dwv9"
   }
 }

@@ -3,11 +3,11 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v13";
+const VERSION = "gos-v14";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
-  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/calendario.js", "js/canales.js", "js/avisos.js", "js/tienda.js",
+  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/idioma.js", "js/calendario.js", "js/canales.js", "js/avisos.js", "js/tienda.js",
   "datos/canales.json", "datos/calendario.json", "datos/recursos.json", "datos/proyectos.json", "datos/zona.json", "datos/videos.json", "datos/avisos.json", "datos/comunidad.json",
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png",
@@ -40,13 +40,14 @@ self.addEventListener("fetch", (e) => {
 });
 
 /* ── Avisos de vídeos nuevos (los manda tools/enviar_avisos.py desde GitHub) ──
-   El aviso trae { titulo, cuerpo, url, icono, etiqueta }. Al pulsarlo se abre el vídeo en YouTube.
+   El aviso trae { titulo, cuerpo, url, icono, etiqueta } y, para quien usa la web en inglés, titulo_en y cuerpo_en. Al pulsarlo se abre el vídeo en YouTube.
    Seguridad:
    - Solo se abren enlaces de YouTube o de la propia Guarida; cualquier otro enlace se cambia por la Guarida.
    - Interruptor de emergencia: si datos/avisos.json tiene "emergencia": true (o la web está despublicada),
      no se enseña lo que manda el remitente, se avisa de que los avisos están desactivados y este navegador
      se da de baja él solo. Ver «GuaridaOS - Plan de emergencia.md». */
 const ENLACES_OK = [/^https:\/\/(www\.|m\.)?youtube\.com\//, /^https:\/\/youtu\.be\//];
+const EN = new URL(self.location.href).searchParams.get("l") === "en";   // la web registra sw.js?l=en cuando está en inglés
 const limpiar = (t, max) => String(t ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, max);
 
 async function hayEmergencia() {
@@ -68,8 +69,9 @@ async function avisar(e) {
   if (await hayEmergencia()) {
     const sub = await self.registration.pushManager.getSubscription();
     if (sub) await sub.unsubscribe().catch(() => {});
-    return self.registration.showNotification("GuaridaOS: avisos desactivados", {
-      body: "Por seguridad, los avisos de vídeos están desactivados y te hemos dado de baja. No hace falta que hagas nada.",
+    return self.registration.showNotification(EN ? "GuaridaOS: alerts turned off" : "GuaridaOS: avisos desactivados", {
+      body: EN ? "For security reasons, video alerts are turned off and you have been unsubscribed. You don't need to do anything."
+        : "Por seguridad, los avisos de vídeos están desactivados y te hemos dado de baja. No hace falta que hagas nada.",
       icon: new URL("img/app/icono-192.png", base).href,
       tag: "guarida-emergencia",
       data: { url: base },
@@ -79,8 +81,8 @@ async function avisar(e) {
   try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
   const enlace = typeof d.url === "string" && (ENLACES_OK.some((r) => r.test(d.url)) || d.url.startsWith(base)) ? d.url : base;
   const icono = typeof d.icono === "string" && !/^[a-z]+:/i.test(d.icono) ? d.icono : "img/app/icono-192.png";   // solo iconos de la Guarida
-  return self.registration.showNotification(limpiar(d.titulo, 80) || "GuaridaOS", {
-    body: limpiar(d.cuerpo, 200),
+  return self.registration.showNotification(limpiar((EN && d.titulo_en) || d.titulo, 80) || "GuaridaOS", {
+    body: limpiar((EN && d.cuerpo_en) || d.cuerpo, 200),
     icon: new URL(icono, base).href,
     badge: new URL("img/app/icono-192.png", base).href,
     tag: limpiar(d.etiqueta, 64) || undefined,

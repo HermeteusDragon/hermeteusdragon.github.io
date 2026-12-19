@@ -1,4 +1,5 @@
 /* Utilidades y datos compartidos por todas las partes de GuaridaOS. */
+import { t, LOCAL, localizar } from "./idioma.js";
 
 export const $ = (sel) => document.querySelector(sel);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16,22 +17,22 @@ export const hoyISO = () => isoLocal(new Date());
 export const sumarDias = (iso, n) => { const [a, m, d] = iso.split("-").map(Number); return isoLocal(new Date(a, m - 1, d + n)); };
 
 export const abrirFuera = (url) => { if (url) window.open(url, "_blank", "noopener"); };
-export const ejemplo = (o) => (o?.ejemplo ? `<span class="example" title="Dato de ejemplo: cámbialo en datos/">EJEMPLO</span>` : "");
+export const ejemplo = (o) => (o?.ejemplo ? `<span class="example" title="${t("Dato de ejemplo: cámbialo en datos/", "Sample data: change it in datos/")}">${t("EJEMPLO", "SAMPLE")}</span>` : "");
 
 export const NOMBRE_CANAL = { dragon: "Dragon", dreamforge: "Dreamforge" };
 export const etiquetaCanal = (c) => (c ? `<span class="tag ${esc(c)}">${esc(NOMBRE_CANAL[c] || c)}</span>` : "");
 
-/* «Hoy», «Mañana» o «Sáb 19». */
+/* «Hoy», «Mañana» o «Sáb 19» (en inglés, «Today», «Tomorrow» o «Sat 19»). */
 export function diaCorto(iso) {
-  if (iso === hoyISO()) return "Hoy";
-  if (iso === sumarDias(hoyISO(), 1)) return "Mañana";
+  if (iso === hoyISO()) return t("Hoy", "Today");
+  if (iso === sumarDias(hoyISO(), 1)) return t("Mañana", "Tomorrow");
   const [a, m, d] = iso.split("-").map(Number);
-  const t = new Date(a, m - 1, d).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" });
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  const dia = new Date(a, m - 1, d).toLocaleDateString(LOCAL, { weekday: "short", day: "numeric" });
+  return dia.charAt(0).toUpperCase() + dia.slice(1);
 }
 
 /* «17 dic 2026» a partir de una fecha ISO con hora (la de YouTube). */
-export const fechaLarga = (iso) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+export const fechaLarga = (iso) => new Date(iso).toLocaleDateString(LOCAL, { day: "numeric", month: "short", year: "numeric" });
 
 /* ── Datos: los archivos JSON de datos/ ── */
 export const datos = {
@@ -48,7 +49,7 @@ export async function cargarDatos() {
   await Promise.all(Object.keys(datos).map(async (k) => {
     try {
       const r = await fetch(`datos/${k}.json`, { cache: "no-cache" });
-      if (r.ok) datos[k] = await r.json();
+      if (r.ok) datos[k] = localizar(await r.json());
     } catch (e) { console.warn("No se ha podido leer datos/" + k + ".json", e); }
   }));
 }

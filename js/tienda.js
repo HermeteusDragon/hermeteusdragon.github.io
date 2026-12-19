@@ -4,17 +4,18 @@
    No se carga nada de itch.io hasta entonces. */
 import * as V from "./ventanas.js";
 import { esc, sinAcentos } from "./util.js";
+import { t, LOCAL, etiqueta } from "./idioma.js";
 
 /* Etiquetas por las que se filtra: todas menos «Navegador», que aquí la llevan todos. */
-const etiquetas = (j) => (j.etiquetas || []).filter((t) => sinAcentos(t) !== "navegador");
-const pintarEtiquetas = (j) => `<span class="tags">${etiquetas(j).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span>`;
+const etiquetas = (j) => (j.etiquetas || []).filter((e) => sinAcentos(e) !== "navegador");
+const pintarEtiquetas = (j) => `<span class="tags">${etiquetas(j).map((e) => `<span class="tag">${esc(etiqueta(e))}</span>`).join("")}</span>`;
 
 /* juegos va de más nuevo a más viejo. */
 const ORDENES = {
-  nuevos: ["Más nuevos primero", (l) => l],
-  viejos: ["Más antiguos primero", (l) => [...l].reverse()],
-  az: ["Nombre: A → Z", (l) => [...l].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))],
-  za: ["Nombre: Z → A", (l) => [...l].sort((a, b) => b.nombre.localeCompare(a.nombre, "es"))],
+  nuevos: [t("Más nuevos primero", "Newest first"), (l) => l],
+  viejos: [t("Más antiguos primero", "Oldest first"), (l) => [...l].reverse()],
+  az: [t("Nombre: A → Z", "Name: A → Z"), (l) => [...l].sort((a, b) => a.nombre.localeCompare(b.nombre, LOCAL))],
+  za: [t("Nombre: Z → A", "Name: Z → A"), (l) => [...l].sort((a, b) => b.nombre.localeCompare(a.nombre, LOCAL))],
 };
 
 /* Icono cuadrado de la app: el campo icono o, si no hay, un recorte del banner centrado en el campo recorte (0% a 100%). */
@@ -33,8 +34,8 @@ function abrirFicha(j, jugar) {
         <div class="ficha-cab">${iconoApp(j)}<div><h2>${esc(j.nombre)}</h2>${pintarEtiquetas(j)}</div></div>
         <p>${esc(j.descripcion || "")}</p>
         <div class="actions">
-          <button type="button" class="btn tienda-jugar">▶ Jugar</button>
-          ${j.url ? `<a class="btn ghost" href="${esc(j.url)}" target="_blank" rel="noopener">Ver en itch.io ↗</a>` : ""}
+          <button type="button" class="btn tienda-jugar">${t("▶ Jugar", "▶ Play")}</button>
+          ${j.url ? `<a class="btn ghost" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
         </div>
       </div>`;
     c.querySelector(".tienda-jugar").addEventListener("click", () => jugar(j));
@@ -43,25 +44,25 @@ function abrirFicha(j, jugar) {
 
 export function abrirTienda(juegosWeb, jugar) {
   const juegos = [...juegosWeb].reverse();   // en zona.json van de más viejo a más nuevo
-  const todas = [...new Set(juegos.flatMap(etiquetas))].sort((a, b) => a.localeCompare(b, "es"));
+  const todas = [...new Set(juegos.flatMap(etiquetas))].sort((a, b) => etiqueta(a).localeCompare(etiqueta(b), LOCAL));
   const activas = new Set();   // etiquetas marcadas: el juego tiene que llevarlas todas
 
-  const el = V.abrir({ id: "tienda", titulo: "Zona juegos", icono: "tienda", ancho: 860, alto: 580, pintar: (c) => {
+  const el = V.abrir({ id: "tienda", titulo: t("Zona juegos", "Game zone"), icono: "tienda", ancho: 860, alto: 580, pintar: (c) => {
     c.innerHTML = `<div class="tienda">
         <aside class="tienda-lado">
-          <div class="tienda-filtros" role="group" aria-label="Filtrar por etiqueta">
-            <button type="button" data-tag="" aria-pressed="true"><span>Todos</span><small>${juegos.length}</small></button>
-            ${todas.map((t) => `<button type="button" data-tag="${esc(t)}" aria-pressed="false"><span>${esc(t)}</span><small>${juegos.filter((j) => etiquetas(j).includes(t)).length}</small></button>`).join("")}
+          <div class="tienda-filtros" role="group" aria-label="${t("Filtrar por etiqueta", "Filter by tag")}">
+            <button type="button" data-tag="" aria-pressed="true"><span>${t("Todos", "All")}</span><small>${juegos.length}</small></button>
+            ${todas.map((e) => `<button type="button" data-tag="${esc(e)}" aria-pressed="false"><span>${esc(etiqueta(e))}</span><small>${juegos.filter((j) => etiquetas(j).includes(e)).length}</small></button>`).join("")}
           </div>
         </aside>
         <div class="tienda-centro">
           <div class="tienda-sup">
-            <input type="search" placeholder="Buscar juegos" aria-label="Buscar juegos" autocomplete="off">
-            <select aria-label="Ordenar los juegos">${Object.entries(ORDENES).map(([k, [texto]]) => `<option value="${k}">${texto}</option>`).join("")}</select>
+            <input type="search" placeholder="${t("Buscar juegos", "Search games")}" aria-label="${t("Buscar juegos", "Search games")}" autocomplete="off">
+            <select aria-label="${t("Ordenar los juegos", "Sort games")}">${Object.entries(ORDENES).map(([k, [texto]]) => `<option value="${k}">${texto}</option>`).join("")}</select>
           </div>
           <div class="tienda-vista"></div>
         </div>
-        <footer class="tienda-pie"><span class="cuenta" role="status"></span><span>Los juegos se cargan desde itch.io al abrirlos</span></footer>
+        <footer class="tienda-pie"><span class="cuenta" role="status"></span><span>${t("Los juegos se cargan desde itch.io al abrirlos", "Games load from itch.io when you open them")}</span></footer>
       </div>`;
     const vista = c.querySelector(".tienda-vista");
     const campo = c.querySelector("input");
@@ -71,22 +72,22 @@ export function abrirTienda(juegosWeb, jugar) {
     const pintar = () => {
       const q = sinAcentos(campo.value).trim();
       const filtrando = q || activas.size;
-      const lista = ORDENES[orden.value][1](juegos.filter((j) => [...activas].every((t) => etiquetas(j).includes(t))
-        && sinAcentos([j.nombre, j.descripcion, ...etiquetas(j)].join(" ")).includes(q)));
+      const lista = ORDENES[orden.value][1](juegos.filter((j) => [...activas].every((e) => etiquetas(j).includes(e))
+        && sinAcentos([j.nombre, j.descripcion, ...etiquetas(j), ...etiquetas(j).map(etiqueta)].join(" ")).includes(q)));
       const d = filtrando ? null : juegos[0];   // destacado: el más nuevo, solo si no se está filtrando
       botones.forEach((b) => b.setAttribute("aria-pressed", b.dataset.tag ? activas.has(b.dataset.tag) : !activas.size));
       vista.innerHTML = `
         ${d ? `<button type="button" class="tienda-destacado" data-juego="0">
             ${d.banner ? `<img src="${esc(d.banner)}" alt="" draggable="false">` : ""}
-            <span class="txt"><small>Destacado</small><b>${esc(d.nombre)}</b><span>${esc(d.descripcion || "")}</span></span>
+            <span class="txt"><small>${t("Destacado", "Featured")}</small><b>${esc(d.nombre)}</b><span>${esc(d.descripcion || "")}</span></span>
           </button>` : ""}
-        <h3>${filtrando ? "Resultados" : "Todos los juegos"}</h3>
+        <h3>${filtrando ? t("Resultados", "Results") : t("Todos los juegos", "All games")}</h3>
         ${lista.length ? `<div class="tienda-apps">${lista.map((j) => `
           <button type="button" class="tienda-app" data-juego="${juegos.indexOf(j)}">
             ${iconoApp(j)}<b>${esc(j.nombre)}</b>${pintarEtiquetas(j)}
           </button>`).join("")}</div>`
-        : `<div class="empty">${juegos.length ? "Ningún juego coincide con los filtros." : "Pronto habrá juegos aquí."}</div>`}`;
-      c.querySelector(".cuenta").textContent = `${lista.length} juego${lista.length === 1 ? "" : "s"}`;
+        : `<div class="empty">${juegos.length ? t("Ningún juego coincide con los filtros.", "No games match these filters.") : t("Pronto habrá juegos aquí.", "Games coming soon.")}</div>`}`;
+      c.querySelector(".cuenta").textContent = `${lista.length} ${t("juego", "game")}${lista.length === 1 ? "" : "s"}`;
     };
 
     vista.addEventListener("click", (e) => {
@@ -94,8 +95,8 @@ export function abrirTienda(juegosWeb, jugar) {
       if (b) abrirFicha(juegos[Number(b.dataset.juego)], jugar);
     });
     botones.forEach((b) => b.addEventListener("click", () => {
-      const t = b.dataset.tag;
-      if (!t) activas.clear(); else if (!activas.delete(t)) activas.add(t);
+      const e = b.dataset.tag;
+      if (!e) activas.clear(); else if (!activas.delete(e)) activas.add(e);
       pintar();
       vista.scrollTop = 0;
     }));

@@ -1,43 +1,43 @@
 {
-  "_ayuda": "Cada juego es una carpeta en la ventana Recursos. Cada sección agrupa enlaces. url puede ir vacía. Si algo es de prueba, añade \"ejemplo\": true. icono: imagen cuadrada de 256x256 con fondo transparente, ya recortada (hexágono, cubo…); si no hay, sale el hexágono genérico.",
+  "_ayuda": "Cada juego es una carpeta en la ventana Recursos. Cada sección agrupa enlaces. url puede ir vacía. Si algo es de prueba, añade \"ejemplo\": true. icono: imagen cuadrada de 256x256 con fondo transparente, ya recortada (hexágono, cubo…); si no hay, sale el hexágono genérico. Los textos con «_en» son la versión en inglés; si falta, sale el español.",
   "juegos": [
     {
       "id": "subnautica",
       "nombre": "Subnautica",
       "icono": "img/recursos/subnautica.png",
-      "descripcion": "Lugares de interés, mods y la historia de Subnautica.",
+      "descripcion": "Lugares de interés, mods y la historia de Subnautica.", "descripcion_en": "Places of interest, mods and the story of Subnautica.",
       "secciones": [
         {
-          "titulo": "Lugares de interés",
+          "titulo": "Lugares de interés", "titulo_en": "Places of interest",
           "items": [
             {
-              "nombre": "Wiki de Subnautica 2",
-              "descripcion": "Biomas, criaturas, recursos y dónde encontrarlos.",
+              "nombre": "Wiki de Subnautica 2", "nombre_en": "Subnautica 2 Wiki",
+              "descripcion": "Biomas, criaturas, recursos y dónde encontrarlos.", "descripcion_en": "Biomes, creatures, resources and where to find them.",
               "url": "https://wiki.subnautica.com/sn2/"
             }
           ]
         },
         {
-          "titulo": "Páginas de mods",
+          "titulo": "Páginas de mods", "titulo_en": "Mod sites",
           "items": [
             {
               "nombre": "Nexus Mods",
-              "descripcion": "Sección de Subnautica 2 en la web de mods más grande.",
+              "descripcion": "Sección de Subnautica 2 en la web de mods más grande.", "descripcion_en": "Subnautica 2 section on the biggest mod site.",
               "url": "https://www.nexusmods.com/games/subnautica2"
             },
             {
               "nombre": "Submodica",
-              "descripcion": "Web de mods dedicada a Subnautica.",
+              "descripcion": "Web de mods dedicada a Subnautica.", "descripcion_en": "Mod site dedicated to Subnautica.",
               "url": "https://submodica.xyz/"
             }
           ]
         },
         {
-          "titulo": "Historia",
+          "titulo": "Historia", "titulo_en": "Story",
           "items": [
             {
-              "nombre": "Línea del tiempo de Subnautica",
-              "descripcion": "Los hechos de la saga, en orden. Se abre en Google Drive.",
+              "nombre": "Línea del tiempo de Subnautica", "nombre_en": "Subnautica timeline",
+              "descripcion": "Los hechos de la saga, en orden. Se abre en Google Drive.", "descripcion_en": "The events of the saga, in order. Opens in Google Drive.",
               "url": "https://drive.google.com/file/d/1aWvsnh7qOU4JuJpTn54oVuRuUeaokV3u/view?usp=sharing"
             }
           ]
@@ -48,44 +48,44 @@
       "id": "minecraft",
       "nombre": "Minecraft",
       "icono": "img/recursos/minecraft.png",
-      "descripcion": "Lugares de interés, páginas de mods y mis modpacks.",
+      "descripcion": "Lugares de interés, páginas de mods y mis modpacks.", "descripcion_en": "Places of interest, mod sites and my modpacks.",
       "secciones": [
         {
-          "titulo": "Mis modpacks",
+          "titulo": "Mis modpacks", "titulo_en": "My modpacks",
           "items": [
             {
               "nombre": "MisventureHD",
-              "descripcion": "Minecraft 1.19.2 · Forge · un jugador. Sencillo y con esencia vanilla, con texturas, animaciones y algunas mecánicas renovadas.",
+              "descripcion": "Minecraft 1.19.2 · Forge · un jugador. Sencillo y con esencia vanilla, con texturas, animaciones y algunas mecánicas renovadas.", "descripcion_en": "Minecraft 1.19.2 · Forge · single player. Simple, with a vanilla feel and refreshed textures, animations and a few mechanics.",
               "url": "https://modrinth.com/modpack/misventurehd"
             },
             {
               "nombre": "Golden Apple Feelings",
-              "descripcion": "Minecraft 1.19.2. Para revivir la época en que los mods no añadían mecánicas complejas ni jefes increíbles.",
+              "descripcion": "Minecraft 1.19.2. Para revivir la época en que los mods no añadían mecánicas complejas ni jefes increíbles.", "descripcion_en": "Minecraft 1.19.2. Relive the days when mods didn't add complex mechanics or incredible bosses.",
               "url": "https://modrinth.com/project/dqY499LR"
             }
           ]
         },
         {
-          "titulo": "Lugares de interés",
+          "titulo": "Lugares de interés", "titulo_en": "Places of interest",
           "items": [
             {
               "nombre": "Minecraft Wiki",
-              "descripcion": "Bloques, biomas, estructuras y mecánicas del juego.",
+              "descripcion": "Bloques, biomas, estructuras y mecánicas del juego.", "descripcion_en": "Blocks, biomes, structures and game mechanics.",
               "url": "https://minecraft.wiki/"
             }
           ]
         },
         {
-          "titulo": "Páginas de mods",
+          "titulo": "Páginas de mods", "titulo_en": "Mod sites",
           "items": [
             {
               "nombre": "CurseForge",
-              "descripcion": "Mods, modpacks, mapas y texturas.",
+              "descripcion": "Mods, modpacks, mapas y texturas.", "descripcion_en": "Mods, modpacks, maps and textures.",
               "url": "https://www.curseforge.com/minecraft"
             },
             {
               "nombre": "Modrinth",
-              "descripcion": "Plataforma abierta de mods y modpacks.",
+              "descripcion": "Plataforma abierta de mods y modpacks.", "descripcion_en": "Open platform for mods and modpacks.",
               "url": "https://modrinth.com/"
             }
           ]

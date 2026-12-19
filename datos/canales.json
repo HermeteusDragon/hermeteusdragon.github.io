@@ -1,14 +1,14 @@
 {
-  "_ayuda": "id: el código del canal en YouTube (empieza por UC). Lo usa la tarea automática para leer los vídeos nuevos.",
+  "_ayuda": "id: el código del canal en YouTube (empieza por UC). Lo usa la tarea automática para leer los vídeos nuevos. Los textos con «_en» son la versión en inglés; si falta, sale el español.",
   "dragon": {
     "nombre": "Hermeteus Dragon",
-    "descripcion": "Gameplays, sobre todo Subnautica.",
+    "descripcion": "Gameplays, sobre todo Subnautica.", "descripcion_en": "Gameplays, mostly Subnautica.",
     "url": "https://www.youtube.com/HermeteusDragon",
     "id": "UCgxGUt2YM0Ej02HWGT9Ue2g"
   },
   "dreamforge": {
     "nombre": "Hermeteus Dreamforge",
-    "descripcion": "Vídeo-ensayos de diseño de videojuegos.",
+    "descripcion": "Vídeo-ensayos de diseño de videojuegos.", "descripcion_en": "Video essays on game design.",
     "url": "https://www.youtube.com/channel/UCeuW1RrjKGZMsWR4WCj0O2w",
     "id": "UCeuW1RrjKGZMsWR4WCj0O2w"
   }

@@ -71,6 +71,7 @@ def pendientes(videos, avisados):
 def mensaje(canal, v, nombres):
     return {
         "titulo": f"Nuevo vídeo en {nombres.get(canal, canal)}",
+        "titulo_en": f"New video on {nombres.get(canal, canal)}",
         "cuerpo": v.get("titulo", ""),
         "url": f"https://www.youtube.com/watch?v={v['id']}",
         "icono": ICONOS.get(canal, "img/app/icono-192.png"),
@@ -108,6 +109,7 @@ def main():
     avisados = leer_json(AVISADOS, {}).get("ids", [])
     if prueba:
         envios = [(None, {"titulo": "Aviso de prueba · GuaridaOS", "cuerpo": "Si ves esto, los avisos de vídeos nuevos funcionan.",
+                          "titulo_en": "Test alert · GuaridaOS", "cuerpo_en": "If you can see this, new video alerts are working.",
                           "url": WEB + "/", "icono": "img/app/icono-192.png", "etiqueta": "prueba"})]
         nuevos_ids = []
     else:

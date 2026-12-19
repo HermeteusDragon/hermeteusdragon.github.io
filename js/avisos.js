@@ -3,6 +3,7 @@
    se guarda en el Worker de Cloudflare (worker/avisos.js). La tarea de GitHub (tools/enviar_avisos.py) manda el aviso
    cuando sale un vídeo y el service worker (sw.js) lo enseña. Nunca se pide permiso sin que la persona pulse el botón. */
 import { esc, guardado, datos } from "./util.js";
+import { t } from "./idioma.js";
 
 const CLAVE = "gos_avisos";                     // { canales: ["dragon", ...] } en este dispositivo
 const leer = () => guardado.leer(CLAVE, { canales: [] });
@@ -60,11 +61,14 @@ async function buzon(crear) {
   return sub;
 }
 
+/* Error con un texto pensado para enseñárselo a la persona. */
+const errorVisible = (texto) => Object.assign(new Error(texto), { visible: true });
+
 async function activar(canal) {
   const permiso = await Notification.requestPermission();
-  if (permiso !== "granted") throw new Error(permiso === "denied"
-    ? "Las notificaciones están bloqueadas para esta web. Puedes permitirlas en los ajustes del navegador (el candado junto a la dirección)."
-    : "No se ha dado permiso para las notificaciones.");
+  if (permiso !== "granted") throw errorVisible(permiso === "denied"
+    ? t("Las notificaciones están bloqueadas para esta web. Puedes permitirlas en los ajustes del navegador (el candado junto a la dirección).", "Notifications are blocked for this site. You can allow them in your browser settings (the padlock next to the address).")
+    : t("No se ha dado permiso para las notificaciones.", "Permission for notifications was not granted."));
   const sub = await buzon(true);
   const canales = [...new Set([...leer().canales, canal])];
   await llamar("/suscribir", { suscripcion: sub.toJSON(), canales });
@@ -102,27 +106,27 @@ export function conectarAvisos(contenedor, canal) {
   if (!caja) return;
   const pintar = (mensaje = "", ocupado = false) => {
     if (emergencia()) {
-      caja.innerHTML = `<p class="muted">🔕 Los avisos de vídeos están desactivados por seguridad. Volverán pronto.</p>`;
+      caja.innerHTML = `<p class="muted">${t("🔕 Los avisos de vídeos están desactivados por seguridad. Volverán pronto.", "🔕 Video alerts are turned off for security reasons. They will be back soon.")}</p>`;
       return;
     }
     if (!soportado()) {
       caja.innerHTML = esIOS() && !instalada()
-        ? `<p class="muted">🔔 Para recibir avisos de vídeos nuevos en iPhone o iPad, instala la Guarida: botón Compartir → «Añadir a pantalla de inicio», y ábrela desde ahí.</p>`
-        : `<p class="muted">🔔 Este navegador no permite avisos de vídeos nuevos.</p>`;
+        ? `<p class="muted">${t("🔔 Para recibir avisos de vídeos nuevos en iPhone o iPad, instala la Guarida: botón Compartir → «Añadir a pantalla de inicio», y ábrela desde ahí.", "🔔 To get new video alerts on iPhone or iPad, install GuaridaOS: Share button → “Add to Home Screen”, then open it from there.")}</p>`
+        : `<p class="muted">${t("🔔 Este navegador no permite avisos de vídeos nuevos.", "🔔 This browser doesn't support new video alerts.")}</p>`;
       return;
     }
     const si = suscrito(canal);
     caja.innerHTML = `<button type="button" class="btn ${si ? "ghost" : ""}" ${ocupado ? "disabled" : ""}>
-        ${si ? "🔕 Dejar de avisarme" : "🔔 Avisarme de vídeos nuevos"}</button>
-      <span class="muted">${esc(mensaje || (si ? `Te llegará una notificación con cada vídeo nuevo de ${nombre(canal)}.` : "Una notificación cuando salga un vídeo. Puedes quitarlo cuando quieras."))}</span>`;
+        ${si ? t("🔕 Dejar de avisarme", "🔕 Stop alerts") : t("🔔 Avisarme de vídeos nuevos", "🔔 Notify me of new videos")}</button>
+      <span class="muted">${esc(mensaje || (si ? t("Te llegará una notificación con cada vídeo nuevo de ", "You'll get a notification for every new video from ") + nombre(canal) + "." : t("Una notificación cuando salga un vídeo. Puedes quitarlo cuando quieras.", "A notification when a video comes out. You can turn it off whenever you like.")))}</span>`;
     caja.querySelector("button").addEventListener("click", async () => {
-      pintar("Un momento…", true);
+      pintar(t("Un momento…", "One moment…"), true);
       try {
-        if (suscrito(canal)) { await desactivar(canal); pintar("Listo: ya no te llegarán avisos de este canal."); }
-        else { await activar(canal); pintar(`¡Hecho! Te avisaremos de cada vídeo nuevo de ${nombre(canal)}.`); }
+        if (suscrito(canal)) { await desactivar(canal); pintar(t("Listo: ya no te llegarán avisos de este canal.", "Done: you won't get alerts from this channel any more.")); }
+        else { await activar(canal); pintar(t("¡Hecho! Te avisaremos de cada vídeo nuevo de ", "Done! We'll let you know about every new video from ") + nombre(canal) + "."); }
       } catch (e) {
         console.warn("Avisos:", e);
-        pintar(e?.message?.startsWith("Las notificaciones") || e?.message?.startsWith("No se ha dado") ? e.message : "No se ha podido completar. Inténtalo de nuevo en un rato.");
+        pintar(e?.visible ? e.message : t("No se ha podido completar. Inténtalo de nuevo en un rato.", "Something went wrong. Please try again in a while."));
       }
     });
   };

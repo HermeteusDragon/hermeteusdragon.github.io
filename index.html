@@ -13,12 +13,20 @@
   <link rel="preload" href="fuentes/exo2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/guarida.css">
   <script>
-    /* Modo noche/día antes de pintar, para que no parpadee. */
+    /* Modo noche/día e idioma antes de pintar, para que no parpadee. */
     (function () {
       var t = null;
       try { t = localStorage.getItem("gos_tema"); } catch (e) {}
+      t = t && t.replace(/"/g, "");
       if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.dataset.theme = t;
+      /* Idioma: el elegido o, si no, el del navegador (inglés, salvo en español y las otras lenguas de España). */
+      var l = null;
+      try { l = localStorage.getItem("gos_idioma"); } catch (e) {}
+      l = l && l.replace(/"/g, "");
+      if (l !== "es" && l !== "en") l = /^(es|ca|gl|eu)\b/i.test(navigator.language || "es") ? "es" : "en";
+      document.documentElement.lang = l;
+      if (l === "en") document.title = "GuaridaOS · Hermeteus' den";
     })();
   </script>
 </head>
@@ -31,11 +39,11 @@
     </svg>
     <div class="name">GUARIDA OS</div>
     <div class="log">
-      <span>&gt; Abriendo las puertas de la guarida…</span>
-      <span>&gt; Cargando vídeos, recursos y juegos…</span>
-      <span>&gt; Sistema en línea</span>
+      <span data-en="> Opening the gates of the den…">&gt; Abriendo las puertas de la guarida…</span>
+      <span data-en="> Loading videos, resources and games…">&gt; Cargando vídeos, recursos y juegos…</span>
+      <span data-en="> System online">&gt; Sistema en línea</span>
     </div>
-    <div class="skip">toca o pulsa cualquier tecla para saltar</div>
+    <div class="skip" data-en="tap or press any key to skip">toca o pulsa cualquier tecla para saltar</div>
   </div>
 
   <!-- Barra superior: el nombre del sistema (igual que en GuaridaOS_Admin). -->
@@ -49,42 +57,46 @@
     </span>
   </header>
 
-  <main class="desktop" id="desktop" aria-label="Escritorio"></main>
-  <button type="button" class="mas-iconos" id="mas-iconos" aria-label="Ver más iconos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <main class="desktop" id="desktop" aria-label="Escritorio" data-en-label="Desktop"></main>
+  <button type="button" class="mas-iconos" id="mas-iconos" aria-label="Ver más iconos" data-en-label="Show more icons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div id="windows"></div>
 
-  <nav class="taskbar" aria-label="Barra de tareas">
-    <button type="button" class="tb-btn tb-logo" id="tb-home" aria-label="Esta semana">
+  <nav class="taskbar" aria-label="Barra de tareas" data-en-label="Taskbar">
+    <button type="button" class="tb-btn tb-logo" id="tb-home" aria-label="Esta semana" data-en-label="This week">
       <svg viewBox="0 0 22 24" aria-hidden="true">
         <path d="M11 1 21 6.5v11L11 23 1 17.5v-11z" fill="none" stroke="#ffb02e" stroke-width="2"/>
         <path d="M11 6.5 16 9.25v5.5L11 17.5 6 14.75v-5.5z" fill="#7c5cff"/>
       </svg>
-      <span class="tip">Esta semana</span>
+      <span class="tip" data-en="This week">Esta semana</span>
     </button>
-    <button type="button" class="tb-btn" id="tb-ordenar" aria-label="Ordenar los iconos del escritorio">
+    <button type="button" class="tb-btn" id="tb-ordenar" aria-label="Ordenar los iconos del escritorio" data-en-label="Tidy up the desktop icons">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm9 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/></svg>
-      <span class="tip">Ordenar iconos</span>
+      <span class="tip" data-en="Tidy up icons">Ordenar iconos</span>
+    </button>
+    <button type="button" class="tb-btn" id="tb-idioma" aria-label="Idioma / Language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-4.5 5-4.5 13 0 18 4.5-5 4.5-13 0-18z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span class="tip" data-en="Language">Idioma</span>
     </button>
     <div class="tb-wins" id="tb-wins"></div>
     <span class="tb-sep"></span>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
-      <input type="search" id="search" placeholder="Buscar…  (Ctrl+K)" autocomplete="off" aria-label="Buscar en la guarida" aria-controls="search-results">
+      <input type="search" id="search" placeholder="Buscar…  (Ctrl+K)" data-en-ph="Search…  (Ctrl+K)" autocomplete="off" aria-label="Buscar en la guarida" data-en-label="Search the den" aria-controls="search-results">
       <ul class="search-results" id="search-results" role="listbox" hidden></ul>
     </div>
-    <button type="button" class="tb-btn" id="tb-cookies" aria-label="Cookies y datos guardados">
+    <button type="button" class="tb-btn" id="tb-cookies" aria-label="Cookies y datos guardados" data-en-label="Cookies and stored data">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-7 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
       <span class="tip">Cookies</span>
     </button>
-    <button type="button" class="tb-btn" id="tb-theme" aria-label="Cambiar modo noche o día">
+    <button type="button" class="tb-btn" id="tb-theme" aria-label="Cambiar modo noche o día" data-en-label="Switch night or day mode">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"/></svg>
-      <span class="tip">Modo noche / día</span>
+      <span class="tip" data-en="Night / day mode">Modo noche / día</span>
     </button>
     <span class="tb-clock" id="tb-clock"></span>
   </nav>
 
   <noscript>
-    <p style="position:fixed;inset:40% 20px auto;text-align:center">GuaridaOS necesita JavaScript para funcionar.</p>
+    <p style="position:fixed;inset:40% 20px auto;text-align:center">GuaridaOS necesita JavaScript para funcionar. / GuaridaOS needs JavaScript to work.</p>
   </noscript>
   <script type="module" src="js/guarida.js"></script>
 </body>
