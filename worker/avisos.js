@@ -1,11 +1,16 @@
 /* GuaridaOS · Worker de avisos (Cloudflare Workers, plan gratuito)
    ───────────────────────────────────────────────────────────────
-   Solo GUARDA y ENTREGA las suscripciones a los avisos de vídeos nuevos. No envía nada:
-   los avisos los manda la tarea de GitHub (tools/enviar_avisos.py).
+   1. GUARDA y ENTREGA las suscripciones a los avisos de vídeos nuevos. No envía nada:
+      los avisos los manda la tarea de GitHub (tools/enviar_avisos.py).
+   2. VIGILA los canales: cada 10 minutos lee el RSS de YouTube y, si hay un vídeo nuevo, lanza la tarea
+      «Actualizar vídeos» de GitHub (que actualiza la web y manda los avisos). Las tareas programadas de GitHub
+      se retrasan o se saltan; las de Cloudflare son puntuales.
 
    Necesita, en el panel de Cloudflare (Worker → Settings):
    - un enlace a KV llamado  AVISOS          (Bindings → KV namespace)
    - un secret llamado       AVISOS_TOKEN    (Variables and Secrets → Secret)
+   - un secret llamado       GITHUB_TOKEN    (token de GitHub que solo puede lanzar tareas de este repositorio)
+   - un Cron Trigger         cada 10 minutos (Settings → Triggers → Cron Triggers)
 
    Rutas:
      GET  /           → comprobar que funciona
@@ -25,7 +30,17 @@ const MAX_CUERPO = 2048;      // bytes por petición
 const MAX_META = 1000;        // KV admite hasta 1024 bytes de metadatos
 const B64URL = /^[A-Za-z0-9_-]+=*$/;
 
+// Vigilancia de vídeos nuevos
+const CANALES_YT = { dragon: "UCgxGUt2YM0Ej02HWGT9Ue2g", dreamforge: "UCeuW1RrjKGZMsWR4WCj0O2w" };
+const TAREA = "https://api.github.com/repos/HermeteusDragon/hermeteusdragon.github.io/actions/workflows/videos.yml/dispatches";
+const CLAVE_ULTIMOS = "_ultimos_videos";   // en el mismo KV; /lista la ignora (no tiene suscripción)
+
 export default {
+  // Cron Trigger: mira si hay vídeo nuevo y, si lo hay, lanza la tarea de GitHub.
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(vigilar(env));
+  },
+
   async fetch(req, env) {
     const url = new URL(req.url);
     const origen = req.headers.get("Origin") || "";
@@ -95,6 +110,47 @@ export default {
     }
   },
 };
+
+/* Lee el último vídeo de cada canal en el RSS de YouTube. Si alguno ha cambiado desde la última vez,
+   lanza la tarea «Actualizar vídeos». Solo apunta los vídeos como vistos si GitHub acepta el encargo,
+   así que si falla se vuelve a intentar a los 10 minutos. */
+async function vigilar(env) {
+  const ahora = {};
+  for (const [canal, id] of Object.entries(CANALES_YT)) {
+    try {
+      const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${id}`, { headers: { "User-Agent": "GuaridaOS" } });
+      if (!r.ok) { console.log(`RSS de ${canal}: ${r.status}`); continue; }
+      const m = (await r.text()).match(/<yt:videoId>([\w-]{6,20})<\/yt:videoId>/);
+      if (m) ahora[canal] = m[1];
+    } catch (e) { console.log(`RSS de ${canal}: ${e}`); }
+  }
+  if (!Object.keys(ahora).length) return;
+
+  const antes = (await env.AVISOS.get(CLAVE_ULTIMOS, "json")) || {};
+  const nuevos = Object.keys(ahora).filter((c) => ahora[c] !== antes[c]);
+  if (!nuevos.length) return;
+
+  // La primera vez (sin nada apuntado) solo se apunta: no hay forma de saber si es nuevo.
+  if (Object.keys(antes).length && env.GITHUB_TOKEN) {
+    const r = await fetch(TAREA, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "GuaridaOS-avisos",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    if (r.status !== 204) { console.log(`GitHub no ha lanzado la tarea: ${r.status} ${(await r.text()).slice(0, 200)}`); return; }
+    console.log(`Vídeo nuevo en ${nuevos.join(", ")}: tarea lanzada.`);
+  } else if (!env.GITHUB_TOKEN) {
+    console.log("Falta el secret GITHUB_TOKEN: no se puede lanzar la tarea.");
+    return;
+  }
+  await env.AVISOS.put(CLAVE_ULTIMOS, JSON.stringify({ ...antes, ...ahora }));
+}
 
 async function leerJSON(req) {
   const texto = await req.text();
