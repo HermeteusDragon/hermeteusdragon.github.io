@@ -24,12 +24,14 @@ const MARGEN = 8;
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Personajes: hoja de 7 fotogramas en fila (ver FOTO), mirando a la derecha. Los dibujos se crean con los scripts
-   de guaridaOS_GitHub/assets_asistente (dragón: dragon_asistente.pxo; lobo: lobo.js, desde lobo_referencia.webp; goblin: goblin.js; slime: slime.js). */
+   de PROYECTOS_TOOLS/GuaridaOS_Assets/asistente, fuera del repositorio (dragón: dragon_asistente.pxo; lobo: lobo.js, desde lobo_referencia.webp; goblin: goblin.js; slime: slime.js; polilla: polilla.js, desde polilla_referencia.webp).
+   Las hojas PNG de img/asistente son las que usa la web: no se quitan. */
 export const PERSONAJES = {
   dragon: { nombre: ["Dragón", "Dragon"], hoja: "img/asistente/dragon.png" },
   lobo: { nombre: ["Lobo", "Wolf"], hoja: "img/asistente/lobo.png" },
   goblin: { nombre: ["Goblin", "Goblin"], hoja: "img/asistente/goblin.png" },
   slime: { nombre: ["Slime", "Slime"], hoja: "img/asistente/slime.png" },
+  polilla: { nombre: ["Polilla", "Moth"], hoja: "img/asistente/polilla.png" },
 };
 
 const leer = () => {
