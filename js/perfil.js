@@ -115,8 +115,17 @@ export function ventanaPerfil() {
     let pf = leerPerfil() || { v: VERSION, nombre: "", color: "morado", simbolo: "inicial" };
     const n = (par) => t(par[0], par[1]);
 
+    /* Pestañas: para añadir una, ponla en esta lista y su contenido en un <div class="perfil-panel" data-panel="id">. */
+    const PESTANAS = [
+      ["avatar", t("Nombre y avatar", "Name and avatar")],
+      ["copia", t("Exportar / importar", "Export / import")],
+    ];
     c.innerHTML = `<div class="perfil">
         <div class="perfil-cab"><span class="perfil-av"></span><div><h2 class="perfil-nombre"></h2><p class="muted small perfil-estado" role="status"></p></div></div>
+        <div class="perfil-pestanas" role="tablist" aria-label="${t("Secciones del perfil", "Profile sections")}">
+          ${PESTANAS.map(([id, nombre], i) => `<button type="button" role="tab" id="perfil-tab-${id}" aria-controls="perfil-panel-${id}" data-tab="${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${nombre}</button>`).join("")}
+        </div>
+        <div class="perfil-panel" data-panel="avatar" id="perfil-panel-avatar" role="tabpanel" aria-labelledby="perfil-tab-avatar">
         <label class="perfil-campo"><span>${t("Nombre", "Name")}</span>
           <input type="text" id="perfil-nombre" maxlength="${MAX_NOMBRE * 2}" autocomplete="nickname" spellcheck="false" placeholder="${t("Cómo quieres que te llame", "What should I call you")}"></label>
         <h3>${t("Color", "Colour")}</h3>
@@ -128,7 +137,10 @@ export function ventanaPerfil() {
           ${Object.entries(SIMBOLOS).map(([k, s]) => `<button type="button" role="radio" data-simbolo="${k}" aria-label="${n(NOMBRES_SIMBOLO[k])}" title="${n(NOMBRES_SIMBOLO[k])}">${s || "Aa"}</button>`).join("")}
         </div>
         <p class="muted small">${t("Tu perfil se guarda solo en este dispositivo: no hay cuentas y no lo vemos nunca.", "Your profile is only stored on this device: there are no accounts and we never see it.")}</p>
+        <div class="actions perfil-fin"><button type="button" class="btn ghost" id="perfil-borrar">${t("Borrar mi perfil", "Delete my profile")}</button></div>
+        </div>
 
+        <div class="perfil-panel" data-panel="copia" id="perfil-panel-copia" role="tabpanel" aria-labelledby="perfil-tab-copia" hidden>
         <h3>${t("Llevar tu perfil a otro dispositivo", "Take your profile to another device")}</h3>
         <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")}</p>
         <div class="actions perfil-export">
@@ -142,9 +154,26 @@ export function ventanaPerfil() {
           <button type="button" class="btn" id="perfil-importar">${t("Importar", "Import")}</button>
           <input type="file" id="perfil-archivo" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
-
-        <div class="actions perfil-fin"><button type="button" class="btn ghost" id="perfil-borrar">${t("Borrar mi perfil", "Delete my profile")}</button></div>
+        <p class="muted small">${t("Al importar, el perfil de este dispositivo se cambia por el importado.", "Importing replaces the profile on this device with the imported one.")}</p>
+        </div>
       </div>`;
+
+    /* Cambiar de pestaña: con clic o con las flechas del teclado. */
+    const tabs = [...c.querySelectorAll("[data-tab]")];
+    const ir = (id, foco = false) => {
+      tabs.forEach((b) => { const si = b.dataset.tab === id; b.setAttribute("aria-selected", si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
+      c.querySelectorAll(".perfil-panel").forEach((p) => { p.hidden = p.dataset.panel !== id; });
+      c.scrollTop = 0;
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener("click", () => ir(b.dataset.tab));
+      b.addEventListener("keydown", (e) => {
+        const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!paso) return;
+        e.preventDefault();
+        ir(tabs[(i + paso + tabs.length) % tabs.length].dataset.tab, true);
+      });
+    });
 
     const campo = c.querySelector("#perfil-nombre");
     const estado = c.querySelector(".perfil-estado");

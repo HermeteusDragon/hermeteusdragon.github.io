@@ -464,6 +464,14 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .perfil-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .perfil-cab h2 { margin: 0; overflow-wrap: anywhere; }
 .perfil-cab p { margin: 2px 0 0; min-height: 1.4em; }
+.perfil-pestanas { display: flex; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.perfil-pestanas button {
+  flex: none; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer;
+}
+.perfil-pestanas button:hover { color: var(--text); }
+.perfil-pestanas button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.perfil-panel h3:first-child { margin-top: 0; }
 .perfil-campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .perfil-campo input, .perfil-campo textarea {
   width: 100%; padding: 9px 12px; font: inherit; font-size: 15px; font-weight: 400; color: var(--text);
