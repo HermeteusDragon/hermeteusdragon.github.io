@@ -12,6 +12,7 @@ import { t, idioma, LOCAL, etiqueta, traducirPagina, selectorIdioma } from "./id
 import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
+import { abrirMenu } from "./menu.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -87,6 +88,39 @@ function pintarEscritorio() {
     arrastrarIcono(b);
     escritorio.append(b);
   });
+}
+
+/* ── Menú del botón derecho en el escritorio (en lugar del del navegador) ──
+   Sobre un icono: «Abrir» y debajo lo general. Con Mayúsculas + clic derecho sale el menú del navegador. */
+function menuEscritorio(e) {
+  if (e.shiftKey) return;
+  e.preventDefault();
+  const icono = e.target.closest(".desk-icon");
+  const app = icono && APPS.find((a) => a.id === icono.dataset.app);
+  // Con la tecla de menú o Mayúsculas+F10 no hay posición del ratón: se abre junto al icono con el foco.
+  const teclado = !e.clientX && !e.clientY;
+  const r = (icono || e.target).getBoundingClientRect();
+  const x = teclado ? r.left + r.width / 2 : e.clientX;
+  const y = teclado ? r.top + r.height / 2 : e.clientY;
+  const oscuro = document.documentElement.dataset.theme === "dark";
+  abrirMenu(x, y, [
+    ...(app ? [{ texto: t(`Abrir ${app.nombre}`, `Open ${app.nombre}`), icono: app.icono, accion: app.abrir }, "-"] : []),
+    { texto: t("Esta semana", "This week"), icono: "semana", accion: ventanaSemana },
+    ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }]),
+    "-",
+    { texto: t("Perfil", "Profile"), icono: "perfil", accion: ventanaPerfil },
+    { texto: t("Idioma", "Language"), icono: "idioma", accion: ventanaIdioma },
+    { texto: oscuro ? t("Modo día", "Day mode") : t("Modo noche", "Night mode"), icono: "tema", accion: cambiarTema },
+    { texto: t("Cookies y datos guardados", "Cookies and stored data"), icono: "cookies", accion: ventanaCookies },
+    "-",
+    { texto: t("Recargar la Guarida", "Reload GuaridaOS"), icono: "recargar", accion: recargar },
+  ], { teclado, etiqueta: app ? app.nombre : t("Escritorio", "Desktop") });
+}
+
+function recargar() {
+  if (V.lista().some((v) => v.id.startsWith("jugar-"))
+    && !confirm(t("Tienes un juego abierto y se cerrará al recargar. ¿Seguir?", "You have a game open and it will close when reloading. Continue?"))) return;
+  location.reload();
 }
 
 /* Globo rojo con los vídeos nuevos de cada canal. */
@@ -560,6 +594,7 @@ async function iniciar() {
   $("#tb-cookies").addEventListener("click", ventanaCookies);
   $("#tb-theme").addEventListener("click", cambiarTema);
   $("#tb-perfil").addEventListener("click", ventanaPerfil);
+  $("#desktop").addEventListener("contextmenu", menuEscritorio);
   pintarPerfil(leerPerfil());
   siCambiaPerfil(pintarPerfil);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "search") V.cerrarModal(); });
