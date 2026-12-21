@@ -451,6 +451,37 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .tb-wins { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-wins:empty { display: none; }
 .tb-wins:empty + .tb-sep { display: none; }
+/* Perfil: avatar en la barra y ventana */
+.tb-perfil-ic { display: grid; place-items: center; }
+.hex.avatar svg { fill: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .35)); }
+.avatar-letra { font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .4); line-height: 1; }
+.hex.avatar.tb { width: 28px; height: 31px; }
+.hex.avatar.tb svg { width: 15px; height: 15px; }
+.hex.avatar.tb .avatar-letra { font-size: 14px; }
+.hex.avatar.md .avatar-letra { font-size: 26px; }
+.perfil-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.perfil-cab h2 { margin: 0; overflow-wrap: anywhere; }
+.perfil-cab p { margin: 2px 0 0; min-height: 1.4em; }
+.perfil-campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.perfil-campo input, .perfil-campo textarea {
+  width: 100%; padding: 9px 12px; font: inherit; font-size: 15px; font-weight: 400; color: var(--text);
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; outline: none; resize: vertical;
+}
+.perfil-campo textarea { font-size: 12px; font-family: ui-monospace, monospace; }
+.perfil-campo input:focus, .perfil-campo textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.perfil-colores, .perfil-simbolos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.perfil-colores button { width: 34px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.perfil-simbolos button {
+  display: grid; place-items: center; width: 42px; height: 46px; padding: 0; color: #fff; font-weight: 800; font-size: 13px; border: 0; cursor: pointer;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); opacity: .55; transition: opacity .15s ease, transform .15s ease;
+}
+.perfil-simbolos svg { width: 20px; height: 20px; fill: #fff; }
+.perfil-simbolos button:hover { opacity: .85; }
+.perfil-simbolos button[aria-checked="true"] { opacity: 1; transform: scale(1.08); }
+.perfil-colores button[aria-checked="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent-soft); }
+.perfil .actions { margin: 8px 0 12px; }
+.perfil .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.perfil-fin { justify-content: flex-start; }
 .tb-clock { flex: none; padding: 0 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Buscador */
@@ -546,7 +577,7 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
   .cal-day { min-height: 44px; }
 }
 @media (max-width: 380px) {
-  .search input { width: 120px; }
+  .search input { width: 86px; }
 }
 
 /* ── Móvil de lado: hay poca altura, así que el nombre y la barra de tareas comparten una sola franja arriba ── */

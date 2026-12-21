@@ -11,6 +11,7 @@ import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
 import { t, idioma, LOCAL, etiqueta, traducirPagina, selectorIdioma } from "./idioma.js";
 import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia } from "./avisos.js";
+import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -297,6 +298,7 @@ const CLAVES = [
   ["gos_tema", t("Si prefieres el modo noche o el modo día.", "Whether you prefer night or day mode.")],
   ["gos_idioma", t("El idioma que has elegido: español o inglés.", "The language you chose: Spanish or English.")],
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
+  ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],
@@ -307,7 +309,7 @@ function ventanaCookies() {
   V.abrir({ id: "cookies", titulo: t("Cookies y datos guardados", "Cookies and stored data"), icono: "cookies", ancho: 560, alto: 520, pintar: (c) => {
     const filas = CLAVES.map(([k, d]) => `<tr><td><code>${k}</code></td><td>${esc(d)}</td></tr>`).join("");
     c.innerHTML = t(`<h2>Qué guardamos</h2>
-      <p><b>GuaridaOS no usa cookies</b> ni guarda datos personales. No hay registro, publicidad ni estadísticas de visitas.</p>
+      <p><b>GuaridaOS no usa cookies</b> ni recoge datos personales. No hay registro, publicidad ni estadísticas de visitas.</p>
       <p>Para que la web funcione, tu navegador guarda unas pocas preferencias <b>solo en tu dispositivo</b>
         (en su «almacenamiento local»). No salen de tu equipo y no las vemos nunca:</p>
       <table class="store-table"><thead><tr><th>Dato</th><th>Para qué</th></tr></thead><tbody>
@@ -324,7 +326,7 @@ function ventanaCookies() {
       <p>Las miniaturas de los vídeos se cargan desde los servidores de imágenes de YouTube, sin cookies.
         Los vídeos no se reproducen dentro de la Guarida: al pulsar uno se abre en YouTube, en otra pestaña.</p>
       <p class="muted">Los enlaces a YouTube, itch.io y otras webs se abren en otra pestaña; allí se aplican sus propias normas de cookies.</p>`, `<h2>What we store</h2>
-      <p><b>GuaridaOS doesn't use cookies</b> or store personal data. There is no sign-up, no advertising and no visitor statistics.</p>
+      <p><b>GuaridaOS doesn't use cookies</b> or collect personal data. There is no sign-up, no advertising and no visitor statistics.</p>
       <p>To make the site work, your browser keeps a few preferences <b>on your device only</b>
         (in its “local storage”). They never leave your device and we never see them:</p>
       <table class="store-table"><thead><tr><th>Item</th><th>What for</th></tr></thead><tbody>
@@ -420,6 +422,14 @@ function pintarBarra() {
   }
 }
 
+/* Botón «Perfil», a la derecha del todo: el avatar y el nombre, o una silueta si aún no hay perfil. */
+function pintarPerfil(pf) {
+  const b = $("#tb-perfil");
+  b.querySelector(".tb-perfil-ic").innerHTML = iconoBarra(pf);
+  b.querySelector(".tip").textContent = pf ? pf.nombre : t("Perfil", "Profile");
+  b.setAttribute("aria-label", pf ? t(`Perfil: ${pf.nombre}`, `Profile: ${pf.nombre}`) : t("Perfil", "Profile"));
+}
+
 function reloj() {
   const pintar = () => {
     const d = new Date();
@@ -447,6 +457,7 @@ function indice() {
   APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos channel" : ""), a.canal ? t("Canal", "Channel") : "App", a.icono, a.abrir));
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
+  add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
@@ -548,6 +559,9 @@ async function iniciar() {
   $("#tb-idioma").addEventListener("click", ventanaIdioma);
   $("#tb-cookies").addEventListener("click", ventanaCookies);
   $("#tb-theme").addEventListener("click", cambiarTema);
+  $("#tb-perfil").addEventListener("click", ventanaPerfil);
+  pintarPerfil(leerPerfil());
+  siCambiaPerfil(pintarPerfil);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "search") V.cerrarModal(); });
 
   ventanaSemana();
