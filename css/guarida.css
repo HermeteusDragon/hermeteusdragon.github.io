@@ -119,7 +119,9 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s ease, col
 .os-logo b { font: 400 15px "Days One", sans-serif; letter-spacing: .5px; }
 
 /* ── Escritorio ── */
-.desktop { position: fixed; inset: var(--barra-sup) 0 64px 0; overflow: hidden; }
+.desktop { position: fixed; inset: var(--barra-sup) 0 64px 0; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* iPhone: al mantener pulsado no selecciona texto ni ofrece «guardar imagen» (sale el menú de la Guarida) */
+.desk-icon, .desk-icon *, .os-logo { -webkit-user-select: none; -webkit-touch-callout: none; }
 .desk-icon {
   position: absolute; width: 108px; display: flex; flex-direction: column; align-items: center; gap: 8px;
   padding: 6px 4px; color: var(--text); text-align: center; font-size: 13px; font-weight: 600;
@@ -453,9 +455,9 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .tb-wins:empty + .tb-sep { display: none; }
 /* Fondo de pantalla elegido en «Personalizar» (con un velo para que se lean los iconos) */
 html.con-fondo body {
-  background: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo) center / cover no-repeat fixed, var(--bg);
+  background: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo) var(--fondo-pos, center) / var(--fondo-tam, cover) no-repeat fixed, var(--bg);
 }
-html.con-fondo[data-theme="light"] body { background: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .18)), var(--fondo) center / cover no-repeat fixed, var(--bg); }
+html.con-fondo[data-theme="light"] body { background: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .18)), var(--fondo) var(--fondo-pos, center) / var(--fondo-tam, cover) no-repeat fixed, var(--bg); }
 /* Móvil en vertical: la versión vertical del fondo, si la hay */
 @media (max-width: 900px) and (orientation: portrait) {
   html.con-fondo body { background-image: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo-movil); }
@@ -509,6 +511,19 @@ html.con-barra .tb-btn.is-focus::after { box-shadow: 0 0 6px var(--barra); }
 html.con-barra .tb-sep { background: color-mix(in srgb, var(--barra) 45%, transparent); }
 html.con-barra .search > svg { fill: var(--barra); }
 html.con-barra .tb-clock { color: color-mix(in srgb, var(--barra) 75%, var(--text)); }
+
+/* Modo «Ajustar imagen»: solo se ven el fondo y los controles */
+body.encuadrando > *:not(.encuadre) { visibility: hidden; }
+.encuadre { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); cursor: grab; touch-action: none; outline: none; user-select: none; }
+.encuadre:active { cursor: grabbing; }
+.encuadre-ayuda { margin: 0; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #fff; background: rgb(5 7 16 / .6); border-radius: 999px; text-align: center; }
+.encuadre-panel { display: flex; flex-direction: column; gap: 10px; width: min(420px, 100%); padding: 12px 14px; cursor: default;
+  background: var(--window-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: var(--window-glow); }
+.encuadre-lado { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.encuadre-zoom { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.encuadre-zoom input { flex: 1; accent-color: var(--accent); }
+.encuadre-botones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
 /* Ventana «Personalizar» */
 .fondos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 6px; }

@@ -97,6 +97,9 @@ function pintarEscritorio() {
 function menuEscritorio(e) {
   if (e.shiftKey) return;
   e.preventDefault();
+  // Android avisa él solo de la pulsación larga; si ya la hemos atendido (o la íbamos a atender), no se abre dos veces.
+  clearTimeout(toque.espera);
+  if (e.type === "contextmenu" && Date.now() - toque.abierto < 1000) return;
   const icono = e.target.closest(".desk-icon");
   const app = icono && APPS.find((a) => a.id === icono.dataset.app);
   // Con la tecla de menú o Mayúsculas+F10 no hay posición del ratón: se abre junto al icono con el foco.
@@ -118,6 +121,34 @@ function menuEscritorio(e) {
     "-",
     { texto: t("Recargar la Guarida", "Reload GuaridaOS"), icono: "recargar", accion: recargar },
   ], { teclado, etiqueta: app ? app.nombre : t("Escritorio", "Desktop") });
+}
+
+/* Mantener pulsado en el móvil abre el mismo menú. Android ya manda «contextmenu», pero el iPhone no:
+   allí se mira a mano (dedo quieto 0,5 s). El toque que suelta después no cuenta como clic (no abre el icono). */
+const toque = { espera: 0, abierto: 0 };
+function pulsacionLarga(zona) {
+  let inicio = null;
+  const cancelar = () => { clearTimeout(toque.espera); inicio = null; };
+  zona.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || !e.isPrimary) return cancelar();
+    inicio = { x: e.clientX, y: e.clientY, target: e.target };
+    clearTimeout(toque.espera);
+    toque.espera = setTimeout(() => {
+      if (!inicio) return;
+      const { x, y, target } = inicio;
+      inicio = null;
+      menuEscritorio({ type: "pulsacion", shiftKey: false, preventDefault() {}, target, clientX: x, clientY: y });
+      toque.abierto = Date.now();
+      navigator.vibrate?.(12);
+      // El clic que llega al soltar el dedo no debe abrir el icono ni cerrar el menú.
+      const tragar = (ev) => { if (Date.now() - toque.abierto < 1500) { ev.preventDefault(); ev.stopPropagation(); } removeEventListener("click", tragar, true); };
+      addEventListener("click", tragar, true);
+      setTimeout(() => removeEventListener("click", tragar, true), 1500);
+    }, 500);
+  });
+  zona.addEventListener("pointermove", (e) => { if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 10) cancelar(); });
+  zona.addEventListener("pointerup", cancelar);
+  zona.addEventListener("pointercancel", cancelar);
 }
 
 function recargar() {
@@ -444,11 +475,23 @@ function ventanaBienvenida() {
 }
 
 /* ── Barra de tareas: ventanas abiertas, reloj y modo noche/día ── */
+/* Ventanas que ya tienen su propio botón fijo en la barra: al abrirlas se marca ese botón
+   (punto debajo) en vez de añadir otro icono igual. */
+const FIJOS = { semana: "#tb-home", idioma: "#tb-idioma", cookies: "#tb-cookies", novedades: "#tb-novedades", perfil: "#tb-perfil" };
+/* Botón fijo: si su ventana no está abierta, la abre; si lo está, la minimiza o la recupera (como los demás iconos). */
+const botonFijo = (id, abrir) => () => (V.lista().some((v) => v.id === id) ? V.alternar(id) : abrir());
+
 function pintarBarra() {
   const caja = $("#tb-wins");
   caja.innerHTML = "";
-  for (const v of V.lista()) {
-    if (v.velo) continue;
+  const abiertas = V.lista();
+  for (const [id, sel] of Object.entries(FIJOS)) {
+    const v = abiertas.find((x) => x.id === id);
+    $(sel)?.classList.toggle("is-open", !!v);
+    $(sel)?.classList.toggle("is-focus", !!v?.foco);
+  }
+  for (const v of abiertas) {
+    if (v.velo || FIJOS[v.id]) continue;
     const b = document.createElement("button");
     b.type = "button";
     b.className = "tb-btn is-open" + (v.foco ? " is-focus" : "");
@@ -586,13 +629,14 @@ async function iniciar() {
   avisarMasIconos();
   reloj();
   buscador();
-  $("#tb-home").addEventListener("click", ventanaSemana);
+  $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
-  $("#tb-idioma").addEventListener("click", ventanaIdioma);
-  $("#tb-cookies").addEventListener("click", ventanaCookies);
-  $("#tb-novedades").addEventListener("click", ventanaNovedades);
-  $("#tb-perfil").addEventListener("click", ventanaPerfil);
+  $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
+  $("#tb-cookies").addEventListener("click", botonFijo("cookies", ventanaCookies));
+  $("#tb-novedades").addEventListener("click", botonFijo("novedades", ventanaNovedades));
+  $("#tb-perfil").addEventListener("click", botonFijo("perfil", ventanaPerfil));
   $("#desktop").addEventListener("contextmenu", menuEscritorio);
+  pulsacionLarga($("#desktop"));
   pintarPerfil(leerPerfil());
   siCambiaPerfil(pintarPerfil);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "search") V.cerrarModal(); });

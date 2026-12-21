@@ -13,6 +13,23 @@ const MAX_DATOS = 900_000;        // tamaño máximo de la imagen propia ya redu
 const MAX_ORIGINAL = 25 * 1024 * 1024;
 const IMAGEN_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const ID_OK = /^[a-z0-9_-]{1,40}$/;
+const ZOOM_MAX = 4;
+
+/* Encuadre de la imagen propia: dónde mira (x, y en %, 50 = centro) y cuánto se acerca (z, 1 = llena justo la pantalla).
+   Se guarda uno para pantallas verticales (v: móviles de pie) y otro para horizontales (h: PC, móvil tumbado). */
+const ENCUADRE_INICIAL = { x: 50, y: 50, z: 1 };
+const orientacion = () => (innerHeight > innerWidth ? "v" : "h");
+const entre = (n, a, b, def) => (typeof n === "number" && Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : def);
+function limpiarEncuadre(e) {
+  if (!e || typeof e !== "object") return null;
+  const r = {};
+  for (const k of ["v", "h"]) {
+    const o = e[k];
+    const red = (n) => Math.round(n * 100) / 100;
+    if (o && typeof o === "object") r[k] = { x: red(entre(o.x, 0, 100, 50)), y: red(entre(o.y, 0, 100, 50)), z: red(entre(o.z, 1, ZOOM_MAX, 1)) };
+  }
+  return Object.keys(r).length ? r : null;
+}
 
 /* Colores de la barra de tareas (borde e iconos): [nombre, nombre_en, color en modo noche, color en modo día].
    El de modo día es más oscuro para que se vea sobre la barra blanca. */
@@ -54,6 +71,8 @@ export function limpiarFondo(o) {
   if (elegido === "propio" ? !imagen : elegido !== "defecto" && !ID_OK.test(elegido)) elegido = "defecto";
   const f = { v: VERSION, elegido };
   if (imagen) f.imagen = imagen;
+  const enc = imagen && limpiarEncuadre(o.encuadre);
+  if (enc) f.encuadre = enc;                                      // sin «encuadre»: centrada y sin zoom
   if (Object.hasOwn(COLORES_BARRA, o.barra)) f.barra = o.barra;   // sin «barra»: la de siempre
   return f;
 }
@@ -95,11 +114,142 @@ export function aplicarFondo() {
   if (url) { html.style.setProperty("--fondo", url); html.style.setProperty("--fondo-movil", movil); }
   else { html.style.removeProperty("--fondo"); html.style.removeProperty("--fondo-movil"); }
   html.classList.toggle("con-fondo", !!url);
+  encuadrar(f.elegido === "propio" ? f.imagen : null, f.encuadre?.[orientacion()]);
   // Color de la barra de tareas
   const col = COLORES_BARRA[f.barra];
   if (col) { html.style.setProperty("--barra-noche", col[2]); html.style.setProperty("--barra-dia", col[3]); }
   else { html.style.removeProperty("--barra-noche"); html.style.removeProperty("--barra-dia"); }
   html.classList.toggle("con-barra", !!col);
+}
+
+/* Coloca la imagen propia según su encuadre: tamaño en píxeles (la pantalla llena × zoom) y posición en %.
+   Necesita el tamaño real de la imagen, que se lee una vez. */
+const medidas = new Map();   // imagen → { w, h }
+let encuadreActual = null;   // { imagen, e } lo último aplicado, para recolocar al girar o cambiar el tamaño
+function encuadrar(imagen, e) {
+  const html = document.documentElement;
+  encuadreActual = imagen ? { imagen, e: e || ENCUADRE_INICIAL } : null;
+  if (!imagen) { html.style.removeProperty("--fondo-tam"); html.style.removeProperty("--fondo-pos"); return; }
+  const poner = () => {
+    if (encuadreActual?.imagen !== imagen) return;
+    const m = medidas.get(imagen), { x, y, z } = encuadreActual.e;
+    const s = Math.max(innerWidth / m.w, innerHeight / m.h) * z;
+    html.style.setProperty("--fondo-tam", `${Math.ceil(m.w * s)}px ${Math.ceil(m.h * s)}px`);
+    html.style.setProperty("--fondo-pos", `${x}% ${y}%`);
+  };
+  if (medidas.has(imagen)) return poner();
+  const img = new Image();
+  img.onload = () => { medidas.set(imagen, { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }); poner(); };
+  img.src = imagen;
+}
+let girando = 0;
+addEventListener("resize", () => {
+  clearTimeout(girando);
+  girando = setTimeout(() => {
+    if (!encuadreActual || document.body.classList.contains("encuadrando")) return;
+    const f = leerFondo();
+    if (f.elegido === "propio") encuadrar(f.imagen, f.encuadre?.[orientacion()]);
+  }, 100);
+});
+
+/* Modo «Ajustar imagen»: se ve el escritorio solo con el fondo y unos controles.
+   Arrastrar mueve, pellizcar (o la rueda, o el control deslizante) acerca; flechas y + / − con el teclado. */
+function ajustarImagen(alTerminar) {
+  const f = leerFondo();
+  if (f.elegido !== "propio" || !f.imagen) return;
+  const lado = orientacion();
+  const inicial = { ...ENCUADRE_INICIAL, ...(f.encuadre?.[lado] || {}) };
+  let e = { ...inicial };
+  const volverA = document.activeElement;
+
+  const capa = document.createElement("div");
+  capa.className = "encuadre";
+  capa.setAttribute("role", "dialog");
+  capa.setAttribute("aria-modal", "true");
+  capa.setAttribute("aria-label", t("Ajustar imagen de fondo", "Adjust wallpaper image"));
+  capa.tabIndex = -1;
+  capa.innerHTML = `<p class="encuadre-ayuda">${t("Arrastra para mover · pellizca o usa el control para acercar", "Drag to move · pinch or use the slider to zoom")}</p>
+    <div class="encuadre-panel">
+      <p class="encuadre-lado">${lado === "v" ? t("Encuadre para pantallas en vertical", "Framing for portrait screens") : t("Encuadre para pantallas en horizontal", "Framing for landscape screens")}</p>
+      <label class="encuadre-zoom"><span>${t("Zoom", "Zoom")}</span>
+        <input type="range" min="1" max="${ZOOM_MAX}" step="0.01" value="${e.z}" aria-label="${t("Zoom", "Zoom")}"></label>
+      <div class="encuadre-botones">
+        <button type="button" class="btn ghost" data-acc="centrar">${t("Centrar", "Reset")}</button>
+        <button type="button" class="btn ghost" data-acc="cancelar">${t("Cancelar", "Cancel")}</button>
+        <button type="button" class="btn" data-acc="guardar">${t("Guardar", "Save")}</button>
+      </div>
+    </div>`;
+  document.body.append(capa);
+  document.body.classList.add("encuadrando");
+  const zoom = capa.querySelector("input");
+  const pintar = () => { zoom.value = e.z; encuadrar(f.imagen, e); };
+  pintar();
+  capa.focus();
+
+  // Cuánto se sale la imagen de la pantalla (para pasar de píxeles arrastrados a %)
+  const sobra = () => {
+    const m = medidas.get(f.imagen);
+    if (!m) return { x: 0, y: 0 };
+    const s = Math.max(innerWidth / m.w, innerHeight / m.h) * e.z;
+    return { x: m.w * s - innerWidth, y: m.h * s - innerHeight };
+  };
+  const mover = (dx, dy) => {
+    const r = sobra();
+    if (r.x > 0.5) e.x = entre(e.x - (dx * 100) / r.x, 0, 100, 50);
+    if (r.y > 0.5) e.y = entre(e.y - (dy * 100) / r.y, 0, 100, 50);
+    pintar();
+  };
+  const acercar = (z) => { e.z = entre(Math.round(z * 100) / 100, 1, ZOOM_MAX, 1); pintar(); };
+
+  const dedos = new Map();
+  let pellizco = null;
+  const distancia = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  capa.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest(".encuadre-panel")) return;
+    try { capa.setPointerCapture(ev.pointerId); } catch { /* sin captura también funciona */ }
+    dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (dedos.size === 2) pellizco = { d: distancia(), z: e.z };
+  });
+  capa.addEventListener("pointermove", (ev) => {
+    const antes = dedos.get(ev.pointerId);
+    if (!antes) return;
+    const ahora = { x: ev.clientX, y: ev.clientY };
+    dedos.set(ev.pointerId, ahora);
+    if (dedos.size >= 2 && pellizco) acercar(pellizco.z * (distancia() / (pellizco.d || 1)));
+    else if (dedos.size === 1) mover(ahora.x - antes.x, ahora.y - antes.y);
+  });
+  const soltar = (ev) => { dedos.delete(ev.pointerId); if (dedos.size < 2) pellizco = null; };
+  capa.addEventListener("pointerup", soltar);
+  capa.addEventListener("pointercancel", soltar);
+  capa.addEventListener("wheel", (ev) => { ev.preventDefault(); acercar(e.z * (ev.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+  zoom.addEventListener("input", () => acercar(Number(zoom.value)));
+
+  const cerrar = (guardar) => {
+    capa.remove();
+    document.body.classList.remove("encuadrando");
+    removeEventListener("keydown", teclas, true);
+    if (guardar) {
+      const actual = leerFondo();
+      guardarFondo({ ...actual, encuadre: { ...(actual.encuadre || {}), [lado]: e } });
+    } else aplicarFondo();
+    alTerminar?.(guardar);
+    volverA?.focus?.();
+  };
+  const teclas = (ev) => {
+    const paso = ev.shiftKey ? 40 : 12;
+    const accion = { Escape: () => cerrar(false), ArrowLeft: () => mover(paso, 0), ArrowRight: () => mover(-paso, 0),
+      ArrowUp: () => mover(0, paso), ArrowDown: () => mover(0, -paso), "+": () => acercar(e.z * 1.1), "=": () => acercar(e.z * 1.1), "-": () => acercar(e.z / 1.1) }[ev.key];
+    if (!accion || (ev.target === zoom && ev.key.startsWith("Arrow"))) return;
+    if (ev.target.closest?.("button") && ev.key !== "Escape") return;
+    ev.preventDefault(); ev.stopPropagation(); accion();
+  };
+  addEventListener("keydown", teclas, true);
+  capa.querySelector(".encuadre-botones").addEventListener("click", (ev) => {
+    const acc = ev.target.closest("[data-acc]")?.dataset.acc;
+    if (acc === "centrar") { e = { ...ENCUADRE_INICIAL }; pintar(); }
+    if (acc === "cancelar") cerrar(false);
+    if (acc === "guardar") cerrar(true);
+  });
 }
 
 /* Reduce la imagen elegida a JPEG (como mucho LADO_MAX) hasta que quepa en MAX_DATOS. */
@@ -142,6 +292,7 @@ export function ventanaPersonalizar() {
         <div class="fondos" role="radiogroup" aria-label="${t("Fondo de pantalla", "Wallpaper")}"></div>
         <div class="actions">
           <button type="button" class="btn" id="fondo-subir">${t("Subir una imagen", "Upload an image")}</button>
+          <button type="button" class="btn ghost" id="fondo-ajustar">${t("Ajustar imagen", "Adjust image")}</button>
           <button type="button" class="btn ghost" id="fondo-quitar">${t("Quitar mi imagen", "Remove my image")}</button>
           <input type="file" id="fondo-archivo" accept="image/*" hidden>
         </div>
@@ -173,6 +324,7 @@ export function ventanaPersonalizar() {
         </button>`).join("")
         + (predefinidos().length ? "" : `<p class="muted small fondos-pronto">${t("Pronto habrá fondos para elegir.", "Wallpapers to choose from are coming soon.")}</p>`);
       c.querySelector("#fondo-quitar").hidden = !f.imagen;
+      c.querySelector("#fondo-ajustar").hidden = !(f.imagen && f.elegido === "propio");
       const ops2 = [["", t("Por defecto", "Default")], ...Object.entries(COLORES_BARRA).map(([id, c2]) => [id, t(c2[0], c2[1])])];
       c.querySelector(".barra-colores").innerHTML = ops2.map(([id, nombre]) => {
         const col = COLORES_BARRA[id];
@@ -205,6 +357,10 @@ export function ventanaPersonalizar() {
       pintar();
     });
     c.querySelector("#fondo-subir").addEventListener("click", () => archivo.click());
+    c.querySelector("#fondo-ajustar").addEventListener("click", () => ajustarImagen((guardado) => {
+      decir(guardado ? t("Encuadre guardado.", "Framing saved.") : "");
+      c.querySelector("#fondo-ajustar")?.focus();
+    }));
     archivo.addEventListener("change", async () => {
       const a = archivo.files[0];
       archivo.value = "";
