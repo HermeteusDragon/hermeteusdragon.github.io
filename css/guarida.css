@@ -509,7 +509,6 @@ html.con-barra .tb-btn, html.con-barra .tb-btn:hover, html.con-barra .tb-btn.is-
 html.con-barra .tb-btn.is-open::after, html.con-barra .tb-btn.is-focus::after { background: var(--barra); }
 html.con-barra .tb-btn.is-focus::after { box-shadow: 0 0 6px var(--barra); }
 html.con-barra .tb-sep { background: color-mix(in srgb, var(--barra) 45%, transparent); }
-html.con-barra .search > svg { fill: var(--barra); }
 html.con-barra .tb-clock { color: color-mix(in srgb, var(--barra) 75%, var(--text)); }
 
 /* Modo «Ajustar imagen»: solo se ven el fondo y los controles */
@@ -550,6 +549,14 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 [data-theme="light"] .barra-op { --c: var(--c-dia); }
 .barra-op:hover { transform: scale(1.08); }
 .barra-op[aria-checked="true"] { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
+.asis-ops { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
+.asis-op {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 88px; padding: 6px 10px 8px;
+  font: inherit; font-size: 13px; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+}
+.asis-op:hover { border-color: var(--border-strong); }
+.asis-op[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.asis-mini { width: 64px; height: 64px; background-repeat: no-repeat; background-size: 700% 100%; background-position: calc(100% / 6) 0; image-rendering: pixelated; }
 .barra-defecto { background: linear-gradient(135deg, var(--muted) 50%, var(--border) 50%); }
 
 /* Ventana «Novedades» */
@@ -621,28 +628,58 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .perfil-fin { justify-content: flex-start; }
 .tb-clock { flex: none; padding: 0 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Buscador */
-.search { position: relative; flex: none; }
-.search input {
-  width: 210px; height: 36px; padding: 0 12px 0 34px; font: inherit; font-size: 14px; color: var(--text);
+/* ── Asistente: el dragón que saluda y busca (asistente.js) ── */
+.asis { position: fixed; left: 0; top: 0; z-index: 820; width: 96px; height: 96px; }
+.asis[hidden], .asis-globo[hidden] { display: none; }
+.asis-dragon {
+  display: block; width: 100%; height: 100%; padding: 0; background: none; border: 0; border-radius: 18px; cursor: grab;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.asis-dragon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.asis-sprite {
+  display: block; width: 100%; height: 100%; pointer-events: none;
+  /* 7 fotogramas en fila (asistente.js, FOTO): la posición va de 0 % (el primero) a 100 % (el último) */
+  background: url("../img/asistente/dragon.png") no-repeat; background-size: 700% 100%;
+  background-position: calc(var(--foto, 1) * 100% / 6) 0; image-rendering: pixelated;
+  filter: drop-shadow(0 5px 6px rgb(0 0 0 / .35));
+}
+.asis.listo .asis-sprite { transition: scale .2s ease; }
+.asis.mira-izq .asis-sprite { scale: -1 1; }   /* el dibujo mira a la derecha: en la mitad derecha se voltea para mirar al centro */
+.asis-dragon:hover .asis-sprite { transform: translateY(-3px); }
+.asis.arrastrando .asis-dragon { cursor: grabbing; }
+.asis.arrastrando .asis-sprite { transform: scale(1.06); }
+.asis-globo {
+  position: fixed; left: 0; top: 0; z-index: 821; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 12px 14px;
+  color: var(--text); background: var(--panel); backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: var(--window-glow);
+  animation: asis-globo .18s cubic-bezier(.2, .8, .2, 1);
+}
+.asis-globo.ayuda { width: min(340px, calc(100vw - 16px)); }
+.asis-globo::after {   /* el piquito que apunta al dragón */
+  content: ""; position: absolute; left: calc(var(--cola, 50%) - 7px); bottom: -8px; width: 13px; height: 13px;
+  background: var(--panel); border: solid var(--border-strong); border-width: 0 1px 1px 0; transform: rotate(45deg);
+}
+.asis-globo.abajo::after { top: -8px; bottom: auto; border-width: 1px 0 0 1px; }
+@keyframes asis-globo { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.asis-texto { margin: 0; font-weight: 700; }
+.asis-sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+.asis-buscar { position: relative; margin-top: 10px; }
+.asis-buscar input {
+  box-sizing: border-box; width: 100%; height: 38px; padding: 0 12px 0 34px; font: inherit; font-size: 16px; color: var(--text);
   background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; outline: none;
 }
-.search input::placeholder { color: var(--muted); }
-.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.search > svg { position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; fill: var(--muted); pointer-events: none; }
-.search-results {
-  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%);
-  width: min(420px, calc(100vw - 24px)); max-height: min(52vh, 420px); overflow-y: auto; margin: 0; padding: 6px; list-style: none;
-  background: var(--panel); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--window-glow);
-  animation: win-open .16s cubic-bezier(.2, .8, .2, 1);
-}
-.search-results li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
-.search-results li.is-sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-.search-results .ic { display: grid; place-items: center; width: 20px; color: var(--accent); }
-.search-results .ic svg { width: 16px; height: 16px; fill: currentColor; }
-.search-results .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search-results .k { flex: none; font-size: 12px; color: var(--muted); }
-.search-results .none { color: var(--muted); cursor: default; }
+.asis-buscar input::placeholder { color: var(--muted); }
+.asis-buscar input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.asis-buscar svg { position: absolute; left: 10px; top: 11px; width: 16px; height: 16px; fill: var(--muted); pointer-events: none; }
+.asis-res { max-height: 300px; overflow-y: auto; margin: 8px -6px 0; padding: 0; list-style: none; overscroll-behavior: contain; }
+.asis-res li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; cursor: pointer; }
+.asis-res li.is-sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+@media (hover: hover) { .asis-res li[data-i]:hover { background: var(--hover); } }
+.asis-res .ic { display: grid; place-items: center; width: 20px; color: var(--accent); }
+.asis-res .ic svg { width: 16px; height: 16px; fill: currentColor; }
+.asis-res .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asis-res .k { flex: none; font-size: 12px; color: var(--muted); }
+.asis-res .none { color: var(--muted); cursor: default; white-space: normal; }
 
 /* ── Pantalla de arranque (una vez al día) ── */
 .boot {
@@ -707,14 +744,11 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .taskbar { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; padding: 4px; }
   .tb-wins, .tb-wins + .tb-sep, .tb-clock { display: none; }
   #tb-ordenar { display: none; }   /* en el móvil los iconos ya van siempre ordenados */
-  .search input { width: 150px; }
+  .asis { width: 64px; height: 64px; }
   .tb-btn .tip { display: none; }
   .canal-head { flex-direction: column; }
   .video-row img { width: 96px; }
   .cal-day { min-height: 44px; }
-}
-@media (max-width: 380px) {
-  .search input { width: 86px; }
 }
 
 /* ── Móvil de lado: hay poca altura, así que el nombre y la barra de tareas comparten una sola franja arriba ── */
@@ -728,9 +762,6 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
     height: 36px; padding: 0; background: none; backdrop-filter: none; border: 0; box-shadow: none;
   }
   .tb-btn { height: 36px; }
-  .search input { width: 180px; height: 32px; }
-  .search > svg { top: 8px; }
-  .search-results { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; transform: none; max-height: calc(100dvh - 60px); }
   .win-bar { height: 34px; }
   .win-btn { height: 30px; }
   .win-body { padding-top: 10px; }
@@ -753,11 +784,11 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .player img, .win, .ctx-menu, .search-results, .badge, .boot .ring, .boot .core, .boot .name, .boot .log span { animation: none; }
+  .player img, .win, .ctx-menu, .asis-sprite, .asis-globo, .badge, .boot .ring, .boot .core, .boot .name, .boot .log span { animation: none; }
   .boot .ring { stroke-dashoffset: 0; }
   .boot .core { transform: none; }
   .boot .name, .boot .log span { opacity: 1; }
-  .hex, .tb-btn, .tb-btn .tip, .card, .banner, .win-grip::after, .game-ic img, html.theme-anim, html.theme-anim * { transition: none !important; }
+  .hex, .tb-btn, .tb-btn .tip, .card, .banner, .win-grip::after, .game-ic img, .asis-sprite, html.theme-anim, html.theme-anim * { transition: none !important; }
 }
 
 /* ── Ventana «Discord» ── */

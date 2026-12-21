@@ -1,4 +1,4 @@
-/* GuaridaOS (web pública): escritorio, aplicaciones, barra de tareas, buscador y bienvenida.
+/* GuaridaOS (web pública): escritorio, aplicaciones, barra de tareas, lo que se puede buscar y bienvenida.
    Todo funciona en el navegador, sin servidor: los contenidos salen de los archivos de datos/.
    Lo único que se guarda es en el almacenamiento local del navegador (claves gos_*), ver ventanaCookies(). */
 import { ICONOS, BOTONES } from "./iconos.js";
@@ -15,6 +15,7 @@ import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.
 import { abrirMenu } from "./menu.js";
 import { ventanaPersonalizar, aplicarFondo, cambiarTema } from "./personalizar.js";
 import { ventanaNovedades } from "./novedades.js";
+import { iniciarAsistente, saludarSiToca } from "./asistente.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -368,6 +369,7 @@ const CLAVES = [
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
   ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
   ["gos_fondo", t("El fondo de pantalla y el color de la barra de tareas que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper and taskbar colour you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
+  ["gos_asistente", t("Qué personaje has elegido de asistente, si lo tienes a la vista o escondido, dónde lo has dejado y el día en que te saludó por última vez, para saludarte solo una vez al día.", "Which assistant character you chose, whether it is shown or hidden, where you left it and the day it last greeted you, so it only greets you once a day.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],
@@ -451,17 +453,17 @@ function conectarIdioma(c) {
 /* ── Bienvenida: solo la primera vez, por encima de todo ── */
 function ventanaBienvenida() {
   V.abrir({ id: "bienvenida", titulo: t("Bienvenida", "Welcome"), icono: "info", ancho: 480, alto: 460, modal: true,
-    alCerrar: () => guardado.escribir("gos_bienvenida", hoyISO()),
+    alCerrar: () => { guardado.escribir("gos_bienvenida", hoyISO()); setTimeout(saludarSiToca, 500); },
     pintar: (c) => {
       c.innerHTML = `<div class="bv-idioma"><span class="muted">Idioma / Language</span>${selectorIdioma()}</div>` + t(`<h2>Bienvenido a GuaridaOS</h2>
         <p>Este es el rincón de <b>Hermeteus</b>: aquí tienes los vídeos de <b>HermeteusDragon</b> y
           <b>HermeteusDreamforge</b>, el calendario de lo que va a salir, recursos para tus juegos y los juegos que he creado.</p>
-        <p>Abre los iconos, arrastra las ventanas y usa el buscador para encontrar lo que quieras.</p>
+        <p>Abre los iconos, arrastra las ventanas y, si buscas algo, pulsa el dragón asistente (o Ctrl+K).</p>
         <p class="muted">Antes de empezar, te recomiendo leer qué guardamos: solo preferencias para que la web funcione,
           ningún dato personal.</p>`, `<h2>Welcome to GuaridaOS</h2>
         <p>This is the den of <b>Hermeteus</b>: here you'll find videos from <b>HermeteusDragon</b> and
           <b>HermeteusDreamforge</b>, a calendar of what's coming, resources for your games and the games I've made.</p>
-        <p>Open the icons, drag the windows around and use the search box to find whatever you want.</p>
+        <p>Open the icons, drag the windows around and, if you're looking for something, tap the dragon assistant (or Ctrl+K).</p>
         <p class="muted">Before you start, I recommend reading what we store: only preferences to make the site work,
           no personal data.</p>`) + `
         <div class="actions">
@@ -521,7 +523,7 @@ function reloj() {
   setInterval(pintar, 15000);
 }
 
-/* ── Buscador: aplicaciones, juegos, recursos, proyectos y eventos ── */
+/* ── Lo que se puede buscar (con el asistente, ver asistente.js): aplicaciones, juegos, recursos, proyectos y eventos ── */
 function indice() {
   const r = [];
   const add = (texto, k, tipo, icono, ir) => r.push({ t: texto, k: sinAcentos(texto + " " + k), tipo, icono, ir });
@@ -529,7 +531,7 @@ function indice() {
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
-  add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
+  add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize asistente personaje lobo goblin slime dragon assistant character wolf", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
@@ -547,48 +549,6 @@ function indice() {
   ["dragon", "dreamforge"].forEach((canal) => videosDe(canal).forEach((v) =>
     add(v.titulo, `video ${canal} youtube`, t("Vídeo", "Video"), canal, () => ventanaCanal(canal, v.id))));
   return r;
-}
-
-function buscador() {
-  const input = $("#search");
-  const caja = $("#search-results");
-  let resultados = [];
-  let sel = 0;
-
-  const pintar = () => {
-    const q = sinAcentos(input.value).trim().split(/\s+/).filter(Boolean);
-    resultados = indice().filter((r) => q.every((w) => r.k.includes(w))).slice(0, q.length ? 12 : 8);
-    sel = 0;
-    caja.innerHTML = resultados.length
-      ? resultados.map((r, i) => `<li role="option" data-i="${i}"${i === 0 ? ' class="is-sel" aria-selected="true"' : ""}>
-          <span class="ic">${ICONOS[r.icono] || ""}</span><span class="t">${esc(r.t)}</span><span class="k">${esc(r.tipo)}</span></li>`).join("")
-      : `<li class="none">${t("Nada encontrado", "Nothing found")}</li>`;
-    caja.hidden = false;
-  };
-  const marcar = () => caja.querySelectorAll("li[data-i]").forEach((li, i) => {
-    li.classList.toggle("is-sel", i === sel);
-    li.setAttribute("aria-selected", i === sel);
-    if (i === sel) li.scrollIntoView({ block: "nearest" });
-  });
-  const cerrar = () => { caja.hidden = true; };
-  const ir = (i) => { const r = resultados[i]; if (!r) return; cerrar(); input.value = ""; input.blur(); r.ir(); };
-
-  input.addEventListener("focus", pintar);
-  input.addEventListener("input", pintar);
-  input.addEventListener("blur", () => setTimeout(cerrar, 120));
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") { sel = Math.min(sel + 1, resultados.length - 1); marcar(); e.preventDefault(); }
-    else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); marcar(); e.preventDefault(); }
-    else if (e.key === "Enter") { ir(sel); e.preventDefault(); }
-    else if (e.key === "Escape") { cerrar(); input.blur(); }
-  });
-  caja.addEventListener("pointerdown", (e) => {
-    const li = e.target.closest("li[data-i]");
-    if (li) { e.preventDefault(); ir(Number(li.dataset.i)); }
-  });
-  addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); input.focus(); }
-  });
 }
 
 /* ── Arranque: animación una vez al día ── */
@@ -628,7 +588,7 @@ async function iniciar() {
   addEventListener("resize", recolocar);
   avisarMasIconos();
   reloj();
-  buscador();
+  iniciarAsistente({ indice });
   $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
@@ -639,10 +599,11 @@ async function iniciar() {
   pulsacionLarga($("#desktop"));
   pintarPerfil(leerPerfil());
   siCambiaPerfil(pintarPerfil);
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "search") V.cerrarModal(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "asis-buscar") V.cerrarModal(); });
 
   ventanaSemana();
   if (!guardado.leer("gos_bienvenida")) ventanaBienvenida();
+  else setTimeout(saludarSiToca, 700);
 }
 
 iniciar();

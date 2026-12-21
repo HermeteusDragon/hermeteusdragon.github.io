@@ -79,11 +79,10 @@
     </button>
     <div class="tb-wins" id="tb-wins"></div>
     <span class="tb-sep"></span>
-    <div class="search" role="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
-      <input type="search" id="search" placeholder="Buscar…  (Ctrl+K)" data-en-ph="Search…  (Ctrl+K)" autocomplete="off" aria-label="Buscar en la guarida" data-en-label="Search the den" aria-controls="search-results">
-      <ul class="search-results" id="search-results" role="listbox" hidden></ul>
-    </div>
+    <button type="button" class="tb-btn" id="tb-asistente" aria-pressed="true" aria-label="Enseñar o esconder el asistente (Ctrl+K para buscar)" data-en-label="Show or hide the assistant (Ctrl+K to search)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      <span class="tip" data-en="Assistant">Asistente</span>
+    </button>
     <button type="button" class="tb-btn" id="tb-cookies" aria-label="Cookies y datos guardados" data-en-label="Cookies and stored data">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-7 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
       <span class="tip">Cookies</span>

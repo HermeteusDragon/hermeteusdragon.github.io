@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
+import { PERSONAJES, personajeActual, cambiarPersonaje } from "./asistente.js";
 
 const CLAVE = "gos_fondo";
 const VERSION = 1;
@@ -281,7 +282,7 @@ async function reducir(archivo) {
 
 /* ── Ventana ── */
 export function ventanaPersonalizar() {
-  V.abrir({ id: "personalizar", titulo: t("Personalizar", "Customise"), icono: "personalizar", ancho: 560, alto: 720, pintar: (c) => {
+  V.abrir({ id: "personalizar", titulo: t("Personalizar", "Customise"), icono: "personalizar", ancho: 560, alto: 820, pintar: (c) => {
     c.innerHTML = `<div class="personalizar">
         <h2>${t("Modo", "Mode")}</h2>
         <div class="modos" role="radiogroup" aria-label="${t("Modo noche o día", "Night or day mode")}">
@@ -302,6 +303,9 @@ export function ventanaPersonalizar() {
         <h2>${t("Barra de tareas", "Taskbar")}</h2>
         <p class="muted small">${t("Color del borde y de los iconos.", "Colour of the border and the icons.")}</p>
         <div class="barra-colores" role="radiogroup" aria-label="${t("Color de la barra de tareas", "Taskbar colour")}"></div>
+        <h2>${t("Asistente", "Assistant")}</h2>
+        <p class="muted small">${t("Quién te saluda y te ayuda a buscar en el escritorio.", "Who greets you and helps you search on the desktop.")}</p>
+        <div class="asis-ops" role="radiogroup" aria-label="${t("Personaje del asistente", "Assistant character")}"></div>
       </div>`;
     const caja = c.querySelector(".fondos");
     const estado = c.querySelector("#fondo-estado");
@@ -330,8 +334,17 @@ export function ventanaPersonalizar() {
         const col = COLORES_BARRA[id];
         return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${id}" aria-checked="${(f.barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${col[2]};--c-dia:${col[3]}"` : ""}></button>`;
       }).join("");
+      c.querySelector(".asis-ops").innerHTML = Object.entries(PERSONAJES).map(([id, p]) => `<button type="button" role="radio" class="asis-op" data-personaje="${id}" aria-checked="${personajeActual() === id}">
+          <span class="asis-mini" style="background-image:url('${p.hoja}')"></span>${esc(t(...p.nombre))}</button>`).join("");
     };
     repintarVentana = pintar;
+    c.querySelector(".asis-ops").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-personaje]");
+      if (!b) return;
+      cambiarPersonaje(b.dataset.personaje);
+      pintar();
+      c.querySelector(`[data-personaje="${b.dataset.personaje}"]`)?.focus();
+    });
     c.querySelector(".modos").addEventListener("click", (e) => {
       const b = e.target.closest("[data-modo]");
       if (b) ponerTema(b.dataset.modo);

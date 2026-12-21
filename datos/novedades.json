@@ -3,10 +3,31 @@
   "novedades": [
     {
       "fecha": "2026-12-21",
+      "titulo": "Te presento a tu asistente",
+      "titulo_en": "Meet your assistant",
+      "puntos": [
+        "Un dragón te acompaña en el escritorio: te da los buenos días, las buenas tardes o las buenas noches (una vez al día, y con tu nombre si tienes perfil).",
+        "Púlsalo y te pregunta «¿En qué te puedo ayudar?»: escribe y te lleva a vídeos, juegos, recursos, eventos o ajustes. Sustituye al buscador de la barra de tareas.",
+        "Está vivo: respira, pestañea y de vez en cuando mira hacia arriba. Mueve la boca cuando te habla y siempre mira hacia el centro del escritorio.",
+        "Arrástralo a donde quieras (o muévelo con las flechas del teclado): se acuerda de dónde lo dejas.",
+        "Elige quién te ayuda en «Personalizar»: el dragón, un lobo muy simpático, o el goblin ladrón y el slime de Hoardbreaker.",
+        "¿Prefieres no verlo? Escóndelo con su botón de la barra de tareas. Ctrl+K sigue abriendo el buscador."
+      ],
+      "puntos_en": [
+        "A dragon keeps you company on the desktop: it says good morning, good afternoon or good evening (once a day, and with your name if you have a profile).",
+        "Tap it and it asks «How can I help you?»: type and it takes you to videos, games, resources, events or settings. It replaces the taskbar search box.",
+        "It's alive: it breathes, blinks and now and then looks up. It moves its mouth when it talks to you and always faces the middle of the desktop.",
+        "Drag it wherever you like (or move it with the arrow keys): it remembers where you leave it.",
+        "Choose who helps you in «Customise»: the dragon, a very friendly wolf, or the thief goblin and the slime from Hoardbreaker.",
+        "Rather not see it? Hide it with its taskbar button. Ctrl+K still opens the search."
+      ]
+    },
+    {
+      "fecha": "2026-12-21",
       "titulo": "Personaliza tu Guarida",
       "titulo_en": "Customise your den",
       "puntos": [
-        "Nueva ventana «Personalizar»: ábrela con el botón derecho en el escritorio o búscala en el buscador.",
+        "Nueva ventana «Personalizar»: ábrela con el botón derecho en el escritorio o pídesela al asistente.",
         "Elige un fondo de pantalla: Panal, Plano, Aurora o una imagen tuya.",
         "Si pones una imagen tuya, «Ajustar imagen» te deja moverla y acercarla (arrastra y pellizca). Guarda un encuadre para la pantalla en vertical y otro para la horizontal.",
         "Cambia el color del borde y de los iconos de la barra de tareas.",
@@ -14,7 +35,7 @@
         "Tu fondo y el color de la barra viajan con tu perfil cuando lo exportas."
       ],
       "puntos_en": [
-        "New «Customise» window: open it with a right-click on the desktop or find it in the search box.",
+        "New «Customise» window: open it with a right-click on the desktop or ask the assistant for it.",
         "Pick a wallpaper: Honeycomb, Blueprint, Aurora or an image of your own.",
         "If you use your own image, «Adjust image» lets you move it and zoom in (drag and pinch). It keeps one framing for portrait screens and another for landscape.",
         "Change the colour of the taskbar's border and icons.",
