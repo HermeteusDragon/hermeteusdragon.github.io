@@ -43,6 +43,7 @@ export const datos = {
   zona: { juegos: [] },           // juegos de la ventana «Zona juegos»
   videos: { canales: {} },        // lo genera la tarea automática de GitHub (tools/actualizar_videos.py)
   avisos: {},
+  fondos: { fondos: [] },         // fondos de pantalla predefinidos (ventana «Personalizar»)
   comunidad: {},                  // servidor de Discord (ventana «Discord»)                     // dirección del Worker y clave pública de los avisos (js/avisos.js)
 };
 export async function cargarDatos() {

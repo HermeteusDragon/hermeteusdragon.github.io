@@ -1,0 +1,4 @@
+{
+  "_ayuda": "Fondos de pantalla predefinidos de la ventana «Personalizar». Cada uno: id (letras minúsculas, números y guiones; no lo cambies después, es lo que se guarda), nombre, nombre_en, imagen (img/fondos/…, mejor JPG de 1920x1080) y, si quieres, miniatura (una versión pequeña, unos 320x180, para que la ventana cargue rápido). Ejemplo: { \"id\": \"cueva\", \"nombre\": \"Cueva del dragón\", \"nombre_en\": \"Dragon's cave\", \"imagen\": \"img/fondos/cueva.jpg\", \"miniatura\": \"img/fondos/cueva-mini.jpg\" }",
+  "fondos": []
+}

@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, guardado } from "./util.js";
 import { t } from "./idioma.js";
+import { leerFondo, limpiarFondo, guardarFondo } from "./personalizar.js";
 
 const CLAVE = "gos_perfil";
 const VERSION = 1;          // sube si cambia la forma del dato, y pasa lo viejo a lo nuevo en limpiar()
@@ -84,22 +85,32 @@ export function avatar(pf, tam = "") {
 export const iconoBarra = (pf) => (pf ? avatar(pf, "tb") : SILUETA);
 
 /* ── Exportar e importar ── */
-/* Código: PREFIJO + JSON en base64 (sirve con letras con acentos y emojis). */
-const aCodigo = (pf) => PREFIJO + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ app: "GuaridaOS", perfil: pf }))));
+/* Lo que se exporta: el perfil y el fondo de pantalla (con la imagen propia, si hay). */
+const MAX_EXPORTADO = 2_000_000;   // la imagen propia ocupa casi todo
+const exportado = () => ({ app: "GuaridaOS", perfil: leerPerfil(), fondo: leerFondo() });
+
+/* Código: PREFIJO + JSON en base64 (sirve con letras con acentos y emojis). Se hace a trozos: con imagen es largo. */
+function aCodigo() {
+  const bytes = new TextEncoder().encode(JSON.stringify(exportado()));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return PREFIJO + btoa(bin);
+}
+/* Devuelve { perfil, fondo } si el texto (código o archivo) es un perfil válido; si no, null. */
 function deTexto(texto) {
   let s = String(texto || "").trim();
-  if (s.length > 4000) return null;
+  if (s.length > MAX_EXPORTADO * 1.4) return null;
   try {
     if (s.startsWith(PREFIJO)) s = new TextDecoder().decode(Uint8Array.from(atob(s.slice(PREFIJO.length).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
     const o = JSON.parse(s);
     if (o?.app !== "GuaridaOS") return null;
     const pf = limpiar(o.perfil);
-    return pf && pf.nombre ? pf : null;
+    return pf && pf.nombre ? { perfil: pf, fondo: o.fondo === undefined ? null : limpiarFondo(o.fondo) } : null;
   } catch { return null; }
 }
 
-function descargar(pf) {
-  const datos = JSON.stringify({ app: "GuaridaOS", perfil: pf }, null, 2);
+function descargar() {
+  const datos = JSON.stringify(exportado(), null, 2);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([datos], { type: "application/json" }));
   a.download = "guaridaos-perfil.json";
@@ -142,7 +153,7 @@ export function ventanaPerfil() {
 
         <div class="perfil-panel" data-panel="copia" id="perfil-panel-copia" role="tabpanel" aria-labelledby="perfil-tab-copia" hidden>
         <h3>${t("Llevar tu perfil a otro dispositivo", "Take your profile to another device")}</h3>
-        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")}</p>
+        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tu fondo de pantalla.", "It includes your wallpaper.")}</p>
         <div class="actions perfil-export">
           <button type="button" class="btn ghost" id="perfil-copiar">${t("Copiar código", "Copy code")}</button>
           <button type="button" class="btn ghost" id="perfil-bajar">${t("Descargar archivo", "Download file")}</button>
@@ -208,23 +219,25 @@ export function ventanaPerfil() {
     c.querySelectorAll("[data-simbolo]").forEach((b) => b.addEventListener("click", () => cambiar({ simbolo: b.dataset.simbolo })));
 
     c.querySelector("#perfil-copiar").addEventListener("click", async () => {
-      const codigo = aCodigo(leerPerfil());
+      const codigo = aCodigo();
       try { await navigator.clipboard.writeText(codigo); decir(t("Código copiado. Pégalo en el otro dispositivo, en «Importar».", "Code copied. Paste it on the other device, under “Import”.")); }
       catch { const area = c.querySelector("#perfil-codigo"); area.value = codigo; area.select(); decir(t("No he podido copiarlo solo: cópialo del recuadro.", "I couldn't copy it automatically: copy it from the box.")); }
     });
-    c.querySelector("#perfil-bajar").addEventListener("click", () => { descargar(leerPerfil()); decir(t("Archivo descargado.", "File downloaded.")); });
+    c.querySelector("#perfil-bajar").addEventListener("click", () => { descargar(); decir(t("Archivo descargado.", "File downloaded.")); });
 
     const importar = (texto) => {
-      const nuevo = deTexto(texto);
+      const leido = deTexto(texto);
+      const nuevo = leido?.perfil;
       if (!nuevo) { decir(t("Ese código o archivo no es un perfil de GuaridaOS.", "That code or file isn't a GuaridaOS profile.")); return; }
       const actual = leerPerfil();
       if (actual && !confirm(t(`Se cambiará tu perfil «${actual.nombre}» por «${nuevo.nombre}». ¿Seguir?`, `Your profile “${actual.nombre}” will be replaced by “${nuevo.nombre}”. Continue?`))) return;
       guardar(nuevo);
+      const sinSitio = leido.fondo && !guardarFondo(leido.fondo);
       pf = nuevo;
       campo.value = pf.nombre;
       c.querySelector("#perfil-codigo").value = "";
       pintar();
-      decir(t("Perfil importado.", "Profile imported."));
+      decir(sinSitio ? t("Perfil importado, pero el fondo no cabe en este navegador.", "Profile imported, but the wallpaper doesn't fit in this browser.") : t("Perfil importado.", "Profile imported."));
     };
     c.querySelector("#perfil-importar").addEventListener("click", () => importar(c.querySelector("#perfil-codigo").value));
     const archivo = c.querySelector("#perfil-archivo");
@@ -233,7 +246,7 @@ export function ventanaPerfil() {
       const f = archivo.files[0];
       archivo.value = "";
       if (!f) return;
-      if (f.size > 4000) { decir(t("Ese archivo no es un perfil de GuaridaOS.", "That file isn't a GuaridaOS profile.")); return; }
+      if (f.size > MAX_EXPORTADO * 1.4) { decir(t("Ese archivo no es un perfil de GuaridaOS.", "That file isn't a GuaridaOS profile.")); return; }
       importar(await f.text());
     });
 

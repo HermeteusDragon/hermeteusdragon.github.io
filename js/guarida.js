@@ -13,6 +13,7 @@ import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 import { abrirMenu } from "./menu.js";
+import { ventanaPersonalizar, aplicarFondo } from "./personalizar.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -108,6 +109,7 @@ function menuEscritorio(e) {
     { texto: t("Esta semana", "This week"), icono: "semana", accion: ventanaSemana },
     ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }]),
     "-",
+    { texto: t("Personalizar", "Customise"), icono: "personalizar", accion: ventanaPersonalizar },
     { texto: t("Perfil", "Profile"), icono: "perfil", accion: ventanaPerfil },
     { texto: t("Idioma", "Language"), icono: "idioma", accion: ventanaIdioma },
     { texto: oscuro ? t("Modo día", "Day mode") : t("Modo noche", "Night mode"), icono: "tema", accion: cambiarTema },
@@ -333,6 +335,7 @@ const CLAVES = [
   ["gos_idioma", t("El idioma que has elegido: español o inglés.", "The language you chose: Spanish or English.")],
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
   ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
+  ["gos_fondo", t("El fondo de pantalla que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],
@@ -492,6 +495,7 @@ function indice() {
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
+  add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen wallpaper background image customise customize", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
@@ -577,7 +581,9 @@ function arranque() {
 /* ── Inicio ── */
 async function iniciar() {
   traducirPagina();
+  aplicarFondo();   // la imagen propia ya, antes de cargar los datos
   await Promise.all([cargarDatos(), arranque()]);
+  aplicarFondo();   // y los fondos predefinidos, que salen de datos/fondos.json
   V.siCambia(pintarBarra);
   siCambianGlobos(pintarGlobos);
   $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#0a0c18" : "#e9ecf5";
