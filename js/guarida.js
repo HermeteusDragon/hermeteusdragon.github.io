@@ -335,7 +335,7 @@ const CLAVES = [
   ["gos_idioma", t("El idioma que has elegido: español o inglés.", "The language you chose: Spanish or English.")],
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
   ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
-  ["gos_fondo", t("El fondo de pantalla que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
+  ["gos_fondo", t("El fondo de pantalla y el color de la barra de tareas que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper and taskbar colour you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],

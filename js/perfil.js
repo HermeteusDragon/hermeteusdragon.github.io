@@ -153,7 +153,7 @@ export function ventanaPerfil() {
 
         <div class="perfil-panel" data-panel="copia" id="perfil-panel-copia" role="tabpanel" aria-labelledby="perfil-tab-copia" hidden>
         <h3>${t("Llevar tu perfil a otro dispositivo", "Take your profile to another device")}</h3>
-        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tu fondo de pantalla.", "It includes your wallpaper.")}</p>
+        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tu fondo de pantalla y el color de la barra.", "It includes your wallpaper and taskbar colour.")}</p>
         <div class="actions perfil-export">
           <button type="button" class="btn ghost" id="perfil-copiar">${t("Copiar código", "Copy code")}</button>
           <button type="button" class="btn ghost" id="perfil-bajar">${t("Descargar archivo", "Download file")}</button>

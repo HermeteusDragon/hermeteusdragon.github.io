@@ -464,6 +464,52 @@ html.con-fondo[data-theme="light"] body { background: linear-gradient(rgb(255 25
 html.con-fondo .desk-icon .label { text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 10px rgb(0 0 0 / .7); color: #fff; }
 html.con-fondo .desk-icon .sub { color: rgb(255 255 255 / .8); }
 
+/* Fondos dibujados (sin imagen), elegibles en «Personalizar» (como el de por defecto, la rejilla de puntos).
+   Cada uno pone sus capas en --p-img, el tamaño de cada capa en --p-tam y el de la miniatura en --p-mini.
+   Usan los colores del tema (--brand, --accent, --warn…), así que valen en modo noche y día. */
+[data-patron="panal"] {
+  --p-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v-.5' fill='none' stroke='%237c5cff' stroke-opacity='.3' stroke-width='1.2'/%3E%3C/svg%3E");
+  --p-img: var(--p-hex),
+    radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 60%),
+    radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--warn) 12%, transparent), transparent 45%);
+  --p-tam: 56px 100px, 100% 100%, 100% 100%;
+  --p-mini: 14px 25px, 100% 100%, 100% 100%;
+}
+[data-theme="light"][data-patron="panal"], [data-theme="light"] [data-patron="panal"] { --p-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v-.5' fill='none' stroke='%235b3fd6' stroke-opacity='.2' stroke-width='1.2'/%3E%3C/svg%3E"); }
+[data-patron="plano"] {
+  --p-img:
+    linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+  --p-tam: 176px 176px, 176px 176px, 22px 22px, 22px 22px, 100% 100%;
+  --p-mini: 24px 24px, 24px 24px, 6px 6px, 6px 6px, 100% 100%;
+}
+[data-patron="aurora"] {
+  --p-img:
+    radial-gradient(var(--grid-dot) 1px, transparent 1.2px),
+    radial-gradient(ellipse 60% 50% at 15% 15%, color-mix(in srgb, var(--brand) 46%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 90% 30%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 55% 105%, color-mix(in srgb, #ff7ac6 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 5% 95%, color-mix(in srgb, var(--warn) 24%, transparent), transparent 70%);
+  --p-tam: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  --p-mini: 6px 6px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+html[data-patron] body { background-image: var(--p-img); background-size: var(--p-tam); background-attachment: fixed; }
+.fondo-pic[data-patron] { background-color: var(--bg); background-image: var(--p-img); background-size: var(--p-mini); }
+
+/* Color de la barra de tareas elegido en «Personalizar» */
+html.con-barra { --barra: var(--barra-noche); }
+html.con-barra[data-theme="light"] { --barra: var(--barra-dia); }
+html.con-barra .taskbar { border-color: color-mix(in srgb, var(--barra) 70%, transparent); box-shadow: var(--window-glow), 0 0 14px color-mix(in srgb, var(--barra) 22%, transparent); }
+html.con-barra .tb-btn, html.con-barra .tb-btn:hover, html.con-barra .tb-btn.is-focus { color: var(--barra); }
+html.con-barra .tb-btn.is-open::after, html.con-barra .tb-btn.is-focus::after { background: var(--barra); }
+html.con-barra .tb-btn.is-focus::after { box-shadow: 0 0 6px var(--barra); }
+html.con-barra .tb-sep { background: color-mix(in srgb, var(--barra) 45%, transparent); }
+html.con-barra .search > svg { fill: var(--barra); }
+html.con-barra .tb-clock { color: color-mix(in srgb, var(--barra) 75%, var(--text)); }
+
 /* Ventana «Personalizar» */
 .fondos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 6px; }
 .fondo-op { display: flex; flex-direction: column; gap: 6px; padding: 6px; text-align: left; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
@@ -475,6 +521,13 @@ html.con-fondo .desk-icon .sub { color: rgb(255 255 255 / .8); }
 .fondo-defecto .fondo-pic { background-color: var(--bg); background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.2px); background-size: 10px 10px; }
 .fondo-nombre { padding: 0 2px; font-size: 13px; font-weight: 600; }
 .fondos-pronto { grid-column: 1 / -1; margin: 0; }
+.personalizar h2 + .muted { margin-top: -4px; }
+.barra-colores { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.barra-op { --c: var(--c-noche); width: 34px; height: 34px; padding: 0; background: var(--c); border: 2px solid var(--border-strong); border-radius: 50%; cursor: pointer; }
+[data-theme="light"] .barra-op { --c: var(--c-dia); }
+.barra-op:hover { transform: scale(1.08); }
+.barra-op[aria-checked="true"] { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
+.barra-defecto { background: linear-gradient(135deg, var(--muted) 50%, var(--border) 50%); }
 
 /* Menú del botón derecho */
 .ctx-menu {
