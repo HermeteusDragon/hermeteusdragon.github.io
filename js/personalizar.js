@@ -44,13 +44,22 @@ export function guardarFondo(f) {
 export function aplicarFondo() {
   const f = leerFondo();
   const html = document.documentElement;
-  let url = null;
+  let url = null, movil = null;   // movil: versión vertical para el móvil en vertical (si la hay)
   if (f.elegido === "propio") url = f.imagen;
-  else if (f.elegido !== "defecto") url = predefinidos().find((p) => p.id === f.elegido)?.imagen || null;
+  else if (f.elegido !== "defecto") {
+    const p = predefinidos().find((x) => x.id === f.elegido);
+    url = p?.imagen || null;
+    movil = p?.imagen_movil || null;
+  }
   // Dirección completa: si no, el CSS la buscaría dentro de la carpeta css/.
-  if (url && !url.startsWith("data:")) { try { url = new URL(url, location.href).href; } catch { url = null; } }
-  if (url) html.style.setProperty("--fondo", `url("${String(url).replace(/["\\\n]/g, "")}")`);
-  else html.style.removeProperty("--fondo");
+  const css = (u) => {
+    if (u && !u.startsWith("data:")) { try { u = new URL(u, location.href).href; } catch { return null; } }
+    return u ? `url("${String(u).replace(/["\\\n]/g, "")}")` : null;
+  };
+  url = css(url);
+  movil = css(movil) || url;
+  if (url) { html.style.setProperty("--fondo", url); html.style.setProperty("--fondo-movil", movil); }
+  else { html.style.removeProperty("--fondo"); html.style.removeProperty("--fondo-movil"); }
   html.classList.toggle("con-fondo", !!url);
 }
 

@@ -1,4 +1,27 @@
 {
-  "_ayuda": "Fondos de pantalla predefinidos de la ventana «Personalizar». Cada uno: id (letras minúsculas, números y guiones; no lo cambies después, es lo que se guarda), nombre, nombre_en, imagen (img/fondos/…, mejor JPG de 1920x1080) y, si quieres, miniatura (una versión pequeña, unos 320x180, para que la ventana cargue rápido). Ejemplo: { \"id\": \"cueva\", \"nombre\": \"Cueva del dragón\", \"nombre_en\": \"Dragon's cave\", \"imagen\": \"img/fondos/cueva.jpg\", \"miniatura\": \"img/fondos/cueva-mini.jpg\" }",
-  "fondos": []
+  "_ayuda": "Fondos de pantalla predefinidos de la ventana «Personalizar», en el orden en que salen. Cada uno: id (letras minúsculas, números y guiones; no lo cambies después, es lo que se guarda), nombre, nombre_en, imagen (img/fondos/…, 1920x1080; vale JPG, PNG o WebP), miniatura (opcional: versión pequeña de unos 320x180 para que la ventana cargue rápido; si falta, se usa la imagen) e imagen_movil (opcional: versión vertical de 1080x1920 para el móvil en vertical, por si lo importante de la imagen no cabe al recortarla; si falta, se usa la imagen centrada). Ejemplo: { \"id\": \"cueva\", \"nombre\": \"Cueva\", \"nombre_en\": \"Cave\", \"imagen\": \"img/fondos/cueva.jpg\", \"miniatura\": \"img/fondos/cueva-mini.jpg\", \"imagen_movil\": \"img/fondos/cueva-movil.jpg\" }",
+  "fondos": [
+    {
+      "id": "hermeteusdragon",
+      "nombre": "HermeteusDragon",
+      "imagen": "img/fondos/hermeteusdragon.webp",
+      "miniatura": "img/fondos/hermeteusdragon-mini.jpg",
+      "imagen_movil": "img/fondos/hermeteusdragon-movil.jpg"
+    },
+    {
+      "id": "dreamforge",
+      "nombre": "Hermeteus Dreamforge",
+      "imagen": "img/fondos/dreamforge.webp",
+      "miniatura": "img/fondos/dreamforge-mini.jpg",
+      "imagen_movil": "img/fondos/dreamforge-movil.jpg"
+    },
+    {
+      "id": "dragon",
+      "nombre": "Dragón",
+      "nombre_en": "Dragon",
+      "imagen": "img/fondos/dragon.jpg",
+      "miniatura": "img/fondos/dragon-mini.jpg",
+      "imagen_movil": "img/fondos/dragon-movil.jpg"
+    }
+  ]
 }
