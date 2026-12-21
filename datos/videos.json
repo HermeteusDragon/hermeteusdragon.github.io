@@ -1,7 +1,13 @@
 {
- "actualizado": "2026-12-18T09:44:10+00:00",
+ "actualizado": "2026-12-21T20:35:38+00:00",
  "canales": {
   "dragon": [
+   {
+    "id": "Whz-i7MB91E",
+    "titulo": "No sobreviví a The Man From The Fog en Minecraft 💀",
+    "fecha": "2026-12-21T19:00:26+00:00",
+    "miniatura": "https://i4.ytimg.com/vi/Whz-i7MB91E/hqdefault.jpg"
+   },
    {
     "id": "I0nnF2qYgSM",
     "titulo": "Algo me vigila en Minecraft de terror",
@@ -85,12 +91,6 @@
     "titulo": "🚨 SUBNAUTICA 2 | Llegó el momento de ir más profundo",
     "fecha": "2026-05-15T23:22:34+00:00",
     "miniatura": "https://i3.ytimg.com/vi/61ZCBW5wV7c/hqdefault.jpg"
-   },
-   {
-    "id": "B7xM7xRof7M",
-    "titulo": "🚨 SUBNAUTICA 2 RELEASE DAY | Entramos al océano por primera vez",
-    "fecha": "2026-05-14T22:32:01+00:00",
-    "miniatura": "https://i3.ytimg.com/vi/B7xM7xRof7M/hqdefault.jpg"
    }
   ],
   "dreamforge": [
