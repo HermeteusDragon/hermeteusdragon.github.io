@@ -13,7 +13,8 @@ import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 import { abrirMenu } from "./menu.js";
-import { ventanaPersonalizar, aplicarFondo } from "./personalizar.js";
+import { ventanaPersonalizar, aplicarFondo, cambiarTema } from "./personalizar.js";
+import { ventanaNovedades } from "./novedades.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -477,16 +478,6 @@ function reloj() {
   setInterval(pintar, 15000);
 }
 
-function cambiarTema() {
-  const html = document.documentElement;
-  const nuevo = html.dataset.theme === "dark" ? "light" : "dark";
-  html.classList.add("theme-anim");
-  html.dataset.theme = nuevo;
-  $('meta[name="theme-color"]').content = nuevo === "dark" ? "#0a0c18" : "#e9ecf5";
-  guardado.escribir("gos_tema", nuevo);
-  setTimeout(() => html.classList.remove("theme-anim"), 400);
-}
-
 /* ── Buscador: aplicaciones, juegos, recursos, proyectos y eventos ── */
 function indice() {
   const r = [];
@@ -495,7 +486,8 @@ function indice() {
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
-  add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen wallpaper background image customise customize", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
+  add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
+  add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
@@ -598,7 +590,7 @@ async function iniciar() {
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-idioma").addEventListener("click", ventanaIdioma);
   $("#tb-cookies").addEventListener("click", ventanaCookies);
-  $("#tb-theme").addEventListener("click", cambiarTema);
+  $("#tb-novedades").addEventListener("click", ventanaNovedades);
   $("#tb-perfil").addEventListener("click", ventanaPerfil);
   $("#desktop").addEventListener("contextmenu", menuEscritorio);
   pintarPerfil(leerPerfil());

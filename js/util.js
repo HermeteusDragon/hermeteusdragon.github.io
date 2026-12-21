@@ -44,6 +44,7 @@ export const datos = {
   videos: { canales: {} },        // lo genera la tarea automática de GitHub (tools/actualizar_videos.py)
   avisos: {},
   fondos: { fondos: [] },         // fondos de pantalla predefinidos (ventana «Personalizar»)
+  novedades: { novedades: [] },   // actualizaciones de la Guarida (ventana «Novedades»)
   comunidad: {},                  // servidor de Discord (ventana «Discord»)                     // dirección del Worker y clave pública de los avisos (js/avisos.js)
 };
 export async function cargarDatos() {

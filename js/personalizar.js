@@ -1,9 +1,9 @@
-/* Ventana «Personalizar»: fondo de pantalla del escritorio y color de la barra de tareas.
+/* Ventana «Personalizar»: modo noche / día, fondo de pantalla del escritorio y color de la barra de tareas.
    Se elige entre el fondo por defecto (la rejilla de puntos), los fondos predefinidos de datos/fondos.json
    o una imagen propia. La imagen propia se reduce en el navegador (JPEG, como mucho 1920 px) y se guarda
    solo en este dispositivo (clave gos_fondo); nunca se envía a ningún sitio. Viaja con el perfil al exportarlo. */
 import * as V from "./ventanas.js";
-import { esc, datos } from "./util.js";
+import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
 
 const CLAVE = "gos_fondo";
@@ -27,6 +27,21 @@ export const COLORES_BARRA = {
   oro:     ["Oro", "Gold", "#ffcb52", "#9a6700"],
   blanco:  ["Blanco", "White", "#f1f3ff", "#1a1d33"],
 };
+
+/* ── Modo noche / día (clave gos_tema; el principio de index.html lo aplica al cargar) ── */
+let repintarVentana = null;   // si la ventana está abierta, para marcar el modo nuevo
+export function ponerTema(modo) {
+  const html = document.documentElement;
+  if (modo !== "dark" && modo !== "light") return;
+  html.classList.add("theme-anim");
+  html.dataset.theme = modo;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = modo === "dark" ? "#0a0c18" : "#e9ecf5";
+  guardado.escribir("gos_tema", modo);
+  setTimeout(() => html.classList.remove("theme-anim"), 400);
+  repintarVentana?.();
+}
+export const cambiarTema = () => ponerTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
 const PATRONES = new Set(["panal", "plano", "aurora"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
 const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test(f.id || "") && (f.imagen || PATRONES.has(f.patron)));
@@ -116,8 +131,13 @@ async function reducir(archivo) {
 
 /* ── Ventana ── */
 export function ventanaPersonalizar() {
-  V.abrir({ id: "personalizar", titulo: t("Personalizar", "Customise"), icono: "personalizar", ancho: 560, alto: 640, pintar: (c) => {
+  V.abrir({ id: "personalizar", titulo: t("Personalizar", "Customise"), icono: "personalizar", ancho: 560, alto: 720, pintar: (c) => {
     c.innerHTML = `<div class="personalizar">
+        <h2>${t("Modo", "Mode")}</h2>
+        <div class="modos" role="radiogroup" aria-label="${t("Modo noche o día", "Night or day mode")}">
+          <button type="button" role="radio" class="modo-op" data-modo="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"/></svg>${t("Noche", "Night")}</button>
+          <button type="button" role="radio" class="modo-op" data-modo="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>${t("Día", "Day")}</button>
+        </div>
         <h2>${t("Fondo de pantalla", "Wallpaper")}</h2>
         <div class="fondos" role="radiogroup" aria-label="${t("Fondo de pantalla", "Wallpaper")}"></div>
         <div class="actions">
@@ -138,6 +158,9 @@ export function ventanaPersonalizar() {
     const decir = (txt) => { estado.textContent = txt; };
 
     const pintar = () => {
+      if (!c.isConnected) { repintarVentana = null; return; }
+      const tema = document.documentElement.dataset.theme;
+      c.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modo === tema)));
       const f = leerFondo();
       const ops = [
         { id: "defecto", nombre: t("Por defecto", "Default"), clase: "fondo-defecto" },
@@ -156,6 +179,11 @@ export function ventanaPersonalizar() {
         return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${id}" aria-checked="${(f.barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${col[2]};--c-dia:${col[3]}"` : ""}></button>`;
       }).join("");
     };
+    repintarVentana = pintar;
+    c.querySelector(".modos").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-modo]");
+      if (b) ponerTema(b.dataset.modo);
+    });
     c.querySelector(".barra-colores").addEventListener("click", (e) => {
       const b = e.target.closest("[data-barra]");
       if (!b) return;

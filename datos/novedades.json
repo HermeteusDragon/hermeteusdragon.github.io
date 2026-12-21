@@ -1,0 +1,24 @@
+{
+  "_ayuda": "Novedades de GuaridaOS (botón del megáfono en la barra de tareas). La ventana enseña solo las 4 más recientes, ordenadas por fecha; las más viejas puedes dejarlas aquí o borrarlas. Cada una: fecha (AAAA-MM-DD), titulo, titulo_en, puntos (lista de frases) y puntos_en (las mismas, en inglés). Si falta la versión en inglés, sale la española.",
+  "novedades": [
+    {
+      "fecha": "2026-12-21",
+      "titulo": "Personaliza tu Guarida",
+      "titulo_en": "Customise your den",
+      "puntos": [
+        "Nueva ventana «Personalizar»: ábrela con el botón derecho en el escritorio o búscala en el buscador.",
+        "Elige un fondo de pantalla: Panal, Plano, Aurora o una imagen tuya.",
+        "Cambia el color del borde y de los iconos de la barra de tareas.",
+        "El modo noche / día ahora está en «Personalizar».",
+        "Tu fondo y el color de la barra viajan con tu perfil cuando lo exportas."
+      ],
+      "puntos_en": [
+        "New «Customise» window: open it with a right-click on the desktop or find it in the search box.",
+        "Pick a wallpaper: Honeycomb, Blueprint, Aurora or an image of your own.",
+        "Change the colour of the taskbar's border and icons.",
+        "Night / day mode now lives in «Customise».",
+        "Your wallpaper and taskbar colour travel with your profile when you export it."
+      ]
+    }
+  ]
+}
