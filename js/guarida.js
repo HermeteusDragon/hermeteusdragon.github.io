@@ -3,6 +3,7 @@
    Lo único que se guarda es en el almacenamiento local del navegador (claves gos_*), ver ventanaCookies(). */
 import { ICONOS, BOTONES } from "./iconos.js";
 import * as V from "./ventanas.js";
+import { zoomEntraEnMarcos } from "./zoom_marco.js";
 import { barraSup } from "./ventanas.js";
 
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
@@ -247,7 +248,7 @@ const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas |
 
 /* En móvil y tableta, los juegos que se adaptan solos (sin ancho y alto) se abren en otra pestaña, a toda la página:
    dentro de una ventana, el iPhone se queda sin memoria al sacar el teclado. Los de tamaño fijo siguen en su ventana.
-   Esa pestaña es jugar.html, que lleva un botón grande de pantalla completa. El iPhone no permite ese botón: allí se abre itch.io directamente. */
+   Esa pestaña es jugar.html, con la barra de itch.io más grande. En el iPhone, que no tiene pantalla completa, se abre itch.io directamente. */
 const reproductor = (j) => `https://itch.io/embed-upload/${j.jugar}?color=0a0c18`;
 const esTactil = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
 
@@ -263,7 +264,6 @@ function ventanaJugar(j) {
         <span class="muted gira">${t("Gira el móvil para jugar en grande.", "Turn your phone sideways to play bigger.")}</span>
         <span class="muted fuente">${t("Se juega con el reproductor de itch.io.", "Played with the itch.io player.")}</span>
         ${j.url ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
-        ${document.fullscreenEnabled ? `<button type="button" class="btn juego-completa">${BOTONES.full}${t("Pantalla completa", "Full screen")}</button>` : ""}
       </div>`;
     ajustarJuego(c.querySelector(".juego-marco"), j);
   } });
@@ -273,7 +273,8 @@ function ventanaJugar(j) {
 }
 
 /* Si el juego tiene tamaño fijo (campos ancho y alto), se encoge o se agranda hasta caber entero en la ventana.
-   Al reproductor de itch.io se le suma lo suyo: 1 px de borde y 20 px de su barra de abajo. Sin tamaño, ocupa todo el hueco. */
+   Al reproductor de itch.io se le suma lo suyo: 1 px de borde y 20 px de su barra de abajo. Sin tamaño, ocupa todo el hueco.
+   Donde el zoom llega a lo de dentro (js/zoom_marco.js), la barra se ve siempre a su tamaño, y en el móvil al doble. */
 function ajustarJuego(marco, j) {
   const w = Number(j.ancho) + 2, h = Number(j.alto) + 21;
   if (!(w > 2 && h > 21)) return;
@@ -281,7 +282,21 @@ function ajustarJuego(marco, j) {
   f.classList.add("a-escala");
   f.style.width = w + "px";
   f.style.height = h + "px";
+  const conZoom = zoomEntraEnMarcos();
   new ResizeObserver(() => {
+    if (conZoom) {
+      // El juego mide ancho × alto en píxeles de la pantalla: en píxeles CSS, eso entre la densidad.
+      const barra = V.esMovil() ? 2 : 1, d = window.devicePixelRatio || 1;
+      const jw = j.ancho / d, jh = j.alto / d;
+      const s = Math.min((marco.clientWidth - 2 * barra) / jw, (marco.clientHeight - 21 * barra) / jh);
+      if (!(s > 0)) return;
+      const z = barra / s;
+      f.style.zoom = z;
+      f.style.width = jw / z + 2 + "px";      // estas medidas se multiplican por el zoom
+      f.style.height = jh / z + 21 + "px";
+      f.style.transform = `translate(-50%, -50%) scale(${s})`;
+      return;
+    }
     const escala = Math.min(marco.clientWidth / w, marco.clientHeight / h);
     if (escala > 0) f.style.transform = `translate(-50%, -50%) scale(${escala})`;
   }).observe(marco);
@@ -298,14 +313,12 @@ function botonPantallaCompleta(el) {
   b.setAttribute("aria-label", b.title);
   b.innerHTML = BOTONES.full;
   el.querySelector(".win-btn.min").before(b);
-  const abrir = async () => {
+  b.addEventListener("click", async () => {
     try {
       await el.querySelector(".juego-marco").requestFullscreen({ navigationUI: "hide" });
       await screen.orientation?.lock?.("landscape");
     } catch { /* en el ordenador no se puede girar la pantalla: no pasa nada */ }
-  };
-  b.addEventListener("click", abrir);
-  el.querySelector(".juego-completa")?.addEventListener("click", abrir);   // el grande, solo en móvil
+  });
 }
 
 /* ── Ventana «Zona juegos» (js/tienda.js): los juegos de datos/zona.json ── */

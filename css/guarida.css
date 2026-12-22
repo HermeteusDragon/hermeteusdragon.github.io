@@ -299,7 +299,6 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .juego-marco iframe { width: 100%; height: 100%; border: 0; display: block; }
 .juego-marco iframe.a-escala { position: absolute; left: 50%; top: 50%; }   /* tamaño y escala: ajustarJuego() en guarida.js */
 .juego-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-.juego-completa { display: none; }   /* solo en móvil: abajo, en el bloque de móvil */
 
 /* ── Zona juegos: ventana con aspecto de programa (menú a la izquierda, barra de búsqueda y barra de estado) ── */
 .win-programa { background: var(--panel); backdrop-filter: none; }
@@ -743,11 +742,6 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .win-grip { display: none; }
   .win-btn { width: 40px; height: 36px; }
   .win-btn.max { display: none; }
-  .win-btn.full svg { width: 20px; height: 20px; }
-  /* Botón grande de pantalla completa bajo el juego (el de itch.io queda diminuto) */
-  .juego-pie { flex-wrap: wrap; }
-  .juego-completa { order: -1; flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; }
-  .juego-completa svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   /* La bienvenida, como una hoja que sube desde abajo */
   .win.is-modal { inset: auto 8px calc(var(--abajo) + 8px) 8px !important; padding: 0; border-radius: 14px; border-width: 1px; max-height: calc(100dvh - var(--arriba) - var(--abajo) - 16px); }
   .win.is-modal .win-bar { border-radius: 14px 14px 0 0; }
@@ -781,11 +775,9 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .tienda-pie { display: none; }
   /* El juego ocupa toda la pantalla; sus botones van en una tira a la derecha */
   .win.win-jugando.is-focus { inset: 0 !important; z-index: 850 !important; flex-direction: row-reverse; border: 0; background: #000; }
-  .win-jugando .win-bar { flex-direction: column-reverse; justify-content: flex-end; width: 56px; height: auto; padding: 4px 0; border-bottom: 0; border-left: 1px solid var(--border); }
+  .win-jugando .win-bar { flex-direction: column-reverse; justify-content: flex-end; width: 42px; height: auto; padding: 4px 0; border-bottom: 0; border-left: 1px solid var(--border); }
   .win-jugando .win-bar .ic, .win-jugando .win-bar .title, .win-jugando .juego-pie { display: none; }
-  .win-jugando .win-btn { width: 52px; height: 52px; }
-  .win-jugando .win-btn svg { width: 18px; height: 18px; }
-  .win-jugando .win-btn.full svg { width: 26px; height: 26px; }
+  .win-jugando .win-btn { width: 40px; height: 44px; }
   .win-jugando .win-body { min-width: 0; padding: 0 !important; }
   .win-jugando .juego-marco { min-height: 0; border-radius: 0; }
 }
