@@ -1,0 +1,25 @@
+# Cosas que nunca deben subirse: este repositorio es público.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.db
+*clave*privada*
+secrets/
+secretos/
+.dev.vars
+.wrangler/
+
+# Restos de programas
+__pycache__/
+*.pyc
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.bak
+*.log

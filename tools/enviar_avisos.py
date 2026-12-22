@@ -4,22 +4,28 @@ Lo ejecuta la tarea de GitHub (.github/workflows/videos.yml) justo después de a
 - Pide la lista de suscripciones al Worker de Cloudflare (worker/avisos.js), con contraseña.
 - Manda un aviso por cada vídeo nuevo a quien esté suscrito a ese canal.
 - Quita del Worker los buzones que ya no existen (el servicio push responde 404 o 410).
-- Apunta en datos/avisados.json los vídeos ya avisados, para no avisar dos veces.
+- Dice qué vídeos se han avisado (salida «ids» de la tarea). Otro trabajo, con --apuntar, los guarda en
+  datos/avisados.json para no avisar dos veces: así quien usa librerías de fuera no puede escribir en el repositorio.
 
 Variables de entorno (secrets de GitHub): VAPID_PRIVADA, AVISOS_URL, AVISOS_TOKEN.
-Librería: pywebpush (la tarea la instala en la máquina de GitHub; no hace falta en el PC).
+Librería: pywebpush, con versión fija en tools/requisitos_avisos.txt (la tarea la instala en la máquina de GitHub; no hace falta en el PC).
 
 Uso:
   python tools/enviar_avisos.py            avisos de vídeos nuevos
   python tools/enviar_avisos.py --prueba   un aviso de prueba a todos los suscritos
+  python tools/enviar_avisos.py --apuntar  apunta como avisados los vídeos de la variable IDS (separados por espacios)
   python tools/enviar_avisos.py --simular  dice qué enviaría, sin conectarse a nada ni cambiar archivos
 
 Nunca escribe en el registro direcciones de buzones ni claves: solo cuántos avisos se han enviado.
 """
 import json
 import os
+import re
 import sys
+import threading
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -29,6 +35,9 @@ CANALES = RAIZ / "datos" / "canales.json"
 AVISADOS = RAIZ / "datos" / "avisados.json"
 CONFIG = RAIZ / "datos" / "avisos.json"
 HORAS_MAX = 48          # solo se avisa de vídeos publicados en las últimas 48 horas
+A_LA_VEZ = 16           # cuántos avisos se mandan al mismo tiempo
+MINUTOS_MAX = 12        # si hay demasiados buzones, se deja de enviar aquí (la tarea se corta a los 20)
+ID_OK = re.compile(r"[\w-]{6,20}", re.ASCII)   # así es el identificador de un vídeo de YouTube
 GUARDAR = 100           # cuántos vídeos avisados se recuerdan
 WEB = "https://hermeteusdragon.github.io"
 ICONOS = {"dragon": "img/escritorio/dragon.png", "dreamforge": "img/escritorio/dreamforge.png"}
@@ -47,6 +56,23 @@ def guardar_avisados(ids):
         "ids": ids[-GUARDAR:],
     }
     AVISADOS.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def pasar_ids(ids):
+    """Deja los vídeos avisados en la salida «ids» de la tarea, para el trabajo que los apunta."""
+    if ids and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("ids=" + " ".join(i for i in ids if ID_OK.fullmatch(i)) + "\n")
+
+
+def apuntar():
+    """Suma los vídeos de IDS a avisados.json. No se fía de lo que llega: solo acepta identificadores que estén en videos.json."""
+    conocidos = set(todos_los_ids(leer_json(VIDEOS, {})))
+    avisados = leer_json(AVISADOS, {}).get("ids", [])
+    nuevos = [i for i in dict.fromkeys(os.environ.get("IDS", "").split()) if ID_OK.fullmatch(i) and i in conocidos and i not in avisados]
+    if nuevos:
+        guardar_avisados(avisados + nuevos)
+    print("Vídeos apuntados como avisados:", len(nuevos))
 
 
 def todos_los_ids(videos):
@@ -88,6 +114,9 @@ def pedir(url, token, metodo="GET", cuerpo=None):
 
 
 def main():
+    if "--apuntar" in sys.argv:
+        apuntar()
+        return
     prueba = "--prueba" in sys.argv
     simular = "--simular" in sys.argv
     if leer_json(CONFIG, {}).get("emergencia") is True:
@@ -101,7 +130,7 @@ def main():
         if simular:
             print("Primera vez: se apuntarían", len(todos_los_ids(videos)), "vídeos como ya avisados, sin enviar nada.")
             return
-        guardar_avisados(todos_los_ids(videos))
+        pasar_ids(todos_los_ids(videos))
         print("Primera vez: vídeos actuales apuntados como ya avisados. Desde ahora se avisará de los nuevos.")
         if not prueba:
             return
@@ -139,38 +168,54 @@ def main():
         print("No se ha podido leer la lista del Worker:", type(e).__name__, getattr(e, "code", ""))
         sys.exit(1)        # sin marcar como avisado: se reintentará en la siguiente pasada
 
-    enviados = fallos = 0
+    cuenta = {"enviados": 0, "fallos": 0, "sin tiempo": 0}
     caducadas = set()
+    cerrojo = threading.Lock()
+    fin = time.monotonic() + MINUTOS_MAX * 60
+
+    def sumar(que, texto=None):
+        with cerrojo:
+            cuenta[que] += 1
+            if texto and cuenta[que] <= 20:      # con muchos fallos iguales, el registro no se llena
+                print(texto)
+
+    def enviar(s, datos):
+        if s["id"] in caducadas:
+            return
+        if time.monotonic() > fin:
+            sumar("sin tiempo")
+            return
+        try:
+            webpush(subscription_info=s["suscripcion"], data=datos, vapid_private_key=privada,
+                    vapid_claims={"sub": WEB},          # un diccionario nuevo cada vez (pywebpush le añade «aud»)
+                    ttl=24 * 3600, headers={"Urgency": "high"}, timeout=10)
+            sumar("enviados")
+        except WebPushException as e:
+            codigo = getattr(e.response, "status_code", None)
+            if codigo in (404, 410):
+                caducadas.add(s["id"])
+            else:
+                sumar("fallos", f"Aviso no entregado, código {codigo}")
+        except Exception as e:  # noqa: BLE001
+            sumar("fallos", f"Aviso no entregado: {type(e).__name__}")
+
     for canal, m in envios:
         datos = json.dumps(m, ensure_ascii=False)
-        for s in subs:
-            if s["id"] in caducadas or (canal and canal not in s.get("canales", [])):
-                continue
-            try:
-                webpush(subscription_info=s["suscripcion"], data=datos, vapid_private_key=privada,
-                        vapid_claims={"sub": WEB},          # un diccionario nuevo cada vez (pywebpush le añade «aud»)
-                        ttl=24 * 3600, headers={"Urgency": "high"}, timeout=20)
-                enviados += 1
-            except WebPushException as e:
-                codigo = getattr(e.response, "status_code", None)
-                if codigo in (404, 410):
-                    caducadas.add(s["id"])
-                else:
-                    fallos += 1
-                    print("Aviso no entregado, código", codigo)
-            except Exception as e:  # noqa: BLE001
-                fallos += 1
-                print("Aviso no entregado:", type(e).__name__)
+        destinos = [s for s in subs if not canal or canal in s.get("canales", [])]
+        with ThreadPoolExecutor(A_LA_VEZ) as grupo:
+            list(grupo.map(lambda s: enviar(s, datos), destinos))
 
     if caducadas:
         try:
-            pedir(url + "/borrar", token, "POST", {"ids": sorted(caducadas)})
+            ids = sorted(caducadas)
+            for i in range(0, len(ids), 25):         # de 25 en 25: el Worker no acepta peticiones de más de 2 KB
+                pedir(url + "/borrar", token, "POST", {"ids": ids[i:i + 25]})
         except Exception as e:  # noqa: BLE001
             print("No se han podido borrar los buzones caducados:", type(e).__name__)
 
-    if nuevos_ids:
-        guardar_avisados(avisados + nuevos_ids)
-    print(f"Suscripciones: {len(subs)} · avisos enviados: {enviados} · caducadas borradas: {len(caducadas)} · fallos: {fallos}")
+    pasar_ids(nuevos_ids)
+    print(f"Suscripciones: {len(subs)} · avisos enviados: {cuenta['enviados']} · caducadas borradas: {len(caducadas)}"
+          f" · fallos: {cuenta['fallos']} · sin enviar por falta de tiempo: {cuenta['sin tiempo']}")
 
 
 if __name__ == "__main__":

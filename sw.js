@@ -3,11 +3,11 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v41";
+const VERSION = "gos-v42";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
-  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/zoom_marco.js", "js/idioma.js", "js/calendario.js", "js/calendario_md.js", "js/canales.js", "js/avisos.js", "js/tienda.js", "js/perfil.js", "js/menu.js", "js/personalizar.js", "js/novedades.js", "js/logros.js", "js/sonidos.js", "js/panel.js", "js/ajustes.js", "js/monedas.js", "js/bazar.js", "js/asistente.js",
+  "js/inicio.js", "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/zoom_marco.js", "js/idioma.js", "js/calendario.js", "js/calendario_md.js", "js/canales.js", "js/avisos.js", "js/tienda.js", "js/perfil.js", "js/menu.js", "js/personalizar.js", "js/novedades.js", "js/logros.js", "js/sonidos.js", "js/panel.js", "js/ajustes.js", "js/monedas.js", "js/bazar.js", "js/asistente.js",
   "datos/canales.json", "datos/calendario.md", "datos/recursos.json", "datos/proyectos.json", "datos/zona.json", "datos/videos.json", "datos/avisos.json", "datos/comunidad.json", "datos/fondos.json", "datos/novedades.json", "datos/logros.json", "datos/bazar.json", "datos/asistente.json",
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png", "img/asistente/dragon.png", "img/asistente/lobo.png", "img/asistente/goblin.png", "img/asistente/slime.png", "img/asistente/polilla.png", "img/asistente/gorro_navidad.png", "img/asistente/gorro_halloween.png", "img/asistente/gorro_fiesta.png",
@@ -83,7 +83,7 @@ async function avisar(e) {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
   const enlace = typeof d.url === "string" && (ENLACES_OK.some((r) => r.test(d.url)) || d.url.startsWith(base)) ? d.url : base;
-  const icono = typeof d.icono === "string" && !/^[a-z]+:/i.test(d.icono) ? d.icono : "img/app/icono-192.png";   // solo iconos de la Guarida
+  const icono = typeof d.icono === "string" && /^img\/[\w/-]+\.png$/.test(d.icono) ? d.icono : "img/app/icono-192.png";   // solo iconos de la Guarida
   return self.registration.showNotification(limpiar((EN && d.titulo_en) || d.titulo, 80) || "GuaridaOS", {
     body: limpiar((EN && d.cuerpo_en) || d.cuerpo, 200),
     icon: new URL(icono, base).href,

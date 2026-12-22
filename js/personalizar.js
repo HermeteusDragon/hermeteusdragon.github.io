@@ -59,7 +59,7 @@ export const BORDES = {
 };
 const colorBarra = (id) => (Object.hasOwn(COLORES_BARRA, id) ? COLORES_BARRA[id] : Object.hasOwn(BORDES, id) ? BORDES[id] : null);
 
-/* ── Modo noche / día (clave gos_tema; el principio de index.html lo aplica al cargar) ── */
+/* ── Modo noche / día (clave gos_tema; js/inicio.js lo aplica al cargar) ── */
 let repintarVentana = null;   // si la ventana está abierta, para marcar el modo nuevo
 siCambianAjustes(() => repintarVentana?.());
 siCambianMonedas(() => repintarVentana?.());

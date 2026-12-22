@@ -2,6 +2,9 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="utf-8">
+  <!-- Qué puede cargar la página (Content-Security-Policy): solo lo de la propia Guarida, más lo que se nombra aquí.
+       Si se añade un servicio, una imagen o un juego de otra web, hay que ponerlo en esta línea o el navegador lo bloqueará. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.ytimg.com; connect-src 'self' https://guarida-avisos.hermeteus-dev.workers.dev; frame-src https://itch.io https://*.itch.io https://*.itch.zone; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>GuaridaOS · La guarida de Hermeteus</title>
   <meta name="description" content="La guarida de Hermeteus: vídeos de HermeteusDragon y HermeteusDreamforge, calendario, recursos y juegos, todo en un mismo sitio.">
@@ -12,31 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="GuaridaOS">
   <link rel="preload" href="fuentes/exo2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/guarida.css">
-  <script>
-    /* Modo noche/día e idioma antes de pintar, para que no parpadee. */
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem("gos_tema"); } catch (e) {}
-      t = t && t.replace(/"/g, "");
-      if (t === "auto") { var h = new Date().getHours(); t = h >= 8 && h < 20 ? "light" : "dark"; }   /* mismas horas que js/personalizar.js */
-      if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      document.documentElement.dataset.theme = t;
-      /* Ajustes de accesibilidad (js/ajustes.js) */
-      try {
-        var a = JSON.parse(localStorage.getItem("gos_ajustes")) || {}, c = document.documentElement.classList;
-        if (a.letra === 1 || a.letra === 2) c.add("letra-" + a.letra);
-        if (a.contraste === true) c.add("contraste");
-        if (a.calma === true) c.add("calma");
-      } catch (e) {}
-      /* Idioma: el elegido o, si no, el del navegador (inglés, salvo en español y las otras lenguas de España). */
-      var l = null;
-      try { l = localStorage.getItem("gos_idioma"); } catch (e) {}
-      l = l && l.replace(/"/g, "");
-      if (l !== "es" && l !== "en") l = /^(es|ca|gl|eu)\b/i.test(navigator.language || "es") ? "es" : "en";
-      document.documentElement.lang = l;
-      if (l === "en") document.title = "GuaridaOS · Hermeteus' den";
-    })();
-  </script>
+  <script src="js/inicio.js"></script>
 </head>
 <body>
   <div class="fondo-vivo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>

@@ -1,5 +1,5 @@
 /* Idioma de GuaridaOS: español o inglés.
-   - Lo decide el principio de index.html: el que se haya elegido (clave gos_idioma) o, si no, el del navegador.
+   - Lo decide js/inicio.js: el que se haya elegido (clave gos_idioma) o, si no, el del navegador.
    - Textos del código: t("español", "inglés"), los dos juntos en el mismo sitio.
    - Textos de datos/*.json: el campo normal va en español y el mismo con «_en» en inglés (descripcion y descripcion_en).
      Si falta el inglés, sale el español.

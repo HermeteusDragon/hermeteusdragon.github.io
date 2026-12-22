@@ -1,6 +1,6 @@
 /* Ajustes del Panel de control que cambian toda la Guarida: tamaño de letra, contraste, menos animaciones y «No molestar».
    Se guardan solo en este dispositivo (clave gos_ajustes) y se aplican como clases en <html> (ver «Accesibilidad» en css/guarida.css).
-   El principio de index.html pone las mismas clases antes de pintar, para que no parpadee: si cambias una aquí, cámbiala allí. */
+   js/inicio.js pone las mismas clases antes de pintar, para que no parpadee: si cambias una aquí, cámbiala allí. */
 import { guardado } from "./util.js";
 
 const CLAVE = "gos_ajustes";
