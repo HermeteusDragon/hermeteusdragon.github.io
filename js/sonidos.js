@@ -9,7 +9,7 @@ import { guardado } from "./util.js";
 const CLAVE = "gos_sonidos";
 const ARCHIVO = {
   abrir: "1", cerrar: "2", minimizar: "3", logro: "4", asistente: "5", activar: "6", maximizar: "7", elegir: "8",
-  hecho: "9", error: "10", tema: "11_12", personaje: "11_12", soltar: "13", confeti: "14",
+  hecho: "9", error: "10", tema: "11_12", personaje: "11_12", soltar: "13", confeti: "14", ordenar: "15",
 };
 
 const leer = () => {

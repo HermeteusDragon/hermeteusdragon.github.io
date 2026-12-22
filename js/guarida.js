@@ -65,6 +65,7 @@ function avisarMasIconos() {
 
 /* Botón «Ordenar iconos»: olvida los sitios guardados y devuelve cada icono al suyo. */
 function ordenarIconos() {
+  sonar("ordenar");
   guardado.escribir(CLAVE_ICONOS, {});
   const escritorio = $("#desktop");
   escritorio.classList.add("is-ordenando");

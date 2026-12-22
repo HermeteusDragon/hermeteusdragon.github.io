@@ -3,7 +3,7 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v34";
+const VERSION = "gos-v35";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
@@ -12,7 +12,7 @@ const BASE = [
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png", "img/asistente/dragon.png", "img/asistente/lobo.png", "img/asistente/goblin.png", "img/asistente/slime.png", "img/asistente/polilla.png", "img/asistente/gorro_navidad.png", "img/asistente/gorro_halloween.png", "img/asistente/gorro_fiesta.png",
   "img/logros/perfil.png", "img/logros/perfil_gris.png", "img/logros/fondo.png", "img/logros/fondo_gris.png", "img/logros/hablar.png", "img/logros/hablar_gris.png", "img/logros/asistente.png", "img/logros/asistente_gris.png", "img/logros/app.png", "img/logros/app_gris.png", "img/logros/dragon.png", "img/logros/dragon_gris.png", "img/logros/dreamforge.png", "img/logros/dreamforge_gris.png", "img/logros/discord.png", "img/logros/discord_gris.png", "img/logros/calendario.png", "img/logros/calendario_gris.png", "img/logros/subnautica.png", "img/logros/subnautica_gris.png", "img/logros/minecraft.png", "img/logros/minecraft_gris.png", "img/logros/hoardbreaker.png", "img/logros/hoardbreaker_gris.png",
-  "sonidos/1.mp3", "sonidos/2.mp3", "sonidos/3.mp3", "sonidos/4.mp3", "sonidos/5.mp3", "sonidos/6.mp3", "sonidos/7.mp3", "sonidos/8.mp3", "sonidos/9.mp3", "sonidos/10.mp3", "sonidos/11_12.mp3", "sonidos/13.mp3", "sonidos/14.mp3",
+  "sonidos/1.mp3", "sonidos/2.mp3", "sonidos/3.mp3", "sonidos/4.mp3", "sonidos/5.mp3", "sonidos/6.mp3", "sonidos/7.mp3", "sonidos/8.mp3", "sonidos/9.mp3", "sonidos/10.mp3", "sonidos/11_12.mp3", "sonidos/13.mp3", "sonidos/14.mp3", "sonidos/15.mp3",
   "img/escritorio/dragon-blanco.png", "img/escritorio/dreamforge-blanco.png", "img/escritorio/semana.png", "img/escritorio/proyectos.png",
 ];
 
