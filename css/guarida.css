@@ -229,6 +229,10 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s ease, col
 .row .what { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .row .what b { font-weight: 600; overflow-wrap: anywhere; }
 .row .what small { color: var(--muted); font-size: 12px; }
+.row .what .nota { margin-top: 2px; color: var(--text); overflow-wrap: anywhere; }
+.cal-revisar { margin-bottom: 12px; padding: 8px 12px; font-size: 13px; border: 1px dashed var(--border-strong); border-radius: 10px; }
+.cal-revisar.mal { border-color: var(--warn); }
+.cal-revisar ul { margin: 6px 0 0; padding-left: 18px; }
 .row .go { flex: none; color: var(--muted); font-size: 13px; }
 .when {
   flex: none; min-width: 62px; padding: 4px 6px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.25;

@@ -1,5 +1,5 @@
 /* Calendario de GuaridaOS: la ventana del mes y la ventana «Esta semana».
-   Las dos leen datos/calendario.json (una sola lista de eventos). */
+   Las dos leen datos/calendario.md (una sola lista de eventos; la entiende js/calendario_md.js). */
 import * as V from "./ventanas.js";
 import { esc, guardado, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
 import { t, LOCAL } from "./idioma.js";
@@ -25,12 +25,21 @@ function filaEvento(e, i, conDia = true) {
   const tag = e.url ? 'button type="button"' : "div";
   return `<li><${tag} class="row" data-i="${i}">
       <span class="when">${conDia ? esc(diaCorto(e.fecha)) : esc(e.hora || "—")}${conDia ? `<small>${esc(e.hora || "")}</small>` : ""}</span>
-      <span class="what"><b>${esc(e.titulo)}${ejemplo(e)}</b><small>${etiquetaCanal(e.canal)}</small></span>
+      <span class="what"><b>${esc(e.titulo)}${ejemplo(e)}</b><small>${etiquetaCanal(e.canal)}</small>${e.nota ? `<small class="nota">${esc(e.nota)}</small>` : ""}</span>
       ${e.url ? `<span class="go">↗</span>` : ""}
     </${e.url ? "button" : "div"}></li>`;
 }
 const enlazarFilas = (caja, lista) =>
   caja.querySelectorAll("button.row").forEach((b) => b.addEventListener("click", () => abrirFuera(lista[b.dataset.i].url)));
+
+/* Para quien escribe calendario.md: qué líneas no se han entendido. Solo en el PC (localhost) o con ?revisar en la dirección. */
+const REVISAR = ["localhost", "127.0.0.1"].includes(location.hostname) || new URLSearchParams(location.search).has("revisar");
+function avisoRevision() {
+  if (!REVISAR) return "";
+  const { eventos, errores = [] } = datos.calendario;
+  return `<div class="cal-revisar${errores.length ? " mal" : ""}" role="status"><b>calendario.md</b>: ${eventos.length} ${eventos.length === 1 ? "evento leído" : "eventos leídos"}, ${errores.length ? "y hay algo que revisar:" : "todo bien."}
+    ${errores.length ? `<ul>${errores.map((x) => `<li>Línea ${x.linea}: ${esc(x.texto)}.</li>`).join("")}</ul>` : ""}</div>`;
+}
 
 /* ── «Esta semana»: los próximos 7 días ── */
 export function ventanaSemana() {
@@ -84,7 +93,7 @@ export function ventanaCalendario(diaInicial = hoyISO()) {
       const [ea, em, ed] = elegido.split("-").map(Number);
       const tituloDia = new Date(ea, em - 1, ed).toLocaleDateString(LOCAL, { weekday: "long", day: "numeric", month: "long" });
 
-      c.innerHTML = `<div class="cal-head">
+      c.innerHTML = `${avisoRevision()}<div class="cal-head">
           <button type="button" class="win-btn cal-nav" data-mov="-1" aria-label="${t("Mes anterior", "Previous month")}">‹</button>
           <h2>${MESES[mes]} ${anio}</h2>
           <button type="button" class="win-btn cal-nav" data-mov="1" aria-label="${t("Mes siguiente", "Next month")}">›</button>

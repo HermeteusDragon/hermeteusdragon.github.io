@@ -1,5 +1,6 @@
 /* Utilidades y datos compartidos por todas las partes de GuaridaOS. */
 import { t, LOCAL, localizar } from "./idioma.js";
+import { leerCalendario } from "./calendario_md.js";
 
 export const $ = (sel) => document.querySelector(sel);
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -34,10 +35,10 @@ export function diaCorto(iso) {
 /* «17 dic 2026» a partir de una fecha ISO con hora (la de YouTube). */
 export const fechaLarga = (iso) => new Date(iso).toLocaleDateString(LOCAL, { day: "numeric", month: "short", year: "numeric" });
 
-/* ── Datos: los archivos JSON de datos/ ── */
+/* ── Datos: los archivos de datos/ (todos JSON, menos calendario.md, que se escribe a mano) ── */
 export const datos = {
   canales: {},
-  calendario: { eventos: [] },
+  calendario: { eventos: [], errores: [] },   // sale de calendario.md (js/calendario_md.js)
   recursos: { juegos: [] },
   proyectos: { juegos: [] },
   zona: { juegos: [] },           // juegos de la ventana «Zona juegos»
@@ -49,10 +50,11 @@ export const datos = {
 };
 export async function cargarDatos() {
   await Promise.all(Object.keys(datos).map(async (k) => {
+    const archivo = `datos/${k}.${k === "calendario" ? "md" : "json"}`;
     try {
-      const r = await fetch(`datos/${k}.json`, { cache: "no-cache" });
-      if (r.ok) datos[k] = localizar(await r.json());
-    } catch (e) { console.warn("No se ha podido leer datos/" + k + ".json", e); }
+      const r = await fetch(archivo, { cache: "no-cache" });
+      if (r.ok) datos[k] = localizar(k === "calendario" ? leerCalendario(await r.text()) : await r.json());
+    } catch (e) { console.warn("No se ha podido leer " + archivo, e); }
   }));
 }
 

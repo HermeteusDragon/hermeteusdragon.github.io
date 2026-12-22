@@ -1,4 +1,0 @@
-{
-  "_ayuda": "Lo que sale en el Calendario y en «Esta semana» (próximos 7 días). Copia este modelo dentro de «eventos»: { \"fecha\": \"2026-12-20\", \"hora\": \"18:00\", \"canal\": \"dragon\", \"titulo\": \"...\", \"url\": \"\" }. canal: dragon, dreamforge u otro (sale en gris). hora y url son opcionales. El orden da igual. titulo_en: el título en inglés (opcional).",
-  "eventos": []
-}
