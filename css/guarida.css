@@ -632,6 +632,13 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .logros-cab b { white-space: nowrap; }
 .logros-barra { flex: 1; height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; }
 .logros-barra i { display: block; height: 100%; border-radius: 4px; background: #ffc53a; }
+.logros-filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.logros-filtros .seg { margin: 0; }
+.logros-filtros .seg span { font-weight: 400; }
+.logros-filtros select { height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.logros-vacio { margin: 0; text-align: center; }
+.logros-vacio:not(:empty) { padding: 24px 0; }
+@media (max-width: 480px) { .logros-filtros > * { width: 100%; } .logros-filtros .seg button { flex: 1; min-height: 38px; padding-inline: 6px; } .logros-filtros select { height: 44px; font-size: 16px; } }
 .logros { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .logro { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px 12px; text-align: center; border: 1px solid var(--border); border-radius: 12px; background: var(--panel2); }
 .logro img, .logro-aviso img { image-rendering: pixelated; }
