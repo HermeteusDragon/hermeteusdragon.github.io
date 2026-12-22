@@ -4,6 +4,7 @@
 import { ICONOS, BOTONES } from "./iconos.js";
 import * as V from "./ventanas.js";
 import { zoomEntraEnMarcos } from "./zoom_marco.js";
+import { accion, alPulsarAviso } from "./logros.js";
 import { barraSup } from "./ventanas.js";
 
 import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
@@ -11,7 +12,7 @@ import { ventanaSemana, ventanaCalendario } from "./calendario.js";
 import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
 import { t, idioma, LOCAL, etiqueta, traducirPagina, selectorIdioma } from "./idioma.js";
 import { abrirTienda } from "./tienda.js";
-import { bajaTotal, revisarEmergencia } from "./avisos.js";
+import { bajaTotal, revisarEmergencia, suscrito } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 import { abrirMenu } from "./menu.js";
 import { ventanaPersonalizar, aplicarFondo, cambiarTema } from "./personalizar.js";
@@ -231,6 +232,7 @@ const iconoJuego = (j, clase = "") =>
 
 function ventanaJuego(j) {
   if (!j) return;
+  accion(`recursos:${j.id}`);
   V.abrir({ id: "res-" + j.id, titulo: t("Recursos", "Resources") + " · " + j.nombre, icono: "recursos", ancho: 520, alto: 480, pintar: (c) => {
     c.innerHTML = `<div class="game-head">${iconoJuego(j, "sm")}<div><h2>${esc(j.nombre)}</h2><p class="muted">${esc(j.descripcion || "")}</p></div></div>
       ${(j.secciones || []).map((s) => `
@@ -253,6 +255,7 @@ const reproductor = (j) => `https://itch.io/embed-upload/${j.jugar}?color=0a0c18
 const esTactil = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 function ventanaJugar(j) {
+  accion(`jugar:${sinAcentos(j.nombre)}`);
   if (esTactil() && !(j.ancho && j.alto)) return abrirFuera(document.fullscreenEnabled ? `jugar.html?j=${j.jugar}` : reproductor(j));
   const id = "jugar-" + j.jugar;
   const el = V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
@@ -339,7 +342,7 @@ function ventanaDiscord() {
         ? `<div class="actions"><button type="button" class="btn btn-discord" id="unirme">${t("Unirme al Discord ↗", "Join the Discord ↗")}</button></div>
            <p class="muted small">${t("Se abre en Discord, en otra pestaña. Allí se aplican las normas de privacidad de Discord.", "Opens on Discord in another tab, where Discord's privacy policy applies.")}</p>`
         : `<div class="empty">${t("La invitación estará disponible pronto.", "The invite will be available soon.")}</div>`}`;
-    c.querySelector("#unirme")?.addEventListener("click", () => abrirFuera(d.invitacion));
+    c.querySelector("#unirme")?.addEventListener("click", () => { abrirFuera(d.invitacion); accion("discord"); });
   } });
 }
 
@@ -385,6 +388,7 @@ const CLAVES = [
   ["gos_idioma", t("El idioma que has elegido: español o inglés.", "The language you chose: Spanish or English.")],
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
   ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
+  ["gos_logros", t("Los logros que has conseguido y cuántas veces has hecho lo que hace falta para cada uno.", "The achievements you've unlocked and how many times you've done what each one needs.")],
   ["gos_fondo", t("El fondo de pantalla y el color de la barra de tareas que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper and taskbar colour you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
   ["gos_asistente", t("Qué personaje has elegido de asistente, si lo tienes a la vista o escondido, dónde lo has dejado y el día en que te saludó por última vez, para saludarte solo una vez al día.", "Which assistant character you chose, whether it is shown or hidden, where you left it and the day it last greeted you, so it only greets you once a day.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
@@ -548,6 +552,7 @@ function indice() {
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
+  add(t("Logros", "Achievements"), "logros medallas trofeos conseguir achievements medals trophies badges", t("Perfil", "Profile"), "perfil", () => ventanaPerfil("logros"));
   add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize asistente personaje lobo goblin slime polilla dragon assistant character wolf moth", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
@@ -616,6 +621,8 @@ async function iniciar() {
   pulsacionLarga($("#desktop"));
   pintarPerfil(leerPerfil());
   siCambiaPerfil(pintarPerfil);
+  alPulsarAviso(() => ventanaPerfil("logros"));
+  Object.keys(datos.canales).filter(suscrito).forEach((canal) => accion(`avisos:${canal}`));   // quien ya tenía la campanita puesta
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "asis-buscar") V.cerrarModal(); });
 
   ventanaSemana();

@@ -2,6 +2,21 @@
   "_ayuda": "Novedades de GuaridaOS (botón del megáfono en la barra de tareas). La ventana enseña solo las 4 más recientes, ordenadas por fecha; las más viejas puedes dejarlas aquí o borrarlas. Cada una: fecha (AAAA-MM-DD), titulo, titulo_en, puntos (lista de frases) y puntos_en (las mismas, en inglés). Si falta la versión en inglés, sale la española.",
   "novedades": [
     {
+      "fecha": "2026-12-22",
+      "titulo": "Consigue logros",
+      "titulo_en": "Unlock achievements",
+      "puntos": [
+        "Nueva pestaña «Logros» en tu perfil, con los 7 primeros: cada uno te dice cómo se consigue.",
+        "Están en blanco y negro hasta que los consigues; entonces se ponen de color y te sale un aviso.",
+        "No hace falta tener perfil para conseguirlos. Si lo exportas, tus logros viajan con él."
+      ],
+      "puntos_en": [
+        "New «Achievements» tab in your profile, with the first 7: each one tells you how to get it.",
+        "They stay black and white until you unlock them; then they turn to colour and a notice pops up.",
+        "You don't need a profile to unlock them. If you export it, your achievements travel with it."
+      ]
+    },
+    {
       "fecha": "2026-12-21",
       "titulo": "Te presento a tu asistente",
       "titulo_en": "Meet your assistant",

@@ -1,5 +1,6 @@
 /* Calendario de GuaridaOS: la ventana del mes y la ventana «Esta semana».
    Las dos leen datos/calendario.md (una sola lista de eventos; la entiende js/calendario_md.js). */
+import { accion } from "./logros.js";
 import * as V from "./ventanas.js";
 import { esc, guardado, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
 import { t, LOCAL } from "./idioma.js";
@@ -61,6 +62,7 @@ export function ventanaSemana() {
 /* ── Calendario: un mes en cuadrícula y la lista del día elegido ── */
 export function ventanaCalendario(diaInicial = hoyISO()) {
   V.abrir({ id: "calendario", titulo: t("Calendario", "Calendar"), icono: "semana", ancho: 560, alto: 620, pintar: (c) => {
+    accion("calendario");   // cuenta para el logro: una vez por cada vez que se abre
     let [anio, mes] = diaInicial.split("-").map(Number); mes -= 1;
     let elegido = diaInicial;
 

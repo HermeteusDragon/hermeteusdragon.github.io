@@ -1,0 +1,26 @@
+{
+  "_ayuda": "Logros de la Guarida (Perfil → Logros), en el orden en que se ven. id: nombre corto, sin espacios ni acentos (no lo cambies después: quien ya lo tenga lo perdería). nombre y descripcion (cómo se consigue); con «_en», en inglés. Imágenes de 48x48 en img/logros/: id.png (color) e id_gris.png (blanco y negro). accion: qué hay que hacer → «avisos:dragon» o «avisos:dreamforge» (activar la campanita), «discord» (entrar en el enlace), «calendario» (abrirlo), «recursos:id del juego en recursos.json», «jugar:nombre del juego en minúsculas y sin acentos». veces: cuántas veces hay que hacerlo (si falta, 1).",
+  "logros": [
+    { "id": "dragon", "accion": "avisos:dragon",
+      "nombre": "Fan de HermeteusDragon", "nombre_en": "HermeteusDragon Fan",
+      "descripcion": "Activa la campanita de HermeteusDragon.", "descripcion_en": "Turn on the bell for HermeteusDragon." },
+    { "id": "dreamforge", "accion": "avisos:dreamforge",
+      "nombre": "Fan de HermeteusDreamforge", "nombre_en": "HermeteusDreamforge Fan",
+      "descripcion": "Activa la campanita de HermeteusDreamforge.", "descripcion_en": "Turn on the bell for HermeteusDreamforge." },
+    { "id": "discord", "accion": "discord",
+      "nombre": "Socializador", "nombre_en": "Socialiser",
+      "descripcion": "Entra en el enlace de Discord.", "descripcion_en": "Follow the Discord link." },
+    { "id": "calendario", "accion": "calendario", "veces": 11,
+      "nombre": "No se pierde nada", "nombre_en": "Never Misses a Thing",
+      "descripcion": "Revisa el calendario más de 10 veces.", "descripcion_en": "Check the calendar more than 10 times." },
+    { "id": "subnautica", "accion": "recursos:subnautica",
+      "nombre": "Fan de Subnautica", "nombre_en": "Subnautica Fan",
+      "descripcion": "Abre los recursos de Subnautica.", "descripcion_en": "Open the Subnautica resources." },
+    { "id": "minecraft", "accion": "recursos:minecraft",
+      "nombre": "Fan de Minecraft", "nombre_en": "Minecraft Fan",
+      "descripcion": "Abre los recursos de Minecraft.", "descripcion_en": "Open the Minecraft resources." },
+    { "id": "hoardbreaker", "accion": "jugar:hoardbreaker",
+      "nombre": "Defensor de la Guarida", "nombre_en": "Defender of the Den",
+      "descripcion": "Abre el juego Hoardbreaker.", "descripcion_en": "Open the game Hoardbreaker." }
+  ]
+}

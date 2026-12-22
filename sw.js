@@ -3,14 +3,15 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v30";
+const VERSION = "gos-v31";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
-  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/zoom_marco.js", "js/idioma.js", "js/calendario.js", "js/calendario_md.js", "js/canales.js", "js/avisos.js", "js/tienda.js", "js/perfil.js", "js/menu.js", "js/personalizar.js", "js/novedades.js", "js/asistente.js",
-  "datos/canales.json", "datos/calendario.md", "datos/recursos.json", "datos/proyectos.json", "datos/zona.json", "datos/videos.json", "datos/avisos.json", "datos/comunidad.json", "datos/fondos.json", "datos/novedades.json",
+  "js/guarida.js", "js/ventanas.js", "js/iconos.js", "js/util.js", "js/zoom_marco.js", "js/idioma.js", "js/calendario.js", "js/calendario_md.js", "js/canales.js", "js/avisos.js", "js/tienda.js", "js/perfil.js", "js/menu.js", "js/personalizar.js", "js/novedades.js", "js/logros.js", "js/asistente.js",
+  "datos/canales.json", "datos/calendario.md", "datos/recursos.json", "datos/proyectos.json", "datos/zona.json", "datos/videos.json", "datos/avisos.json", "datos/comunidad.json", "datos/fondos.json", "datos/novedades.json", "datos/logros.json",
   "fuentes/days-one-latin.woff2", "fuentes/exo2-latin.woff2", "fuentes/exo2-latin-ext.woff2",
   "img/favicon.svg", "img/app/icono-192.png", "img/asistente/dragon.png", "img/asistente/lobo.png", "img/asistente/goblin.png", "img/asistente/slime.png", "img/asistente/polilla.png",
+  "img/logros/dragon.png", "img/logros/dragon_gris.png", "img/logros/dreamforge.png", "img/logros/dreamforge_gris.png", "img/logros/discord.png", "img/logros/discord_gris.png", "img/logros/calendario.png", "img/logros/calendario_gris.png", "img/logros/subnautica.png", "img/logros/subnautica_gris.png", "img/logros/minecraft.png", "img/logros/minecraft_gris.png", "img/logros/hoardbreaker.png", "img/logros/hoardbreaker_gris.png",
   "img/escritorio/dragon-blanco.png", "img/escritorio/dreamforge-blanco.png", "img/escritorio/semana.png", "img/escritorio/proyectos.png",
 ];
 

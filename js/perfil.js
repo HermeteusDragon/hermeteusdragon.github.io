@@ -1,11 +1,12 @@
 /* Perfil de quien visita la Guarida: nombre y avatar (un hexágono con un color y un símbolo).
    Se guarda solo en este dispositivo (clave gos_perfil); no hay cuentas ni servidor.
    Para llevarlo a otro dispositivo se exporta como código o archivo y se importa allí.
-   Si un día se añaden logros, van en el mismo dato (campo nuevo) y así viajan también al exportar. */
+   Los logros (js/logros.js) tienen su propia clave, para conseguirlos también sin perfil, y viajan al exportar. */
 import * as V from "./ventanas.js";
 import { esc, guardado } from "./util.js";
 import { t } from "./idioma.js";
 import { leerFondo, limpiarFondo, guardarFondo } from "./personalizar.js";
+import { leerLogros, unirLogros, limpiarLogros, pintarLogros } from "./logros.js";
 
 const CLAVE = "gos_perfil";
 const VERSION = 1;          // sube si cambia la forma del dato, y pasa lo viejo a lo nuevo en limpiar()
@@ -85,9 +86,9 @@ export function avatar(pf, tam = "") {
 export const iconoBarra = (pf) => (pf ? avatar(pf, "tb") : SILUETA);
 
 /* ── Exportar e importar ── */
-/* Lo que se exporta: el perfil y el fondo de pantalla (con la imagen propia, si hay). */
+/* Lo que se exporta: el perfil, el fondo de pantalla (con la imagen propia, si hay) y los logros. */
 const MAX_EXPORTADO = 2_000_000;   // la imagen propia ocupa casi todo
-const exportado = () => ({ app: "GuaridaOS", perfil: leerPerfil(), fondo: leerFondo() });
+const exportado = () => ({ app: "GuaridaOS", perfil: leerPerfil(), fondo: leerFondo(), logros: leerLogros() });
 
 /* Código: PREFIJO + JSON en base64 (sirve con letras con acentos y emojis). Se hace a trozos: con imagen es largo. */
 function aCodigo() {
@@ -96,7 +97,7 @@ function aCodigo() {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return PREFIJO + btoa(bin);
 }
-/* Devuelve { perfil, fondo } si el texto (código o archivo) es un perfil válido; si no, null. */
+/* Devuelve { perfil, fondo, logros } si el texto (código o archivo) es un perfil válido; si no, null. */
 function deTexto(texto) {
   let s = String(texto || "").trim();
   if (s.length > MAX_EXPORTADO * 1.4) return null;
@@ -105,7 +106,7 @@ function deTexto(texto) {
     const o = JSON.parse(s);
     if (o?.app !== "GuaridaOS") return null;
     const pf = limpiar(o.perfil);
-    return pf && pf.nombre ? { perfil: pf, fondo: o.fondo === undefined ? null : limpiarFondo(o.fondo) } : null;
+    return pf && pf.nombre ? { perfil: pf, fondo: o.fondo === undefined ? null : limpiarFondo(o.fondo), logros: limpiarLogros(o.logros) } : null;
   } catch { return null; }
 }
 
@@ -121,14 +122,15 @@ function descargar() {
 }
 
 /* ── Ventana «Perfil» ── */
-export function ventanaPerfil() {
-  V.abrir({ id: "perfil", titulo: t("Perfil", "Profile"), icono: "perfil", ancho: 480, alto: 600, pintar: (c) => {
+export function ventanaPerfil(pestana) {
+  const el = V.abrir({ id: "perfil", titulo: t("Perfil", "Profile"), icono: "perfil", ancho: 480, alto: 600, pintar: (c) => {
     let pf = leerPerfil() || { v: VERSION, nombre: "", color: "morado", simbolo: "inicial" };
     const n = (par) => t(par[0], par[1]);
 
     /* Pestañas: para añadir una, ponla en esta lista y su contenido en un <div class="perfil-panel" data-panel="id">. */
     const PESTANAS = [
       ["avatar", t("Nombre y avatar", "Name and avatar")],
+      ["logros", t("Logros", "Achievements")],
       ["copia", t("Exportar / importar", "Export / import")],
     ];
     c.innerHTML = `<div class="perfil">
@@ -151,9 +153,11 @@ export function ventanaPerfil() {
         <div class="actions perfil-fin"><button type="button" class="btn ghost" id="perfil-borrar">${t("Borrar mi perfil", "Delete my profile")}</button></div>
         </div>
 
+        <div class="perfil-panel" data-panel="logros" id="perfil-panel-logros" role="tabpanel" aria-labelledby="perfil-tab-logros" hidden></div>
+
         <div class="perfil-panel" data-panel="copia" id="perfil-panel-copia" role="tabpanel" aria-labelledby="perfil-tab-copia" hidden>
         <h3>${t("Llevar tu perfil a otro dispositivo", "Take your profile to another device")}</h3>
-        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tu fondo de pantalla y el color de la barra.", "It includes your wallpaper and taskbar colour.")}</p>
+        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tus logros, tu fondo de pantalla y el color de la barra.", "It includes your achievements, wallpaper and taskbar colour.")}</p>
         <div class="actions perfil-export">
           <button type="button" class="btn ghost" id="perfil-copiar">${t("Copiar código", "Copy code")}</button>
           <button type="button" class="btn ghost" id="perfil-bajar">${t("Descargar archivo", "Download file")}</button>
@@ -165,7 +169,7 @@ export function ventanaPerfil() {
           <button type="button" class="btn" id="perfil-importar">${t("Importar", "Import")}</button>
           <input type="file" id="perfil-archivo" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
-        <p class="muted small">${t("Al importar, el perfil de este dispositivo se cambia por el importado.", "Importing replaces the profile on this device with the imported one.")}</p>
+        <p class="muted small">${t("Al importar, el perfil de este dispositivo se cambia por el importado. Los logros se suman: no pierdes ninguno.", "Importing replaces the profile on this device with the imported one. Achievements are added together: you don't lose any.")}</p>
         </div>
       </div>`;
 
@@ -232,6 +236,7 @@ export function ventanaPerfil() {
       const actual = leerPerfil();
       if (actual && !confirm(t(`Se cambiará tu perfil «${actual.nombre}» por «${nuevo.nombre}». ¿Seguir?`, `Your profile “${actual.nombre}” will be replaced by “${nuevo.nombre}”. Continue?`))) return;
       guardar(nuevo);
+      unirLogros(leido.logros);
       const sinSitio = leido.fondo && !guardarFondo(leido.fondo);
       pf = nuevo;
       campo.value = pf.nombre;
@@ -261,6 +266,8 @@ export function ventanaPerfil() {
     });
 
     pintar();
+    pintarLogros(c.querySelector('[data-panel="logros"]'));
     if (!pf.nombre) decir(t("Escribe un nombre para guardar tu perfil.", "Type a name to save your profile."));
   } });
+  if (typeof pestana === "string") el.querySelector(`[data-tab="${pestana}"]`)?.click();
 }
