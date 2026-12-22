@@ -3,6 +3,7 @@
    se da el logro y sale un aviso. Se guarda solo en este dispositivo (clave gos_logros) y viaja al exportar el perfil. */
 import { esc, guardado, datos, hoyISO, fechaLarga } from "./util.js";
 import { t, idioma } from "./idioma.js";
+import { sonar } from "./sonidos.js";
 
 const CLAVE = "gos_logros";     // { hechos: { id: "AAAA-MM-DD" }, cuentas: { accion: n } }
 const ID_OK = /^[a-z0-9:. -]{1,60}$/;
@@ -78,6 +79,7 @@ async function siguiente() {
   zona.innerHTML = `<button type="button" class="logro-aviso">
       <img src="img/logros/${esc(l.id)}.png" alt="" width="72" height="72">
       <span><small>${t("¡Logro conseguido!", "Achievement unlocked!")}</small><b>${esc(l.nombre)}</b></span></button>`;
+  sonar("logro");
   let fin;
   const cerrar = () => { clearTimeout(fin); zona.innerHTML = ""; siguiente(); };
   fin = setTimeout(cerrar, 6000);

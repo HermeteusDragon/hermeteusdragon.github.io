@@ -47,7 +47,7 @@ export function ventanaCanal(canal, idVideo = null) {
   const marcaNuevo = new Date(desde(canal));      // se guarda antes de poner el globo a cero
   const id = "canal-" + canal;
   const ya = V.lista().find((w) => w.id === id);
-  if (ya) V.cerrar(id);                            // si se pide otro vídeo, la ventana se vuelve a pintar
+  if (ya) V.cerrar(id, true);                      // si se pide otro vídeo, la ventana se vuelve a pintar
 
   V.abrir({ id, titulo: info.nombre || canal, icono: canal, ancho: 680, alto: 640, pintar: (c) => {
     if (!lista.length) {
@@ -62,7 +62,7 @@ export function ventanaCanal(canal, idVideo = null) {
     const actual = Math.max(0, lista.findIndex((x) => x.id === idVideo));
     const v = lista[actual];
     const resto = lista.filter((_, i) => i !== actual).slice(0, 5);
-    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ' <span class="nuevo">${t("NUEVO", "NEW")}</span>' : "");
+    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ` <span class="nuevo">${t("NUEVO", "NEW")}</span>` : "");
     c.innerHTML = `<div class="canal-head">
         <div><h2>${esc(info.nombre || canal)}</h2><p class="muted">${esc(info.descripcion || "")}</p></div>
         <button type="button" class="btn ghost" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button>

@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
+import { sonar } from "./sonidos.js";
 import { accion } from "./logros.js";
 import { PERSONAJES, personajeActual, cambiarPersonaje } from "./asistente.js";
 
@@ -52,6 +53,7 @@ let repintarVentana = null;   // si la ventana está abierta, para marcar el mod
 export function ponerTema(modo) {
   const html = document.documentElement;
   if (modo !== "dark" && modo !== "light") return;
+  if (html.dataset.theme !== modo) sonar("tema");
   html.classList.add("theme-anim");
   html.dataset.theme = modo;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -372,6 +374,7 @@ export function ventanaPersonalizar() {
     });
     c.querySelector("#fondo-subir").addEventListener("click", () => archivo.click());
     c.querySelector("#fondo-ajustar").addEventListener("click", () => ajustarImagen((guardado) => {
+      if (guardado) sonar("hecho");
       decir(guardado ? t("Encuadre guardado.", "Framing saved.") : "");
       c.querySelector("#fondo-ajustar")?.focus();
     }));
@@ -379,12 +382,13 @@ export function ventanaPersonalizar() {
       const a = archivo.files[0];
       archivo.value = "";
       if (!a) return;
-      if (!a.type.startsWith("image/") || a.size > MAX_ORIGINAL) { decir(t("Elige una imagen (JPG, PNG o WebP) de menos de 25 MB.", "Choose an image (JPG, PNG or WebP) under 25 MB.")); return; }
+      if (!a.type.startsWith("image/") || a.size > MAX_ORIGINAL) { sonar("error"); decir(t("Elige una imagen (JPG, PNG o WebP) de menos de 25 MB.", "Choose an image (JPG, PNG or WebP) under 25 MB.")); return; }
       decir(t("Preparando la imagen…", "Preparing the image…"));
       let d = null;
       try { d = await reducir(a); } catch { d = null; }
-      if (!d) { decir(t("No he podido abrir esa imagen. Prueba con otra (JPG o PNG).", "I couldn't open that image. Try another one (JPG or PNG).")); return; }
-      if (!guardarFondo({ ...leerFondo(), elegido: "propio", imagen: d })) { decir(t("No cabe en el espacio de este navegador. Prueba con una imagen más sencilla.", "It doesn't fit in this browser's storage. Try a simpler image.")); return; }
+      if (!d) { sonar("error"); decir(t("No he podido abrir esa imagen. Prueba con otra (JPG o PNG).", "I couldn't open that image. Try another one (JPG or PNG).")); return; }
+      if (!guardarFondo({ ...leerFondo(), elegido: "propio", imagen: d })) { sonar("error"); decir(t("No cabe en el espacio de este navegador. Prueba con una imagen más sencilla.", "It doesn't fit in this browser's storage. Try a simpler image.")); return; }
+      sonar("hecho");
       accion("fondo:propio");
       decir(t("Fondo cambiado.", "Wallpaper changed."));
       pintar();

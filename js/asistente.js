@@ -18,6 +18,7 @@ import { $, esc, sinAcentos, guardado, hoyISO, datos } from "./util.js";
 import { t } from "./idioma.js";
 import { leerPerfil } from "./perfil.js";
 import { accion } from "./logros.js";
+import { sonar, leerSonidos } from "./sonidos.js";
 
 const CLAVE = "gos_asistente";
 // Fotogramas de la hoja, de izquierda a derecha (el 1, boca cerrada, es el normal).
@@ -200,6 +201,7 @@ function abrirGlobo(tipo, html, texto) {
   ultimoGlobo = performance.now();
   globo.onpointerenter = globo.onpointerleave = globo.onfocusin = globo.onfocusout = null;
   colocarGlobo();
+  sonar("asistente");
   hablar(texto);
 }
 /* El bocadillo de saludo se cierra solo, salvo que tengas el ratón o el foco encima. */
@@ -273,6 +275,7 @@ export function cambiarPersonaje(id) {
   if (!Object.hasOwn(PERSONAJES, id) || id === estado.personaje) return;
   estado.personaje = id;
   guardar();
+  sonar("personaje");
   accion("asistente:cambiar");
   aplicarPersonaje();
   if (!raiz || raiz.hidden) return;
@@ -298,7 +301,12 @@ export function recibir() {
     ${lista.length ? `<div class="asis-botones">${lista.map((n, i) => `<button type="button" class="btn${i ? " ghost" : ""}" data-n="${i}">${esc(n.boton)}</button>`).join("")}</div>` : ""}`,
     [hola, especial?.saludo, ...lista.map((n) => n.texto)].join(" "));
   globo.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { const n = lista[b.dataset.n]; cerrarGlobo(); n.ir(); }));
-  if (especial?.confeti) confeti();
+  if (especial?.confeti) {
+    confeti();
+    // Al abrir la página el navegador aún no deja sonar nada: con los sonidos activados, la fiesta se repite en el primer clic.
+    if (navigator.userActivation?.hasBeenActive === false && leerSonidos().activo) addEventListener("click", () => { sonar("confeti"); confeti(); }, { once: true });
+    else sonar("confeti");
+  }
   cerrarSolo(lista.length ? 14000 : 7000);
 }
 
@@ -394,7 +402,7 @@ function conectarArrastre() {
       dragon.removeEventListener("pointerup", soltar);
       dragon.removeEventListener("pointercancel", soltar);
       raiz.classList.remove("arrastrando");
-      if (movido) idle();
+      if (movido) { sonar("soltar"); idle(); }
       if (movido && pos) { estado.x = +pos.fx.toFixed(3); estado.y = +pos.fy.toFixed(3); if (!temporal) guardar(); arrastrado = performance.now(); }
     };
     dragon.addEventListener("pointermove", mover);

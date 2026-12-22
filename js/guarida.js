@@ -17,6 +17,8 @@ import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.
 import { abrirMenu } from "./menu.js";
 import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema } from "./personalizar.js";
 import { ventanaNovedades } from "./novedades.js";
+import { ventanaPanel } from "./panel.js";
+import { sonar } from "./sonidos.js";
 import { iniciarAsistente, recibir, personajeActual, ventanaAbierta } from "./asistente.js";
 
 /* ── Aplicaciones del escritorio ── */
@@ -110,7 +112,6 @@ function menuEscritorio(e) {
   const r = (icono || e.target).getBoundingClientRect();
   const x = teclado ? r.left + r.width / 2 : e.clientX;
   const y = teclado ? r.top + r.height / 2 : e.clientY;
-  const oscuro = document.documentElement.dataset.theme === "dark";
   abrirMenu(x, y, [
     ...(app ? [{ texto: t(`Abrir ${app.nombre}`, `Open ${app.nombre}`), icono: app.icono, accion: app.abrir }, "-"] : []),
     { texto: t("Esta semana", "This week"), icono: "semana", accion: ventanaSemana },
@@ -119,7 +120,6 @@ function menuEscritorio(e) {
     { texto: t("Personalizar", "Customise"), icono: "personalizar", accion: ventanaPersonalizar },
     { texto: t("Perfil", "Profile"), icono: "perfil", accion: ventanaPerfil },
     { texto: t("Idioma", "Language"), icono: "idioma", accion: ventanaIdioma },
-    { texto: oscuro ? t("Modo día", "Day mode") : t("Modo noche", "Night mode"), icono: "tema", accion: cambiarTema },
     { texto: t("Cookies y datos guardados", "Cookies and stored data"), icono: "cookies", accion: ventanaCookies },
     "-",
     { texto: t("Recargar la Guarida", "Reload GuaridaOS"), icono: "recargar", accion: recargar },
@@ -194,6 +194,7 @@ function arrastrarIcono(b) {
       removeEventListener("pointercancel", soltar);
       if (!moviendo) return;
       b.classList.remove("is-dragging");
+      sonar("soltar");
       b.dataset.arrastrado = "1";
       // Encaja en una rejilla de 12 px y lo recuerda.
       const p = { x: Math.round(b.offsetLeft / 12) * 12, y: Math.round(b.offsetTop / 12) * 12 };
@@ -395,6 +396,7 @@ const CLAVES = [
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],
   ["gos_vistos", t("La fecha del último vídeo que has visto de cada canal, para el globo rojo de vídeos nuevos.", "The date of the last video you've seen from each channel, for the red new-video badge.")],
+  ["gos_sonidos", t("Si has activado los sonidos y a qué volumen.", "Whether you turned sounds on, and how loud.")],
   ["gos_avisos", t("De qué canales has pedido avisos de vídeos nuevos (solo si lo has activado).", "Which channels you asked for new video alerts from (only if you turned them on).")],
 ];
 function ventanaCookies() {
@@ -493,14 +495,14 @@ function ventanaBienvenida() {
         </div>`;
       conectarIdioma(c);
       c.querySelector("#bv-entrar").addEventListener("click", () => V.cerrar("bienvenida"));
-      c.querySelector("#bv-cookies").addEventListener("click", () => { V.cerrar("bienvenida"); ventanaCookies(); });
+      c.querySelector("#bv-cookies").addEventListener("click", () => { V.cerrar("bienvenida", true); ventanaCookies(); });
     } });
 }
 
 /* ── Barra de tareas: ventanas abiertas, reloj y modo noche/día ── */
 /* Ventanas que ya tienen su propio botón fijo en la barra: al abrirlas se marca ese botón
    (punto debajo) en vez de añadir otro icono igual. */
-const FIJOS = { semana: "#tb-home", idioma: "#tb-idioma", cookies: "#tb-cookies", novedades: "#tb-novedades", perfil: "#tb-perfil" };
+const FIJOS = { semana: "#tb-home", panel: "#tb-panel", idioma: "#tb-idioma", cookies: "#tb-cookies", novedades: "#tb-novedades", perfil: "#tb-perfil" };
 /* Botón fijo: si su ventana no está abierta, la abre; si lo está, la minimiza o la recupera (como los demás iconos). */
 const botonFijo = (id, abrir) => () => (V.lista().some((v) => v.id === id) ? V.alternar(id) : abrir());
 
@@ -555,6 +557,7 @@ function indice() {
   add(t("Logros", "Achievements"), "logros medallas trofeos conseguir achievements medals trophies badges", t("Perfil", "Profile"), "perfil", () => ventanaPerfil("logros"));
   add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize asistente personaje lobo goblin slime polilla dragon assistant character wolf moth", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
+  add(t("Panel de control", "Control panel"), "panel de control ajustes configuracion opciones sistema sonidos sonido volumen silencio efectos settings options system sounds volume mute effects", t("Ajuste", "Setting"), "panel", ventanaPanel);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
@@ -647,6 +650,7 @@ async function iniciar() {
   reloj();
   iniciarAsistente({ indice, novedades: loNuevo, puedeHablar });
   $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
+  $("#tb-panel").addEventListener("click", botonFijo("panel", ventanaPanel));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
   $("#tb-cookies").addEventListener("click", botonFijo("cookies", ventanaCookies));

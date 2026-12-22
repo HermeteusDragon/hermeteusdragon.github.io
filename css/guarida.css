@@ -566,6 +566,12 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .modo-op svg { width: 18px; height: 18px; fill: var(--accent); }
 .modo-op:hover { border-color: var(--border-strong); }
 .modo-op[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.modo-op[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.sonidos-op { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 6px 0 4px; }
+.sonidos-op .encuadre-zoom { flex: 1 1 200px; }
+.sonidos-op output { min-width: 46px; text-align: right; font-weight: 400; color: var(--muted); }
+.panel-op h3 { margin: 10px 0 2px; }
+.sonidos-op .encuadre-zoom:has(:disabled) { opacity: .5; }
 .barra-colores { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
 .barra-op { --c: var(--c-noche); width: 34px; height: 34px; padding: 0; background: var(--c); border: 2px solid var(--border-strong); border-radius: 50%; cursor: pointer; }
 [data-theme="light"] .barra-op { --c: var(--c-dia); }

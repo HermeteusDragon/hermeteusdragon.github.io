@@ -2,6 +2,7 @@
    En móvil (menos de 900 px de ancho, o de lado con poca altura) las ventanas van a pantalla completa y no se arrastran (lo hace el CSS). */
 import { ICONOS, BOTONES } from "./iconos.js";
 import { t } from "./idioma.js";
+import { sonar } from "./sonidos.js";
 
 const capa = document.getElementById("windows");
 const ventanas = new Map();      // id -> { el, titulo, icono, min }
@@ -66,6 +67,7 @@ export function abrir({ id, titulo, icono = "info", ancho = 520, alto = 440, pin
     redimensionable(el);
   }
 
+  sonar("abrir");
   pintar?.(el.querySelector(".win-body"));
   enfocar(id);
   (el.querySelector(".win-body button, .win-body a") || el.querySelector(".close")).focus({ preventScroll: true });
@@ -81,9 +83,11 @@ export function enfocar(id) {
   alCambiar();
 }
 
-export function cerrar(id) {
+/* callado: sin sonido, cuando se cierra para abrir otra en su lugar. */
+export function cerrar(id, callado = false) {
   const v = ventanas.get(id);
   if (!v) return;
+  if (!callado) sonar("cerrar");
   v.el.remove();
   v.velo?.remove();
   ventanas.delete(id);
@@ -97,6 +101,7 @@ export function minimizar(id) {
   const v = ventanas.get(id);
   if (!v) return;
   v.min = true;
+  sonar("minimizar");
   v.el.hidden = true;
   v.el.classList.remove("is-focus");
   alCambiar();
@@ -105,13 +110,17 @@ export function minimizar(id) {
 export function restaurar(id) {
   const v = ventanas.get(id);
   if (!v) return;
+  if (v.min) sonar("abrir");
   v.min = false;
   v.el.hidden = false;
   enfocar(id);
 }
 
 export function maximizar(id) {
-  ventanas.get(id)?.el.classList.toggle("is-max");
+  const v = ventanas.get(id);
+  if (!v) return;
+  sonar("maximizar");
+  v.el.classList.toggle("is-max");
 }
 
 /* Clic en la barra de tareas: si está delante, se minimiza; si no, se pone delante. */

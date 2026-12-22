@@ -2,6 +2,7 @@
    El visitante pulsa «Avisarme» en la ventana de un canal → el navegador pide permiso y crea un «buzón» cifrado →
    se guarda en el Worker de Cloudflare (worker/avisos.js). La tarea de GitHub (tools/enviar_avisos.py) manda el aviso
    cuando sale un vídeo y el service worker (sw.js) lo enseña. Nunca se pide permiso sin que la persona pulse el botón. */
+import { sonar } from "./sonidos.js";
 import { esc, guardado, datos } from "./util.js";
 import { t } from "./idioma.js";
 import { accion } from "./logros.js";
@@ -124,9 +125,10 @@ export function conectarAvisos(contenedor, canal) {
       pintar(t("Un momento…", "One moment…"), true);
       try {
         if (suscrito(canal)) { await desactivar(canal); pintar(t("Listo: ya no te llegarán avisos de este canal.", "Done: you won't get alerts from this channel any more.")); }
-        else { await activar(canal); accion(`avisos:${canal}`); pintar(t("¡Hecho! Te avisaremos de cada vídeo nuevo de ", "Done! We'll let you know about every new video from ") + nombre(canal) + "."); }
+        else { await activar(canal); sonar("hecho"); accion(`avisos:${canal}`); pintar(t("¡Hecho! Te avisaremos de cada vídeo nuevo de ", "Done! We'll let you know about every new video from ") + nombre(canal) + "."); }
       } catch (e) {
         console.warn("Avisos:", e);
+        sonar("error");
         pintar(e?.visible ? e.message : t("No se ha podido completar. Inténtalo de nuevo en un rato.", "Something went wrong. Please try again in a while."));
       }
     });

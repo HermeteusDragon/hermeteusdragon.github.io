@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, guardado } from "./util.js";
 import { t } from "./idioma.js";
+import { sonar } from "./sonidos.js";
 import { leerFondo, limpiarFondo, guardarFondo } from "./personalizar.js";
 import { accion, leerLogros, unirLogros, limpiarLogros, pintarLogros } from "./logros.js";
 
@@ -224,15 +225,15 @@ export function ventanaPerfil(pestana) {
 
     c.querySelector("#perfil-copiar").addEventListener("click", async () => {
       const codigo = aCodigo();
-      try { await navigator.clipboard.writeText(codigo); decir(t("Código copiado. Pégalo en el otro dispositivo, en «Importar».", "Code copied. Paste it on the other device, under “Import”.")); }
+      try { await navigator.clipboard.writeText(codigo); sonar("hecho"); decir(t("Código copiado. Pégalo en el otro dispositivo, en «Importar».", "Code copied. Paste it on the other device, under “Import”.")); }
       catch { const area = c.querySelector("#perfil-codigo"); area.value = codigo; area.select(); decir(t("No he podido copiarlo solo: cópialo del recuadro.", "I couldn't copy it automatically: copy it from the box.")); }
     });
-    c.querySelector("#perfil-bajar").addEventListener("click", () => { descargar(); decir(t("Archivo descargado.", "File downloaded.")); });
+    c.querySelector("#perfil-bajar").addEventListener("click", () => { descargar(); sonar("hecho"); decir(t("Archivo descargado.", "File downloaded.")); });
 
     const importar = (texto) => {
       const leido = deTexto(texto);
       const nuevo = leido?.perfil;
-      if (!nuevo) { decir(t("Ese código o archivo no es un perfil de GuaridaOS.", "That code or file isn't a GuaridaOS profile.")); return; }
+      if (!nuevo) { sonar("error"); decir(t("Ese código o archivo no es un perfil de GuaridaOS.", "That code or file isn't a GuaridaOS profile.")); return; }
       const actual = leerPerfil();
       if (actual && !confirm(t(`Se cambiará tu perfil «${actual.nombre}» por «${nuevo.nombre}». ¿Seguir?`, `Your profile “${actual.nombre}” will be replaced by “${nuevo.nombre}”. Continue?`))) return;
       guardar(nuevo);
@@ -242,6 +243,7 @@ export function ventanaPerfil(pestana) {
       campo.value = pf.nombre;
       c.querySelector("#perfil-codigo").value = "";
       pintar();
+      sonar(sinSitio ? "error" : "hecho");
       decir(sinSitio ? t("Perfil importado, pero el fondo no cabe en este navegador.", "Profile imported, but the wallpaper doesn't fit in this browser.") : t("Perfil importado.", "Profile imported."));
     };
     c.querySelector("#perfil-importar").addEventListener("click", () => importar(c.querySelector("#perfil-codigo").value));
@@ -251,7 +253,7 @@ export function ventanaPerfil(pestana) {
       const f = archivo.files[0];
       archivo.value = "";
       if (!f) return;
-      if (f.size > MAX_EXPORTADO * 1.4) { decir(t("Ese archivo no es un perfil de GuaridaOS.", "That file isn't a GuaridaOS profile.")); return; }
+      if (f.size > MAX_EXPORTADO * 1.4) { sonar("error"); decir(t("Ese archivo no es un perfil de GuaridaOS.", "That file isn't a GuaridaOS profile.")); return; }
       importar(await f.text());
     });
 
