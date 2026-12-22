@@ -6,7 +6,9 @@ import * as V from "./ventanas.js";
 import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
+import { pocoMovimiento, siCambianAjustes } from "./ajustes.js";
 import { accion } from "./logros.js";
+import { tiene, siCambianMonedas } from "./monedas.js";
 import { PERSONAJES, personajeActual, cambiarPersonaje } from "./asistente.js";
 
 const CLAVE = "gos_fondo";
@@ -48,24 +50,51 @@ export const COLORES_BARRA = {
   blanco:  ["Blanco", "White", "#f1f3ff", "#1a1d33"],
 };
 
+/* Bordes del Bazar, en degradado: lo mismo y, además, el degradado del borde en modo noche y en modo día. */
+export const BORDES = {
+  ascuas: ["Ascuas", "Embers", "#ff9a5c", "#b83a0a", "#ffd25e, #ff6b3d 45%, #e0284f", "#e09a1c, #c2410c 45%, #9f1239"],
+  abisal: ["Abisal", "Abyssal", "#4ad0ff", "#0b6fa8", "#5ff5e0, #38a8f8 50%, #6a5bff", "#0d9488, #0b7fc0 50%, #4338ca"],
+  aurora: ["Aurora", "Aurora", "#6ef0b0", "#0f7a52", "#4ade80, #38d5f8 50%, #c084fc", "#15803d, #0b7fc0 50%, #8b2fc9"],
+  tesoro: ["Tesoro", "Treasure", "#ffd25e", "#8a5a00", "#fff3b0, #ffb02e 35%, #a8661a 65%, #ffe27a", "#c98a1c, #7a4a08 40%, #e0a030 70%, #8a4c0c"],
+};
+const colorBarra = (id) => (Object.hasOwn(COLORES_BARRA, id) ? COLORES_BARRA[id] : Object.hasOwn(BORDES, id) ? BORDES[id] : null);
+
 /* ── Modo noche / día (clave gos_tema; el principio de index.html lo aplica al cargar) ── */
 let repintarVentana = null;   // si la ventana está abierta, para marcar el modo nuevo
-export function ponerTema(modo) {
+siCambianAjustes(() => repintarVentana?.());
+siCambianMonedas(() => repintarVentana?.());
+/* «auto»: modo día de 8:00 a 20:00 y noche el resto (si cambias las horas, cámbialas también en index.html). */
+const temaDeHora = (h = new Date().getHours()) => (h >= 8 && h < 20 ? "light" : "dark");
+const esAuto = () => guardado.leer("gos_tema") === "auto";
+export function ponerTema(elegido) {
+  if (!["dark", "light", "auto"].includes(elegido)) return;
+  if (elegido !== (esAuto() ? "auto" : document.documentElement.dataset.theme)) sonar("tema");
+  guardado.escribir("gos_tema", elegido);
+  pintarTema(elegido === "auto" ? temaDeHora() : elegido);
+}
+/* Con el modo automático, mira cada poco (y al volver a la pestaña) si ya toca cambiar. */
+export function vigilarTema() {
+  const mirar = () => { if (!document.hidden && esAuto() && temaDeHora() !== document.documentElement.dataset.theme) pintarTema(temaDeHora()); };
+  setInterval(mirar, 30000);
+  document.addEventListener("visibilitychange", mirar);
+}
+function pintarTema(modo) {
   const html = document.documentElement;
-  if (modo !== "dark" && modo !== "light") return;
-  if (html.dataset.theme !== modo) sonar("tema");
   html.classList.add("theme-anim");
   html.dataset.theme = modo;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = modo === "dark" ? "#0a0c18" : "#e9ecf5";
-  guardado.escribir("gos_tema", modo);
   setTimeout(() => html.classList.remove("theme-anim"), 400);
   repintarVentana?.();
 }
 export const cambiarTema = () => ponerTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
+export const FONDOS_BAZAR = new Set(["abismo", "forja", "bosque", "tormenta"]);   // se compran en el Bazar (datos/bazar.json)
 const PATRONES = new Set(["panal", "plano", "aurora", "escamas", "constelacion"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
 const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test(f.id || "") && (f.imagen || PATRONES.has(f.patron)));
+
+/* Los fondos del Bazar que ya son de quien visita. */
+const comprados = () => (datos.bazar?.articulos || []).filter((a) => a.id?.startsWith("fondo-") && FONDOS_BAZAR.has(a.id.slice(6)) && tiene(a.id)).map((a) => ({ id: a.id.slice(6), nombre: a.nombre, patron: a.id.slice(6) }));
 
 /* Deja un fondo válido o null. elegido: "defecto", "propio" o el id de un fondo predefinido. */
 export function limpiarFondo(o) {
@@ -77,7 +106,8 @@ export function limpiarFondo(o) {
   if (imagen) f.imagen = imagen;
   const enc = imagen && limpiarEncuadre(o.encuadre);
   if (enc) f.encuadre = enc;                                      // sin «encuadre»: centrada y sin zoom
-  if (Object.hasOwn(COLORES_BARRA, o.barra)) f.barra = o.barra;   // sin «barra»: la de siempre
+  if (o.quieto === true) f.quieto = true;                         // fondos vivos apagados
+  if (colorBarra(o.barra)) f.barra = o.barra;   // sin «barra»: la de siempre
   return f;
 }
 
@@ -90,6 +120,7 @@ export function leerFondo() {
 export function guardarFondo(f) {
   const limpio = limpiarFondo(f);
   if (!limpio) return false;
+  terminarPrueba();
   try { localStorage.setItem(CLAVE, JSON.stringify(limpio)); }
   catch { return false; }
   aplicarFondo();
@@ -98,15 +129,17 @@ export function guardarFondo(f) {
 
 /* Pone el fondo elegido en el escritorio (o quita el que hubiera). */
 export function aplicarFondo() {
-  const f = leerFondo();
+  const f = { ...leerFondo(), ...prueba };
   const html = document.documentElement;
   let url = null, movil = null, patron = null;   // movil: versión vertical para el móvil en vertical (si la hay)
   if (f.elegido === "propio") url = f.imagen;
+  else if (FONDOS_BAZAR.has(f.elegido)) patron = f.elegido;
   else if (f.elegido !== "defecto") {
     const p = predefinidos().find((x) => x.id === f.elegido);
     if (PATRONES.has(p?.patron)) patron = p.patron;
     else { url = p?.imagen || null; movil = p?.imagen_movil || null; }
   }
+  html.classList.toggle("fondo-quieto", !!f.quieto);
   if (patron) html.dataset.patron = patron; else delete html.dataset.patron;
   // Dirección completa: si no, el CSS la buscaría dentro de la carpeta css/.
   const css = (u) => {
@@ -120,10 +153,44 @@ export function aplicarFondo() {
   html.classList.toggle("con-fondo", !!url);
   encuadrar(f.elegido === "propio" ? f.imagen : null, f.encuadre?.[orientacion()]);
   // Color de la barra de tareas
-  const col = COLORES_BARRA[f.barra];
+  const col = colorBarra(f.barra);
   if (col) { html.style.setProperty("--barra-noche", col[2]); html.style.setProperty("--barra-dia", col[3]); }
   else { html.style.removeProperty("--barra-noche"); html.style.removeProperty("--barra-dia"); }
   html.classList.toggle("con-barra", !!col);
+  if (col?.[4]) { html.style.setProperty("--borde-noche", col[4]); html.style.setProperty("--borde-dia", col[5]); }
+  html.classList.toggle("barra-degradada", !!col?.[4]);
+}
+
+/* Probar un fondo o un borde del Bazar: 10 segundos con el escritorio a la vista. Se quita con un clic, con Escape o solo. */
+const SEGUNDOS = 10;
+let prueba = null, terminarPrueba = () => {};
+export function probarFondo(cambios, nombre, alTerminar) {
+  terminarPrueba();
+  prueba = cambios;
+  aplicarFondo();
+  let queda = SEGUNDOS;
+  const capa = document.createElement("div");
+  capa.className = "prueba";
+  capa.innerHTML = `<p role="status">${t("Probando", "Trying")} «${esc(nombre)}» · <span></span></p><button type="button" class="btn">${t("Volver al Bazar", "Back to the Bazaar")}</button>`;
+  const cuenta = () => { capa.querySelector("span").textContent = `${queda} s`; };
+  cuenta();
+  document.body.append(capa);
+  document.body.classList.add("probando");
+  capa.querySelector("button").focus();
+  const reloj = setInterval(() => { queda -= 1; if (queda > 0) cuenta(); else terminarPrueba(); }, 1000);
+  const teclas = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); terminarPrueba(); } else if (e.key === "Tab") e.preventDefault(); };
+  addEventListener("keydown", teclas, true);
+  terminarPrueba = () => {
+    terminarPrueba = () => {};
+    clearInterval(reloj);
+    removeEventListener("keydown", teclas, true);
+    prueba = null;
+    capa.remove();
+    document.body.classList.remove("probando");
+    aplicarFondo();
+    alTerminar?.();
+  };
+  capa.addEventListener("click", () => terminarPrueba());
 }
 
 /* Coloca la imagen propia según su encuadre: tamaño en píxeles (la pantalla llena × zoom) y posición en %.
@@ -291,10 +358,15 @@ export function ventanaPersonalizar() {
         <div class="modos" role="radiogroup" aria-label="${t("Modo noche o día", "Night or day mode")}">
           <button type="button" role="radio" class="modo-op" data-modo="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"/></svg>${t("Noche", "Night")}</button>
           <button type="button" role="radio" class="modo-op" data-modo="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>${t("Día", "Day")}</button>
+          <button type="button" role="radio" class="modo-op" data-modo="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2v16a8 8 0 0 0 0-16z"/></svg>${t("Automático", "Automatic")}</button>
         </div>
+        <p class="muted small">${t("Automático: día de 8:00 a 20:00 y noche el resto.", "Automatic: day from 8:00 to 20:00, night the rest of the time.")}</p>
         <h2>${t("Fondo de pantalla", "Wallpaper")}</h2>
         <div class="fondos" role="radiogroup" aria-label="${t("Fondo de pantalla", "Wallpaper")}"></div>
+        <div class="interruptores"><button type="button" class="modo-op" id="fondo-movimiento"></button></div>
+        <p class="muted small" id="fondo-movimiento-nota"></p>
         <div class="actions">
+          <button type="button" class="btn ghost" data-abrir-bazar>${t("Más en el Bazar", "More at the Bazaar")}</button>
           <button type="button" class="btn" id="fondo-subir">${t("Subir una imagen", "Upload an image")}</button>
           <button type="button" class="btn ghost" id="fondo-ajustar">${t("Ajustar imagen", "Adjust image")}</button>
           <button type="button" class="btn ghost" id="fondo-quitar">${t("Quitar mi imagen", "Remove my image")}</button>
@@ -318,11 +390,12 @@ export function ventanaPersonalizar() {
     const pintar = () => {
       if (!c.isConnected) { repintarVentana = null; return; }
       const tema = document.documentElement.dataset.theme;
-      c.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modo === tema)));
+      c.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modo === (esAuto() ? "auto" : tema))));
       const f = leerFondo();
       const ops = [
         { id: "defecto", nombre: t("Por defecto", "Default"), clase: "fondo-defecto" },
         ...predefinidos().map((p) => PATRONES.has(p.patron) ? { id: p.id, nombre: p.nombre || p.id, patron: p.patron } : { id: p.id, nombre: p.nombre || p.id, img: p.miniatura || p.imagen }),
+        ...comprados(),
         { id: "propio", nombre: t("Tu imagen", "Your image"), img: f.imagen, clase: f.imagen ? "" : "fondo-vacio" },
       ];
       caja.innerHTML = ops.map((o) => `<button type="button" role="radio" class="fondo-op ${o.clase || ""}" data-fondo="${esc(o.id)}" aria-checked="${f.elegido === o.id}">
@@ -330,12 +403,18 @@ export function ventanaPersonalizar() {
           <span class="fondo-nombre">${esc(o.nombre)}</span>
         </button>`).join("")
         + (predefinidos().length ? "" : `<p class="muted small fondos-pronto">${t("Pronto habrá fondos para elegir.", "Wallpapers to choose from are coming soon.")}</p>`);
+      const mov = c.querySelector("#fondo-movimiento");
+      mov.setAttribute("aria-pressed", String(!f.quieto));
+      mov.textContent = f.quieto ? t("Fondos vivos: apagados", "Live wallpapers: off") : t("Fondos vivos: activados", "Live wallpapers: on");
+      c.querySelector("#fondo-movimiento-nota").textContent = !f.quieto && pocoMovimiento()
+        ? t("Ahora están quietos porque tienes activado «Menos animaciones», en la Guarida o en tu dispositivo.", "They're still for now because “Fewer animations” is on, in GuaridaOS or on your device.")
+        : t("Se mueven «Constelación», «Escamas» y los fondos del Bazar.", "“Constellation”, “Scales” and the Bazaar wallpapers move.");
       c.querySelector("#fondo-quitar").hidden = !f.imagen;
       c.querySelector("#fondo-ajustar").hidden = !(f.imagen && f.elegido === "propio");
-      const ops2 = [["", t("Por defecto", "Default")], ...Object.entries(COLORES_BARRA).map(([id, c2]) => [id, t(c2[0], c2[1])])];
+      const ops2 = [["", t("Por defecto", "Default")], ...Object.entries({ ...COLORES_BARRA, ...Object.fromEntries(Object.entries(BORDES).filter(([id]) => tiene(`borde-${id}`))) }).map(([id, c2]) => [id, t(c2[0], c2[1])])];
       c.querySelector(".barra-colores").innerHTML = ops2.map(([id, nombre]) => {
-        const col = COLORES_BARRA[id];
-        return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${id}" aria-checked="${(f.barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${col[2]};--c-dia:${col[3]}"` : ""}></button>`;
+        const col = colorBarra(id), fondo = (n) => (col[4] ? `linear-gradient(135deg, ${col[n + 2]})` : col[n]);
+        return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${id}" aria-checked="${(f.barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${fondo(2)};--c-dia:${fondo(3)}"` : ""}></button>`;
       }).join("");
       c.querySelector(".asis-ops").innerHTML = Object.entries(PERSONAJES).map(([id, p]) => `<button type="button" role="radio" class="asis-op" data-personaje="${id}" aria-checked="${personajeActual() === id}">
           <span class="asis-mini" style="background-image:url('${p.hoja}')"></span>${esc(t(...p.nombre))}</button>`).join("");
@@ -347,6 +426,11 @@ export function ventanaPersonalizar() {
       cambiarPersonaje(b.dataset.personaje);
       pintar();
       c.querySelector(`[data-personaje="${b.dataset.personaje}"]`)?.focus();
+    });
+    c.querySelector("#fondo-movimiento").addEventListener("click", () => {
+      const f = leerFondo();
+      guardarFondo({ ...f, quieto: !f.quieto });
+      pintar();
     });
     c.querySelector(".modos").addEventListener("click", (e) => {
       const b = e.target.closest("[data-modo]");
@@ -395,7 +479,7 @@ export function ventanaPersonalizar() {
     });
     c.querySelector("#fondo-quitar").addEventListener("click", () => {
       const f = leerFondo();
-      guardarFondo({ elegido: f.elegido === "propio" ? "defecto" : f.elegido, barra: f.barra });
+      guardarFondo({ elegido: f.elegido === "propio" ? "defecto" : f.elegido, barra: f.barra, quieto: f.quieto });
       decir(t("Imagen quitada.", "Image removed."));
       pintar();
       c.querySelector("#fondo-subir").focus();

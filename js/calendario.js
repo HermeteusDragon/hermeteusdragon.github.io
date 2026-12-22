@@ -1,6 +1,7 @@
 /* Calendario de GuaridaOS: la ventana del mes y la ventana «Esta semana».
    Las dos leen datos/calendario.md (una sola lista de eventos; la entiende js/calendario_md.js). */
 import { accion } from "./logros.js";
+import { monedaEscondida } from "./monedas.js";
 import * as V from "./ventanas.js";
 import { esc, guardado, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
 import { t, LOCAL } from "./idioma.js";
@@ -59,6 +60,8 @@ export function ventanaSemana() {
   } });
 }
 
+const esMesQueViene = (a, m) => { const h = new Date(), s = new Date(h.getFullYear(), h.getMonth() + 1, 1); return s.getFullYear() === a && s.getMonth() === m; };   // ahí hay una moneda escondida
+
 /* ── Calendario: un mes en cuadrícula y la lista del día elegido ── */
 export function ventanaCalendario(diaInicial = hoyISO()) {
   V.abrir({ id: "calendario", titulo: t("Calendario", "Calendar"), icono: "semana", ancho: 560, alto: 620, pintar: (c) => {
@@ -102,7 +105,7 @@ export function ventanaCalendario(diaInicial = hoyISO()) {
           <button type="button" class="btn ghost cal-hoy">${t("Hoy", "Today")}</button>
         </div>
         <div class="cal-grid" role="grid">${DIAS.map((_, i) => `<span class="cal-wd">${DIAS[(i + ini) % 7]}</span>`).join("")}${celdas.join("")}</div>
-        <div class="cal-leyenda"><span><i class="dot dragon"></i>Dragon</span><span><i class="dot dreamforge"></i>Dreamforge</span><span><i class="dot otro"></i>${t("Otros", "Other")}</span></div>
+        <div class="cal-leyenda"><span><i class="dot dragon"></i>Dragon</span><span><i class="dot dreamforge"></i>Dreamforge</span><span><i class="dot otro"></i>${t("Otros", "Other")}</span>${esMesQueViene(anio, mes) ? monedaEscondida("calendario") : ""}</div>
         <div class="cal-semana"><span class="muted">${t("La semana empieza en", "Week starts on")}</span>
           <div class="seg" role="group" aria-label="${t("La semana empieza en", "Week starts on")}">
             <button type="button" data-semana="1" aria-pressed="${ini === 1}">${t("Lunes", "Monday")}</button>

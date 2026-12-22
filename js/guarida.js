@@ -15,9 +15,12 @@ import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia, suscrito } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 import { abrirMenu } from "./menu.js";
-import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema } from "./personalizar.js";
+import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema, vigilarTema } from "./personalizar.js";
 import { ventanaNovedades } from "./novedades.js";
 import { ventanaPanel } from "./panel.js";
+import { ventanaBazar } from "./bazar.js";
+import { apuntarVisita, encontrar, encontrada, monedaEscondida } from "./monedas.js";
+import { pocoMovimiento } from "./ajustes.js";
 import { sonar } from "./sonidos.js";
 import { iniciarAsistente, recibir, personajeActual, ventanaAbierta } from "./asistente.js";
 
@@ -32,6 +35,7 @@ const APPS = [
   { id: "recursos", nombre: t("Recursos", "Resources"), hex: "c-res", icono: "recursos", tam: "grande", abrir: () => ventanaRecursos() },
   { id: "calendario", nombre: t("Calendario", "Calendar"), hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
   { id: "tienda", nombre: t("Zona juegos", "Game zone"), sub: t("Juegos web", "Web games"), hex: "c-tienda", icono: "tienda", tam: "grande", abrir: () => ventanaTienda() },
+  { id: "bazar", nombre: t("Bazar", "Bazaar"), sub: t("Personalización", "Customisation"), hex: "c-bazar", icono: "bazar", img: "img/bazar/moneda-quieta.png", tam: "moneda-ic", abrir: () => ventanaBazar() },
 ];
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
@@ -242,7 +246,7 @@ function ventanaJuego(j) {
           ${(s.items || []).map((it) => `<li>${it.url
             ? `<a class="row" href="${esc(it.url)}" target="_blank" rel="noopener"><span class="what"><b>${esc(it.nombre)}${ejemplo(it)}</b><small>${esc(it.descripcion || "")}</small></span><span class="go">↗</span></a>`
             : `<div class="row"><span class="what"><b>${esc(it.nombre)}${ejemplo(it)}</b><small>${esc(it.descripcion || "")}</small></span></div>`}</li>`).join("")}
-        </ul></div>`).join("")}`;
+        </ul></div>`).join("")}${j.id === "minecraft" ? monedaEscondida("recursos") : ""}`;
   } });
 }
 
@@ -386,12 +390,14 @@ function ventanaProyectos() {
 
 /* ── Ventana «Cookies»: qué se guarda y botón para borrarlo ── */
 const CLAVES = [
-  ["gos_tema", t("Si prefieres el modo noche o el modo día.", "Whether you prefer night or day mode.")],
+  ["gos_tema", t("Si prefieres el modo noche, el modo día o el automático.", "Whether you prefer night, day or automatic mode.")],
+  ["gos_ajustes", t("Tus ajustes del Panel de control: tamaño de letra, contraste, animaciones y «No molestar».", "Your Control panel settings: text size, contrast, animations and “Do not disturb”.")],
   ["gos_idioma", t("El idioma que has elegido: español o inglés.", "The language you chose: Spanish or English.")],
   ["gos_semana", t("En qué día empieza la semana en el calendario: lunes o domingo.", "Which day the calendar week starts on: Monday or Sunday.")],
   ["gos_perfil", t("Tu nombre y avatar, solo si creas un perfil. Puedes exportarlo para llevarlo a otro dispositivo.", "Your name and avatar, only if you create a profile. You can export it to take it to another device.")],
   ["gos_logros", t("Los logros que has conseguido y cuántas veces has hecho lo que hace falta para cada uno.", "The achievements you've unlocked and how many times you've done what each one needs.")],
   ["gos_fondo", t("El fondo de pantalla y el color de la barra de tareas que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper and taskbar colour you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
+  ["gos_bazar", t("Lo que has comprado en el Bazar, cuántos días has entrado y qué monedas escondidas has encontrado, para calcular tus monedas.", "What you've bought at the Bazaar, how many days you've dropped by and which hidden coins you've found, to work out your coins.")],
   ["gos_asistente", t("Qué personaje has elegido de asistente, si lo tienes a la vista o escondido, dónde lo has dejado y el día en que te saludó por última vez, para saludarte solo una vez al día.", "Which assistant character you chose, whether it is shown or hidden, where you left it and the day it last greeted you, so it only greets you once a day.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
@@ -441,7 +447,7 @@ function ventanaCookies() {
       <div class="actions">
         <button type="button" class="btn ghost" id="borrar-datos">${t("Borrar mis datos de GuaridaOS", "Delete my GuaridaOS data")}</button>
         <button type="button" class="btn" id="cookies-ok">${t("Entendido", "Got it")}</button>
-      </div>`;
+      </div>${monedaEscondida("cookies")}`;
     c.querySelector("#cookies-ok").addEventListener("click", () => V.cerrar("cookies"));
     c.querySelector("#borrar-datos").addEventListener("click", async () => {
       if (!confirm(t("Se borrarán tus preferencias de GuaridaOS en este dispositivo (y tus avisos de vídeos, si los tenías) y la página se recargará. ¿Seguir?", "Your GuaridaOS preferences on this device will be deleted (and your video alerts, if you had any) and the page will reload. Continue?"))) return;
@@ -558,7 +564,7 @@ function indice() {
   add(t("Logros", "Achievements"), "logros medallas trofeos conseguir achievements medals trophies badges", t("Perfil", "Profile"), "perfil", () => ventanaPerfil("logros"));
   add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize asistente personaje lobo goblin slime polilla dragon assistant character wolf moth", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
-  add(t("Panel de control", "Control panel"), "panel de control ajustes configuracion opciones sistema sonidos sonido volumen silencio efectos settings options system sounds volume mute effects", t("Ajuste", "Setting"), "panel", ventanaPanel);
+  add(t("Panel de control", "Control panel"), "panel de control ajustes configuracion opciones sistema sonidos sonido volumen silencio efectos accesibilidad letra grande contraste animaciones no molestar asistente settings options system sounds volume mute effects accessibility text size large contrast animations do not disturb", t("Ajuste", "Setting"), "panel", ventanaPanel);
   add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
@@ -574,13 +580,14 @@ function indice() {
     add(e.titulo, `${e.canal || ""} calendario evento ${e.fecha}`, diaCorto(e.fecha), "semana", () => ventanaCalendario(e.fecha)));
   ["dragon", "dreamforge"].forEach((canal) => videosDe(canal).forEach((v) =>
     add(v.titulo, `video ${canal} youtube`, t("Vídeo", "Video"), canal, () => ventanaCanal(canal, v.id))));
+  if (!encontrada("buscador")) add(t("Una moneda escondida", "A hidden coin"), "moneda monedas tesoro oro dorada coin coins treasure gold", "???", "bazar", () => encontrar("buscador"));
   return r;
 }
 
 /* ── Arranque: animación una vez al día ── */
 function arranque() {
   const hoy = hoyISO();
-  if (guardado.leer("gos_arranque") === hoy || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  if (guardado.leer("gos_arranque") === hoy || pocoMovimiento()) return Promise.resolve();
   guardado.escribir("gos_arranque", hoy);
   const boot = $("#boot");
   boot.hidden = false;
@@ -644,11 +651,16 @@ async function iniciar() {
   siCambianGlobos(pintarGlobos);
   $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#0a0c18" : "#e9ecf5";
   pintarEscritorio();
+  $("#desktop").insertAdjacentHTML("beforeend", monedaEscondida("escritorio"));
+  $(".os-bar").insertAdjacentHTML("afterend", monedaEscondida("barra"));
+  apuntarVisita();
+  document.addEventListener("click", (e) => { if (e.target.closest?.("[data-abrir-bazar]")) ventanaBazar(); });
   pintarGlobos();
   revisarEmergencia().catch((e) => console.warn("Avisos:", e));
   addEventListener("resize", recolocar);
   avisarMasIconos();
   reloj();
+  vigilarTema();
   iniciarAsistente({ indice, novedades: loNuevo, puedeHablar });
   $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
   $("#tb-panel").addEventListener("click", botonFijo("panel", ventanaPanel));

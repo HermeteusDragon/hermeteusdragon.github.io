@@ -19,6 +19,7 @@ import { t } from "./idioma.js";
 import { leerPerfil } from "./perfil.js";
 import { accion } from "./logros.js";
 import { sonar, leerSonidos } from "./sonidos.js";
+import { leerAjustes, pocoMovimiento, siCambianAjustes } from "./ajustes.js";
 
 const CLAVE = "gos_asistente";
 // Fotogramas de la hoja, de izquierda a derecha (el 1, boca cerrada, es el normal).
@@ -26,7 +27,8 @@ const CLAVE = "gos_asistente";
 const FOTO = { abierta: 0, cerrada: 1, media: 2, parpado: 3, cerrados: 4, arriba: 5, respira: 6 };
 const HABLA = ["media", "abierta", "media", "cerrada"];
 const MARGEN = 8;
-const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const quieto = pocoMovimiento;
+const callado = () => leerAjustes().noMolestar;   // «No molestar» (Panel de control): solo habla si lo pulsas
 
 /* Personajes: hoja de 7 fotogramas en fila (ver FOTO), mirando a la derecha. Los dibujos se crean con los scripts
    de PROYECTOS_TOOLS/GuaridaOS_Assets/asistente, fuera del repositorio (dragón: dragon_asistente.pxo; lobo: lobo.js, desde lobo_referencia.webp; goblin: goblin.js; slime: slime.js; polilla: polilla.js, desde polilla_referencia.webp).
@@ -250,7 +252,7 @@ function cumple(f, ventana) {
 /* Dice una frase suelta (o una sobre la ventana que se acaba de abrir), si no molesta. */
 function decirFrase(ventana = null) {
   const activo = document.activeElement;
-  if (!raiz || raiz.hidden || modo || document.hidden || !puedeHablar() || activo?.matches?.("input, textarea, select")) return;
+  if (!raiz || raiz.hidden || modo || callado() || document.hidden || !puedeHablar() || activo?.matches?.("input, textarea, select")) return;
   const todas = (datos.asistente?.frases || []).filter((f) => cumple(f, ventana));
   let quedan = todas.filter((f) => !dichas.has(f));
   if (!quedan.length && !ventana) { todas.forEach((f) => dichas.delete(f)); quedan = todas; }
@@ -280,6 +282,7 @@ export function cambiarPersonaje(id) {
   aplicarPersonaje();
   if (!raiz || raiz.hidden) return;
   cerrarGlobo();
+  if (callado()) return;
   const texto = t("¡Hola! Ahora te ayudo yo.", "Hi! I'll be helping you now.");
   abrirGlobo("saludo", `<p class="asis-texto" role="status">${esc(texto)}</p>`, texto);
   cerrarSolo(3500);
@@ -288,7 +291,7 @@ export function cambiarPersonaje(id) {
 /* ── Al abrir la Guarida: saluda (una vez al día) y cuenta lo nuevo, solo si el asistente está a la vista ──
    novedades() devuelve [{ texto, boton, ir }]. Si ya ha saludado hoy y no hay nada nuevo, dice una frase. */
 export function recibir() {
-  if (!raiz || estado.oculto || modo) return;
+  if (!raiz || estado.oculto || modo || callado()) return;
   const primera = estado.saludo !== hoyISO() || !!DIA_PRUEBA, lista = novedades(), especial = primera ? fechaEspecial() : null;
   if (!primera && !lista.length) return decirFrase();
   const nombre = leerPerfil()?.nombre;
@@ -477,6 +480,7 @@ export function iniciarAsistente(opciones) {
   programarFrase();
   document.addEventListener("visibilitychange", () => idle());
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => idle());
+  siCambianAjustes(() => { if (callado() && modo === "saludo") cerrarGlobo(); else if (quieto()) { if (hablando) callar(); idle(); } else if (!hablando) idle(); });
 
   addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {

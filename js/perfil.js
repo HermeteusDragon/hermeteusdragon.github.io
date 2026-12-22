@@ -8,6 +8,7 @@ import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
 import { leerFondo, limpiarFondo, guardarFondo } from "./personalizar.js";
 import { accion, leerLogros, unirLogros, limpiarLogros, pintarLogros } from "./logros.js";
+import { leerBazar, limpiarBazar, unirBazar, tiene, siCambianMonedas, monedaEscondida } from "./monedas.js";
 
 const CLAVE = "gos_perfil";
 const VERSION = 1;          // sube si cambia la forma del dato, y pasa lo viejo a lo nuevo en limpiar()
@@ -41,6 +42,20 @@ export const SIMBOLOS = {
   mando: p("M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-2 2.2A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"),
   moneda: p("M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM11 8h2v1.1c1.2.3 2 1.1 2 2.2h-2c0-.4-.4-.7-1-.7s-1 .3-1 .7c0 .5.5.6 1.3.8 1.4.3 2.7.8 2.7 2.4 0 1.1-.8 1.9-2 2.2V18h-2v-1.1c-1.2-.3-2-1.2-2-2.3h2c0 .5.4.8 1 .8s1-.3 1-.7c0-.5-.5-.6-1.4-.8-1.3-.3-2.6-.8-2.6-2.4 0-1.1.8-1.9 2-2.2z"),
 };
+/* Símbolos que se compran en el Bazar (datos/bazar.json); aquí, el dibujo y el nombre. */
+const q = (d) => p(d).replace("<path", '<path fill-rule="evenodd"');
+export const SIMBOLOS_BAZAR = {
+  huevo: q("M12 2c4 0 7.200 6.200 7.200 11.200a7.200 7.200 0 0 1-14.400 0C4.800 8.200 8 2 12 2zM9.600 8.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200zm5 3.600a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zm-5.300 3.800a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z"),
+  garra: q("M4.500 3c3.600 4.500 4 11 .8 18C6 14.500 5.600 9 4.500 3zM10.500 2c4 5.200 4.400 12.700.8 20.500C12 15.500 11.700 9 10.500 2zM16.500 3c3.600 4.500 4 11 .8 18 .7-6.500.3-12-.8-18z"),
+  espada: q("M21 3l-.8 5.200-8.800 8.800-4.400-4.400L15.800 3.800zM5.200 12.200l6.600 6.600-1.700 1.700-2.300-2.300-2.700 2.700L3 18.800l2.700-2.700-2.200-2.200z"),
+  ancla: q("M12 1.800a3.100 3.100 0 0 1 1.300 5.900v1.800H16v2.200h-2.700v7.600c2.400-.5 4.200-2 4.900-4.100l-1.600.4 2.900-4.300 2 4.900-1.300-.4C19.100 19.600 16 22.200 12 22.200s-7.100-2.600-8.200-6.400l-1.300.4 2-4.900 2.900 4.300-1.600-.4c.7 2.100 2.500 3.600 4.900 4.100v-7.600H8V9.500h2.700V7.700A3.100 3.100 0 0 1 12 1.800zm0 1.900a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z"),
+  seta: q("M12 2.500c5.600 0 9.600 3.900 9.600 8.500 0 1.300-.9 2-2.100 2h-4.300l.9 6.400c.2 1.200-.6 2.100-1.700 2.100H9.600c-1.100 0-1.900-.9-1.700-2.100l.9-6.400H4.500c-1.200 0-2.100-.7-2.100-2 0-4.600 4-8.500 9.600-8.500zM7.600 7.200a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm5.300-2.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm3.900 3.300a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800z"),
+  calavera: q("M12 2c5.100 0 8.700 3.500 8.700 8.200 0 2.700-1.200 4.800-3 6.200V20c0 .8-.7 1.500-1.500 1.500H7.800c-.8 0-1.500-.7-1.500-1.500v-3.600c-1.800-1.400-3-3.500-3-6.200C3.300 5.500 6.900 2 12 2zM8.500 8.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zm7 0a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zM12 13.600l-1.300 2.600h2.600zM9.500 18.400v3.100h1v-3.100zm4 0v3.100h1v-3.100z"),
+};
+const NOMBRES_BAZAR = {
+  huevo: ["Huevo", "Egg"], garra: ["Garra", "Claw"], espada: ["Espada", "Sword"], ancla: ["Ancla", "Anchor"], seta: ["Seta", "Mushroom"], calavera: ["Calavera", "Skull"],
+};
+const dibujo = (id) => (Object.hasOwn(SIMBOLOS, id) ? SIMBOLOS[id] : Object.hasOwn(SIMBOLOS_BAZAR, id) ? SIMBOLOS_BAZAR[id] : undefined);
 const NOMBRES_SIMBOLO = {
   inicial: ["Inicial", "Initial"], llama: ["Llama", "Flame"], estrella: ["Estrella", "Star"], corona: ["Corona", "Crown"],
   escudo: ["Escudo", "Shield"], gema: ["Gema", "Gem"], rayo: ["Rayo", "Lightning"], luna: ["Luna", "Moon"],
@@ -63,7 +78,7 @@ function limpiar(o) {
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const nombre = limpiarNombre(o.nombre).trim();
   const color = Object.hasOwn(COLORES, o.color) ? o.color : "morado";
-  const simbolo = Object.hasOwn(SIMBOLOS, o.simbolo) ? o.simbolo : "inicial";
+  const simbolo = dibujo(o.simbolo) !== undefined ? o.simbolo : "inicial";
   return { v: VERSION, nombre, color, simbolo };
 }
 
@@ -75,10 +90,21 @@ const oyentes = new Set();
 export const siCambiaPerfil = (f) => oyentes.add(f);
 const avisar = () => oyentes.forEach((f) => f(leerPerfil()));
 
+/* Cambia el símbolo desde el Bazar. Devuelve false si aún no hay perfil. */
+export function ponerSimbolo(simbolo) {
+  const pf = leerPerfil();
+  if (!pf?.nombre) return false;
+  guardar(limpiar({ ...pf, simbolo }));
+  repintarVentana?.();
+  return true;
+}
+let repintarVentana = null;   // si la ventana está abierta
+siCambianMonedas(() => repintarVentana?.());
+
 /* Avatar en HTML: hexágono con su color y su símbolo (o la inicial). tam: "sm", "md" o "" (grande). */
 export function avatar(pf, tam = "") {
   const color = COLORES[pf?.color] || COLORES.morado;
-  const sim = pf?.simbolo && SIMBOLOS[pf.simbolo];
+  const sim = pf?.simbolo && dibujo(pf.simbolo);
   const letra = Array.from((pf?.nombre || "?").trim() || "?")[0].toLocaleUpperCase();
   return `<span class="hex avatar ${tam}" style="background:${color}">${sim || `<b class="avatar-letra">${esc(letra)}</b>`}</span>`;
 }
@@ -87,9 +113,9 @@ export function avatar(pf, tam = "") {
 export const iconoBarra = (pf) => (pf ? avatar(pf, "tb") : SILUETA);
 
 /* ── Exportar e importar ── */
-/* Lo que se exporta: el perfil, el fondo de pantalla (con la imagen propia, si hay) y los logros. */
+/* Lo que se exporta: el perfil, el fondo de pantalla (con la imagen propia, si hay), los logros y lo del Bazar. */
 const MAX_EXPORTADO = 2_000_000;   // la imagen propia ocupa casi todo
-const exportado = () => ({ app: "GuaridaOS", perfil: leerPerfil(), fondo: leerFondo(), logros: leerLogros() });
+const exportado = () => ({ app: "GuaridaOS", perfil: leerPerfil(), fondo: leerFondo(), logros: leerLogros(), bazar: leerBazar() });
 
 /* Código: PREFIJO + JSON en base64 (sirve con letras con acentos y emojis). Se hace a trozos: con imagen es largo. */
 function aCodigo() {
@@ -98,7 +124,7 @@ function aCodigo() {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return PREFIJO + btoa(bin);
 }
-/* Devuelve { perfil, fondo, logros } si el texto (código o archivo) es un perfil válido; si no, null. */
+/* Devuelve { perfil, fondo, logros, bazar } si el texto (código o archivo) es un perfil válido; si no, null. */
 function deTexto(texto) {
   let s = String(texto || "").trim();
   if (s.length > MAX_EXPORTADO * 1.4) return null;
@@ -107,7 +133,7 @@ function deTexto(texto) {
     const o = JSON.parse(s);
     if (o?.app !== "GuaridaOS") return null;
     const pf = limpiar(o.perfil);
-    return pf && pf.nombre ? { perfil: pf, fondo: o.fondo === undefined ? null : limpiarFondo(o.fondo), logros: limpiarLogros(o.logros) } : null;
+    return pf && pf.nombre ? { perfil: pf, fondo: o.fondo === undefined ? null : limpiarFondo(o.fondo), logros: limpiarLogros(o.logros), bazar: limpiarBazar(o.bazar) } : null;
   } catch { return null; }
 }
 
@@ -148,8 +174,8 @@ export function ventanaPerfil(pestana) {
         </div>
         <h3>${t("Símbolo", "Symbol")}</h3>
         <div class="perfil-simbolos" role="radiogroup" aria-label="${t("Símbolo del avatar", "Avatar symbol")}">
-          ${Object.entries(SIMBOLOS).map(([k, s]) => `<button type="button" role="radio" data-simbolo="${k}" aria-label="${n(NOMBRES_SIMBOLO[k])}" title="${n(NOMBRES_SIMBOLO[k])}">${s || "Aa"}</button>`).join("")}
         </div>
+        <div class="actions"><button type="button" class="btn ghost" data-abrir-bazar>${t("Más en el Bazar", "More at the Bazaar")}</button></div>
         <p class="muted small">${t("Tu perfil se guarda solo en este dispositivo: no hay cuentas y no lo vemos nunca.", "Your profile is only stored on this device: there are no accounts and we never see it.")}</p>
         <div class="actions perfil-fin"><button type="button" class="btn ghost" id="perfil-borrar">${t("Borrar mi perfil", "Delete my profile")}</button></div>
         </div>
@@ -158,7 +184,7 @@ export function ventanaPerfil(pestana) {
 
         <div class="perfil-panel" data-panel="copia" id="perfil-panel-copia" role="tabpanel" aria-labelledby="perfil-tab-copia" hidden>
         <h3>${t("Llevar tu perfil a otro dispositivo", "Take your profile to another device")}</h3>
-        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tus logros, tu fondo de pantalla y el color de la barra.", "It includes your achievements, wallpaper and taskbar colour.")}</p>
+        <p class="small">${t("Exporta tu perfil aquí e impórtalo en el otro navegador o móvil.", "Export your profile here and import it in the other browser or phone.")} ${t("Incluye tus logros, tus monedas, lo que tengas del Bazar, tu fondo de pantalla y el color de la barra.", "It includes your achievements, your coins, what you have from the Bazaar, your wallpaper and your taskbar colour.")}</p>
         <div class="actions perfil-export">
           <button type="button" class="btn ghost" id="perfil-copiar">${t("Copiar código", "Copy code")}</button>
           <button type="button" class="btn ghost" id="perfil-bajar">${t("Descargar archivo", "Download file")}</button>
@@ -171,6 +197,7 @@ export function ventanaPerfil(pestana) {
           <input type="file" id="perfil-archivo" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
         <p class="muted small">${t("Al importar, el perfil de este dispositivo se cambia por el importado. Los logros se suman: no pierdes ninguno.", "Importing replaces the profile on this device with the imported one. Achievements are added together: you don't lose any.")}</p>
+        ${monedaEscondida("perfil")}
         </div>
       </div>`;
 
@@ -195,6 +222,12 @@ export function ventanaPerfil(pestana) {
     const estado = c.querySelector(".perfil-estado");
     const decir = (txt) => { estado.textContent = txt; };
 
+    /* Los símbolos de siempre y los comprados en el Bazar. */
+    const pintarSimbolos = () => {
+      const todos = [...Object.entries(SIMBOLOS).map(([k, s]) => [k, s, NOMBRES_SIMBOLO[k]]),
+        ...Object.entries(SIMBOLOS_BAZAR).filter(([k]) => tiene(`simbolo-${k}`) || pf.simbolo === k).map(([k, s]) => [k, s, NOMBRES_BAZAR[k]])];
+      c.querySelector(".perfil-simbolos").innerHTML = todos.map(([k, s, nombre]) => `<button type="button" role="radio" data-simbolo="${k}" aria-label="${n(nombre)}" title="${n(nombre)}">${s || "Aa"}</button>`).join("");
+    };
     const pintar = () => {
       c.querySelector(".perfil-av").innerHTML = avatar(pf, "md");
       c.querySelector(".perfil-nombre").textContent = pf.nombre || t("Sin nombre", "No name yet");
@@ -221,7 +254,13 @@ export function ventanaPerfil(pestana) {
       cambiar({ nombre: limpio });
     });
     c.querySelectorAll("[data-color]").forEach((b) => b.addEventListener("click", () => cambiar({ color: b.dataset.color })));
-    c.querySelectorAll("[data-simbolo]").forEach((b) => b.addEventListener("click", () => cambiar({ simbolo: b.dataset.simbolo })));
+    c.querySelector(".perfil-simbolos").addEventListener("click", (e) => { const b = e.target.closest("[data-simbolo]"); if (b) cambiar({ simbolo: b.dataset.simbolo }); });
+    repintarVentana = () => {   // algo ha cambiado en el Bazar
+      if (!c.isConnected) { repintarVentana = null; return; }
+      pf = { ...pf, simbolo: leerPerfil()?.simbolo || pf.simbolo };
+      pintarSimbolos();
+      pintar();
+    };
 
     c.querySelector("#perfil-copiar").addEventListener("click", async () => {
       const codigo = aCodigo();
@@ -238,6 +277,7 @@ export function ventanaPerfil(pestana) {
       if (actual && !confirm(t(`Se cambiará tu perfil «${actual.nombre}» por «${nuevo.nombre}». ¿Seguir?`, `Your profile “${actual.nombre}” will be replaced by “${nuevo.nombre}”. Continue?`))) return;
       guardar(nuevo);
       unirLogros(leido.logros);
+      unirBazar(leido.bazar);
       const sinSitio = leido.fondo && !guardarFondo(leido.fondo);
       pf = nuevo;
       campo.value = pf.nombre;
@@ -267,6 +307,7 @@ export function ventanaPerfil(pestana) {
       decir(t("Perfil borrado.", "Profile deleted."));
     });
 
+    pintarSimbolos();
     pintar();
     pintarLogros(c.querySelector('[data-panel="logros"]'));
     if (!pf.nombre) decir(t("Escribe un nombre para guardar tu perfil.", "Type a name to save your profile."));

@@ -3,6 +3,7 @@
 import * as V from "./ventanas.js";
 import { esc, datos } from "./util.js";
 import { t, idioma } from "./idioma.js";
+import { monedaEscondida } from "./monedas.js";
 
 const MAX = 4;
 const FECHA_OK = /^\d{4}-\d{2}-\d{2}$/;
@@ -31,6 +32,7 @@ export function ventanaNovedades() {
             ${Array.isArray(n.puntos) && n.puntos.length ? `<ul>${n.puntos.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
           </article>`).join("")
         : `<p class="muted">${t("Todavía no hay novedades.", "No updates yet.")}</p>`}
+        ${monedaEscondida("novedades")}
       </div>`;
   } });
 }

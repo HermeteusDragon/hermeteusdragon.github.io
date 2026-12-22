@@ -1,0 +1,19 @@
+{
+  "_ayuda": "Lo que se vende en el Bazar, en el orden en que sale. id: sección-pieza (no lo cambies después: quien ya lo tenga lo perdería). Las secciones son fondo, borde y simbolo. La pieza tiene que existir: un fondo, en css/guarida.css («Fondos del Bazar») y en FONDOS_BAZAR de js/personalizar.js; un borde, en BORDES de js/personalizar.js; un símbolo, en SIMBOLOS_BAZAR de js/perfil.js. precio: en monedas (si lo cambias, lo ya comprado conserva el suyo). Las monedas de cada logro están en datos/logros.json, y las de las visitas y las escondidas, al principio de js/monedas.js.",
+  "articulos": [
+    { "id": "fondo-abismo", "nombre": "Abismo", "nombre_en": "Abyss", "precio": 80 },
+    { "id": "fondo-forja", "nombre": "Forja", "nombre_en": "Forge", "precio": 80 },
+    { "id": "fondo-bosque", "nombre": "Bosque", "nombre_en": "Forest", "precio": 80 },
+    { "id": "fondo-tormenta", "nombre": "Tormenta", "nombre_en": "Storm", "precio": 120 },
+    { "id": "borde-ascuas", "nombre": "Ascuas", "nombre_en": "Embers", "precio": 40 },
+    { "id": "borde-abisal", "nombre": "Abisal", "nombre_en": "Abyssal", "precio": 40 },
+    { "id": "borde-aurora", "nombre": "Aurora", "nombre_en": "Aurora", "precio": 60 },
+    { "id": "borde-tesoro", "nombre": "Tesoro", "nombre_en": "Treasure", "precio": 60 },
+    { "id": "simbolo-huevo", "nombre": "Huevo", "nombre_en": "Egg", "precio": 20 },
+    { "id": "simbolo-garra", "nombre": "Garra", "nombre_en": "Claw", "precio": 20 },
+    { "id": "simbolo-espada", "nombre": "Espada", "nombre_en": "Sword", "precio": 20 },
+    { "id": "simbolo-ancla", "nombre": "Ancla", "nombre_en": "Anchor", "precio": 20 },
+    { "id": "simbolo-seta", "nombre": "Seta", "nombre_en": "Mushroom", "precio": 20 },
+    { "id": "simbolo-calavera", "nombre": "Calavera", "nombre_en": "Skull", "precio": 20 }
+  ]
+}

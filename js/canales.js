@@ -1,6 +1,7 @@
 /* Canales de YouTube dentro de GuaridaOS: ventana del canal y globo rojo de vídeos nuevos.
    Los vídeos salen de datos/videos.json, que actualiza la tarea automática de GitHub (tools/actualizar_videos.py).
    No hay reproductor dentro de la web: cada vídeo es su miniatura y se abre en YouTube, en una pestaña nueva. */
+import { monedaEscondida } from "./monedas.js";
 import * as V from "./ventanas.js";
 import { esc, guardado, abrirFuera, datos, fechaLarga } from "./util.js";
 import { t } from "./idioma.js";
@@ -82,7 +83,7 @@ export function ventanaCanal(canal, idVideo = null) {
           <img src="${esc(x.miniatura)}" alt="" loading="lazy">
           <span class="what"><b>${esc(x.titulo)}${nuevo(x)}</b><small>${esc(fechaLarga(x.fecha))}</small></span>
           <span class="go">↗</span>
-        </a></li>`).join("")}</ul>` : ""}`;
+        </a></li>`).join("")}</ul>` : ""}${canal === "dreamforge" ? monedaEscondida("canal") : ""}`;
     c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
     conectarAvisos(c, canal);
   } });

@@ -9,7 +9,7 @@ import { guardado } from "./util.js";
 const CLAVE = "gos_sonidos";
 const ARCHIVO = {
   abrir: "1", cerrar: "2", minimizar: "3", logro: "4", asistente: "5", activar: "6", maximizar: "7", elegir: "8",
-  hecho: "9", error: "10", tema: "11_12", personaje: "11_12", soltar: "13", confeti: "14", ordenar: "15",
+  hecho: "9", error: "10", tema: "11_12", personaje: "11_12", soltar: "13", confeti: "14", ordenar: "15", moneda: "moneda",
 };
 
 const leer = () => {
@@ -68,7 +68,7 @@ export function cambiarSonidos(cambios) {
 }
 
 /* «Elegir algo» suena igual en todas las ventanas: fondos, colores, símbolos, filtros, pestañas y listas para ordenar. */
-const ELEGIR = "[data-fondo], [data-barra], [data-color], [data-simbolo], [data-filtro], [data-tag], [data-tab], [data-orden]";
+const ELEGIR = "[data-fondo], [data-barra], [data-color], [data-simbolo], [data-filtro], [data-tag], [data-tab], [data-orden], [data-letra], [data-ajuste], [data-seccion], #fondo-movimiento";
 document.addEventListener("click", (e) => { if (e.isTrusted && e.target.closest?.(ELEGIR)) sonar("elegir"); }, true);
 document.addEventListener("change", (e) => { if (e.isTrusted && e.target.matches?.("select")) sonar("elegir"); }, true);
 if (estado.activo) bajarTodos();

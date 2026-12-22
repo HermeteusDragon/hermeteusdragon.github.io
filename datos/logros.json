@@ -1,16 +1,16 @@
 {
-  "_ayuda": "Logros de la Guarida (Perfil → Logros), en el orden en que se ven. id: nombre corto, sin espacios ni acentos (no lo cambies después: quien ya lo tenga lo perdería). nombre y descripcion (cómo se consigue); con «_en», en inglés. Imágenes de 48x48 en img/logros/: id.png (color) e id_gris.png (blanco y negro). accion: qué hay que hacer → «avisos:dragon» o «avisos:dreamforge» (activar la campanita), «discord» (entrar en el enlace), «calendario» (abrirlo), «recursos:id del juego en recursos.json», «jugar:nombre del juego en minúsculas y sin acentos», «fondo:propio» (subir una imagen), «asistente:cambiar» (otro personaje), «asistente:hablar» (pulsarlo), «app:instalada» (abrirla instalada), «perfil:crear». veces: cuántas veces hay que hacerlo (si falta, 1).",
+  "_ayuda": "Logros de la Guarida (Perfil → Logros), en el orden en que se ven. id: nombre corto, sin espacios ni acentos (no lo cambies después: quien ya lo tenga lo perdería). nombre y descripcion (cómo se consigue); con «_en», en inglés. Imágenes de 48x48 en img/logros/: id.png (color) e id_gris.png (blanco y negro). accion: qué hay que hacer → «avisos:dragon» o «avisos:dreamforge» (activar la campanita), «discord» (entrar en el enlace), «calendario» (abrirlo), «recursos:id del juego en recursos.json», «jugar:nombre del juego en minúsculas y sin acentos», «fondo:propio» (subir una imagen), «asistente:cambiar» (otro personaje), «asistente:hablar» (pulsarlo), «app:instalada» (abrirla instalada), «perfil:crear», «bazar:comprar». veces: cuántas veces hay que hacerlo (si falta, 1). monedas: las que da para el Bazar (si falta, 20).",
   "logros": [
-    { "id": "dragon", "accion": "avisos:dragon",
+    { "id": "dragon", "accion": "avisos:dragon", "monedas": 40,
       "nombre": "Fan de HermeteusDragon", "nombre_en": "HermeteusDragon Fan",
       "descripcion": "Activa la campanita de HermeteusDragon.", "descripcion_en": "Turn on the bell for HermeteusDragon." },
-    { "id": "dreamforge", "accion": "avisos:dreamforge",
+    { "id": "dreamforge", "accion": "avisos:dreamforge", "monedas": 40,
       "nombre": "Fan de HermeteusDreamforge", "nombre_en": "HermeteusDreamforge Fan",
       "descripcion": "Activa la campanita de HermeteusDreamforge.", "descripcion_en": "Turn on the bell for HermeteusDreamforge." },
     { "id": "discord", "accion": "discord",
       "nombre": "Socializador", "nombre_en": "Socialiser",
       "descripcion": "Entra en el enlace de Discord.", "descripcion_en": "Follow the Discord link." },
-    { "id": "calendario", "accion": "calendario", "veces": 11,
+    { "id": "calendario", "accion": "calendario", "veces": 11, "monedas": 40,
       "nombre": "No se pierde nada", "nombre_en": "Never Misses a Thing",
       "descripcion": "Revisa el calendario más de 10 veces.", "descripcion_en": "Check the calendar more than 10 times." },
     { "id": "subnautica", "accion": "recursos:subnautica",
@@ -34,8 +34,11 @@
     { "id": "asistente", "accion": "asistente:cambiar",
       "nombre": "Cambio de guardia", "nombre_en": "Changing of the Guard",
       "descripcion": "Cambia de asistente en «Personalizar».", "descripcion_en": "Change your assistant in «Customise»." },
-    { "id": "app", "accion": "app:instalada",
+    { "id": "app", "accion": "app:instalada", "monedas": 40,
       "nombre": "Como en casa", "nombre_en": "Right at Home",
-      "descripcion": "Instala la Guarida como aplicación y ábrela.", "descripcion_en": "Install GuaridaOS as an app and open it." }
+      "descripcion": "Instala la Guarida como aplicación y ábrela.", "descripcion_en": "Install GuaridaOS as an app and open it." },
+    { "id": "capricho", "accion": "bazar:comprar", "monedas": 0,
+      "nombre": "Primer capricho", "nombre_en": "First Treat",
+      "descripcion": "Compra algo en el Bazar.", "descripcion_en": "Buy something at the Bazaar." }
   ]
 }

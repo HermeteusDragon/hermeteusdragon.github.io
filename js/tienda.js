@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, sinAcentos } from "./util.js";
 import { t, LOCAL, etiqueta } from "./idioma.js";
+import { monedaEscondida } from "./monedas.js";
 
 /* Etiquetas por las que se filtra: todas menos «Navegador», que aquí la llevan todos. */
 const etiquetas = (j) => (j.etiquetas || []).filter((e) => sinAcentos(e) !== "navegador");
@@ -37,6 +38,7 @@ function abrirFicha(j, jugar) {
           <button type="button" class="btn tienda-jugar">${t("▶ Jugar", "▶ Play")}</button>
           ${j.url ? `<a class="btn ghost" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
         </div>
+        ${sinAcentos(j.nombre) === "hoardbreaker" ? monedaEscondida("juego") : ""}
       </div>`;
     c.querySelector(".tienda-jugar").addEventListener("click", () => jugar(j));
   } });

@@ -29,6 +29,11 @@ export function unirLogros(otros) {
 
 const lista = () => (datos.logros?.logros || []).filter((l) => l && ID_OK.test(l.id || "") && l.nombre);
 const veces = (l) => Math.max(1, Number(l.veces) || 1);
+/* Monedas del Bazar que da cada logro: 20 si no dice otra cosa. */
+const monedas = (l) => (Number.isInteger(l.monedas) && l.monedas >= 0 ? l.monedas : 20);
+export const monedasDeLogros = () => { const g = leerLogros(); return lista().reduce((a, l) => a + (Object.hasOwn(g.hechos, l.id) ? monedas(l) : 0), 0); };
+export const totalLogros = () => lista().length;
+const textoMonedas = (l) => (monedas(l) ? ` · ${monedas(l)} ${t("monedas", "coins")}` : "");
 
 /* Alguien ha hecho algo que puede dar un logro. */
 export function accion(cual) {
@@ -78,7 +83,7 @@ async function siguiente() {
   }
   zona.innerHTML = `<button type="button" class="logro-aviso">
       <img src="img/logros/${esc(l.id)}.png" alt="" width="72" height="72">
-      <span><small>${t("¡Logro conseguido!", "Achievement unlocked!")}</small><b>${esc(l.nombre)}</b></span></button>`;
+      <span><small>${t("¡Logro conseguido!", "Achievement unlocked!")}${monedas(l) ? ` +${monedas(l)} ${t("monedas", "coins")}` : ""}</small><b>${esc(l.nombre)}</b></span></button>`;
   sonar("logro");
   let fin;
   const cerrar = () => { clearTimeout(fin); zona.innerHTML = ""; siguiente(); };
@@ -136,11 +141,11 @@ function pintarLista(panel) {
       <b>${partible(l.nombre)}</b>
       <span>${partible(l.descripcion || "")}</span>
       <small>${si ? `${t("Conseguido el", "Unlocked on")} ${esc(fechaLarga(new Date(a, m - 1, d)))}`
-        : veces(l) > 1 ? t(`Sin conseguir · ${van} de ${veces(l)}`, `Locked · ${van} of ${veces(l)}`) : t("Sin conseguir", "Locked")}</small>
+        : veces(l) > 1 ? t(`Sin conseguir · ${van} de ${veces(l)}`, `Locked · ${van} of ${veces(l)}`) : t("Sin conseguir", "Locked")}${si ? "" : textoMonedas(l)}</small>
     </li>`;
   }).join("");
   panel.querySelector(".logros-vacio").textContent = vista.length ? ""
     : filtro === "hechos" ? t("Todavía no has conseguido ninguno. ¡A por el primero!", "You haven't unlocked any yet. Go for the first one!")
     : t("¡Los tienes todos!", "You've got them all!");
 }
-const repintar = () => { const p = document.querySelector('.perfil-panel[data-panel="logros"]'); if (p?.querySelector(".logros")) pintarLista(p); };
+const repintar = () => { document.dispatchEvent(new Event("gos-logros")); const p = document.querySelector('.perfil-panel[data-panel="logros"]'); if (p?.querySelector(".logros")) pintarLista(p); };
