@@ -1,0 +1,41 @@
+{
+  "_ayuda": "Lo que dice el asistente. FRASES: comentarios sueltos, cada pocos minutos. texto y texto_en (inglés). Condiciones, todas opcionales: dias (lunes, martes, miércoles, jueves, viernes, sábado, domingo), horas («21-6» = de las 21:00 a las 5:59), fecha (id de una fecha especial de abajo) y ventana (la dice al abrir esa ventana: recursos, res-minecraft, res-subnautica, calendario, semana, proyectos, tienda, ficha, discord, canal-dragon, canal-dreamforge, perfil, personalizar, novedades, cookies). FECHAS: días especiales, de «desde» a «hasta» (MM-DD, incluidos los dos). Si coinciden varias, gana la primera. gorro: navidad, halloween o fiesta (dibujos img/asistente/gorro_*.png). saludo: lo que añade al saludar ese día. confeti: true para celebrarlo. anio: año en que empezó; {años} en el saludo se cambia por los que cumple. Para ver una fecha antes de que llegue, abre la web con ?dia=10-31 al final.",
+  "fechas": [
+    { "id": "cumple-dragon", "desde": "01-10", "hasta": "01-10", "gorro": "fiesta", "confeti": true, "anio": 2015,
+      "saludo": "¡Hoy el canal HermeteusDragon cumple {años} años!", "saludo_en": "The HermeteusDragon channel turns {años} today!" },
+    { "id": "cumple-dreamforge", "desde": "10-10", "hasta": "10-10", "gorro": "fiesta", "confeti": true, "anio": 2022,
+      "saludo": "¡Hoy el canal Hermeteus Dreamforge cumple {años} años!", "saludo_en": "The Hermeteus Dreamforge channel turns {años} today!" },
+    { "id": "halloween", "desde": "10-24", "hasta": "10-31", "gorro": "halloween",
+      "saludo": "¿Truco o trato? Yo ya me he puesto la calabaza.", "saludo_en": "Trick or treat? I've already got my pumpkin on." },
+    { "id": "navidad", "desde": "12-20", "hasta": "01-06", "gorro": "navidad",
+      "saludo": "¡Felices fiestas desde la guarida!", "saludo_en": "Happy holidays from the den!" }
+  ],
+  "frases": [
+    { "texto": "Si me arrastras, me quedo donde me dejes.", "texto_en": "Drag me and I'll stay where you leave me." },
+    { "texto": "¿Buscas algo? Púlsame y escribe.", "texto_en": "Looking for something? Tap me and type." },
+    { "texto": "Bonito escritorio. Se nota quién manda aquí.", "texto_en": "Nice desktop. I can tell who's in charge here." },
+    { "texto": "¿Ya has visto tus logros? Están en tu perfil.", "texto_en": "Have you seen your achievements? They're in your profile." },
+    { "texto": "Estoy vigilando la guarida. Todo en orden.", "texto_en": "I'm keeping watch over the den. All clear." },
+    { "texto": "En «Personalizar» puedes cambiar el fondo… y hasta a mí.", "texto_en": "In «Customise» you can change the wallpaper… and even me." },
+    { "texto": "Es lunes. Poco a poco, que la semana es larga.", "texto_en": "It's Monday. Easy does it, it's a long week.", "dias": ["lunes"] },
+    { "texto": "Mitad de semana. ¡Ya queda menos!", "texto_en": "Halfway through the week. Nearly there!", "dias": ["miércoles"] },
+    { "texto": "¡Por fin viernes!", "texto_en": "Friday at last!", "dias": ["viernes"] },
+    { "texto": "Fin de semana: buen momento para una partida.", "texto_en": "It's the weekend: a good time for a game.", "dias": ["sábado", "domingo"] },
+    { "texto": "Qué madrugador. ¿Has desayunado?", "texto_en": "Up early! Have you had breakfast?", "horas": "6-9" },
+    { "texto": "Se acerca la hora de comer. Hasta los dragones paran.", "texto_en": "Lunchtime is near. Even dragons take a break.", "horas": "13-15" },
+    { "texto": "Buena hora para un vídeo tranquilo.", "texto_en": "A good time for a relaxed video.", "horas": "20-23" },
+    { "texto": "Es muy tarde. La guarida seguirá aquí mañana.", "texto_en": "It's very late. The den will still be here tomorrow.", "horas": "0-5" },
+    { "texto": "Este gorro abriga más de lo que parece.", "texto_en": "This hat is warmer than it looks.", "fecha": "navidad" },
+    { "texto": "¿Y si la calabaza me mira a mí?", "texto_en": "What if the pumpkin is looking at me?", "fecha": "halloween" },
+    { "texto": "Aquí guardamos lo que de verdad sirve.", "texto_en": "This is where we keep the useful stuff.", "ventana": "recursos" },
+    { "texto": "Cuidado con los creepers.", "texto_en": "Watch out for creepers.", "ventana": "res-minecraft" },
+    { "texto": "Respira hondo antes de bajar.", "texto_en": "Take a deep breath before diving.", "ventana": "res-subnautica" },
+    { "texto": "A ver qué se viene…", "texto_en": "Let's see what's coming…", "ventana": "calendario" },
+    { "texto": "¡Vamos a jugar!", "texto_en": "Let's play!", "ventana": "tienda" },
+    { "texto": "Todo esto está hecho aquí, en la guarida.", "texto_en": "All of this was made here, in the den.", "ventana": "proyectos" },
+    { "texto": "Pasa y saluda, que no mordemos.", "texto_en": "Come in and say hi, we don't bite.", "ventana": "discord" },
+    { "texto": "¿Palomitas?", "texto_en": "Popcorn?", "ventana": "canal-dragon" },
+    { "texto": "Toca pensar un rato en cómo se hacen los juegos.", "texto_en": "Time to think about how games are made.", "ventana": "canal-dreamforge" },
+    { "texto": "¿Nuevo fondo? Me gusta cambiar de vistas.", "texto_en": "New wallpaper? I like a change of view.", "ventana": "personalizar" }
+  ]
+}

@@ -18,6 +18,18 @@
       "nombre": "Aurora",
       "nombre_en": "Aurora",
       "patron": "aurora"
+    },
+    {
+      "id": "escamas",
+      "nombre": "Escamas",
+      "nombre_en": "Scales",
+      "patron": "escamas"
+    },
+    {
+      "id": "constelacion",
+      "nombre": "Constelación",
+      "nombre_en": "Constellation",
+      "patron": "constelacion"
     }
   ]
 }

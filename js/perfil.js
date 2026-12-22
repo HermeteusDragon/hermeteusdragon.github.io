@@ -6,7 +6,7 @@ import * as V from "./ventanas.js";
 import { esc, guardado } from "./util.js";
 import { t } from "./idioma.js";
 import { leerFondo, limpiarFondo, guardarFondo } from "./personalizar.js";
-import { leerLogros, unirLogros, limpiarLogros, pintarLogros } from "./logros.js";
+import { accion, leerLogros, unirLogros, limpiarLogros, pintarLogros } from "./logros.js";
 
 const CLAVE = "gos_perfil";
 const VERSION = 1;          // sube si cambia la forma del dato, y pasa lo viejo a lo nuevo en limpiar()
@@ -67,7 +67,7 @@ function limpiar(o) {
 }
 
 export const leerPerfil = () => limpiar(guardado.leer(CLAVE));
-const guardar = (pf) => { guardado.escribir(CLAVE, pf); avisar(); };
+const guardar = (pf) => { guardado.escribir(CLAVE, pf); avisar(); accion("perfil:crear"); };
 
 /* Quien quiera enterarse de los cambios (la barra de tareas). */
 const oyentes = new Set();

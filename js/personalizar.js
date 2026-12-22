@@ -5,6 +5,7 @@
 import * as V from "./ventanas.js";
 import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
+import { accion } from "./logros.js";
 import { PERSONAJES, personajeActual, cambiarPersonaje } from "./asistente.js";
 
 const CLAVE = "gos_fondo";
@@ -61,7 +62,7 @@ export function ponerTema(modo) {
 }
 export const cambiarTema = () => ponerTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
-const PATRONES = new Set(["panal", "plano", "aurora"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
+const PATRONES = new Set(["panal", "plano", "aurora", "escamas", "constelacion"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
 const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test(f.id || "") && (f.imagen || PATRONES.has(f.patron)));
 
 /* Deja un fondo válido o null. elegido: "defecto", "propio" o el id de un fondo predefinido. */
@@ -384,6 +385,7 @@ export function ventanaPersonalizar() {
       try { d = await reducir(a); } catch { d = null; }
       if (!d) { decir(t("No he podido abrir esa imagen. Prueba con otra (JPG o PNG).", "I couldn't open that image. Try another one (JPG or PNG).")); return; }
       if (!guardarFondo({ ...leerFondo(), elegido: "propio", imagen: d })) { decir(t("No cabe en el espacio de este navegador. Prueba con una imagen más sencilla.", "It doesn't fit in this browser's storage. Try a simpler image.")); return; }
+      accion("fondo:propio");
       decir(t("Fondo cambiado.", "Wallpaper changed."));
       pintar();
     });

@@ -1,5 +1,8 @@
 /* Asistente de GuaridaOS: el dragón de Hoardbreaker, que saluda y ayuda a encontrar las cosas.
-   - Saluda una vez al día según la hora del dispositivo (con tu nombre, si tienes perfil). Ese bocadillo se cierra solo.
+   - Al abrir la Guarida saluda (una vez al día, según la hora y con tu nombre, si tienes perfil) y cuenta lo nuevo: vídeos sin ver
+     y el próximo evento de la semana, con un botón para ir. Ese bocadillo se cierra solo.
+   - Cada pocos minutos, y al abrir algunas ventanas, dice una frase de datos/asistente.json (según el día, la hora o la ventana).
+   - En las fechas especiales (el mismo archivo) lleva un gorro. Con ?dia=MM-DD en la dirección se ve como si fuera ese día.
    - Al pulsarlo pregunta «¿En qué te puedo ayudar?» y busca en toda la guarida (es el antiguo buscador de la barra).
    - Se puede arrastrar (ratón, dedo o flechas del teclado) y se esconde con su botón de la barra de tareas.
      Ctrl+K abre el buscador aunque esté escondido (sale un momento y se vuelve a esconder al cerrar).
@@ -11,9 +14,10 @@
    - Hay varios personajes (PERSONAJES); se elige en Personalizar. Todos tienen la misma hoja de 7 fotogramas y miran a la derecha.
    - Guarda en gos_asistente: { oculto, x, y, saludo, personaje }. x e y van de 0 a 1 (así aguanta cambios de tamaño). */
 import { ICONOS } from "./iconos.js";
-import { $, esc, sinAcentos, guardado, hoyISO } from "./util.js";
+import { $, esc, sinAcentos, guardado, hoyISO, datos } from "./util.js";
 import { t } from "./idioma.js";
 import { leerPerfil } from "./perfil.js";
+import { accion } from "./logros.js";
 
 const CLAVE = "gos_asistente";
 // Fotogramas de la hoja, de izquierda a derecha (el 1, boca cerrada, es el normal).
@@ -25,13 +29,14 @@ const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Personajes: hoja de 7 fotogramas en fila (ver FOTO), mirando a la derecha. Los dibujos se crean con los scripts
    de PROYECTOS_TOOLS/GuaridaOS_Assets/asistente, fuera del repositorio (dragón: dragon_asistente.pxo; lobo: lobo.js, desde lobo_referencia.webp; goblin: goblin.js; slime: slime.js; polilla: polilla.js, desde polilla_referencia.webp).
-   Las hojas PNG de img/asistente son las que usa la web: no se quitan. */
+   Las hojas PNG de img/asistente son las que usa la web: no se quitan.
+   cabeza: dónde se apoya el gorro de las fechas especiales [x, y, ancho], en % del dibujo (gorros: gorros.js). */
 export const PERSONAJES = {
-  dragon: { nombre: ["Dragón", "Dragon"], hoja: "img/asistente/dragon.png" },
-  lobo: { nombre: ["Lobo", "Wolf"], hoja: "img/asistente/lobo.png" },
-  goblin: { nombre: ["Goblin", "Goblin"], hoja: "img/asistente/goblin.png" },
-  slime: { nombre: ["Slime", "Slime"], hoja: "img/asistente/slime.png" },
-  polilla: { nombre: ["Polilla", "Moth"], hoja: "img/asistente/polilla.png" },
+  dragon: { nombre: ["Dragón", "Dragon"], hoja: "img/asistente/dragon.png", cabeza: [54, 21, 27] },
+  lobo: { nombre: ["Lobo", "Wolf"], hoja: "img/asistente/lobo.png", cabeza: [57, 17, 27] },
+  goblin: { nombre: ["Goblin", "Goblin"], hoja: "img/asistente/goblin.png", cabeza: [61, 15, 36] },
+  slime: { nombre: ["Slime", "Slime"], hoja: "img/asistente/slime.png", cabeza: [51, 40, 34] },
+  polilla: { nombre: ["Polilla", "Moth"], hoja: "img/asistente/polilla.png", cabeza: [54, 24, 27] },
 };
 
 const leer = () => {
@@ -43,7 +48,7 @@ const leer = () => {
 let estado = leer();
 const guardar = () => guardado.escribir(CLAVE, estado);
 
-let raiz, dragon, globo, boton, indice;
+let raiz, dragon, globo, boton, indice, novedades = () => [], puedeHablar = () => true;
 let modo = null;          // null · "saludo" · "ayuda"
 let temporal = false;     // visible solo porque se ha pulsado Ctrl+K con el dragón escondido
 let hablaT = 0, cierreT = 0, arrastrado = 0;
@@ -57,7 +62,7 @@ export function saludoDeHora(h = new Date().getHours()) {
 }
 
 /* ── La boca ── */
-const ponerFoto = (f) => dragon.style.setProperty("--foto", FOTO[f]);
+const ponerFoto = (f) => { dragon.style.setProperty("--foto", FOTO[f]); dragon.classList.toggle("sube", f === "respira"); };   // «sube»: el gorro acompaña a la cabeza
 function callar() { clearInterval(hablaT); hablando = false; ponerFoto("cerrada"); respirando = false; }
 function hablar(texto) {
   clearInterval(hablaT);
@@ -151,7 +156,8 @@ function situar() {
 /* ── El bocadillo: encima del dragón si cabe; si no, debajo; y siempre dentro de la pantalla ── */
 function colocarGlobo() {
   if (!globo || globo.hidden) return;
-  const r = dragon.getBoundingClientRect(), l = limites();
+  const d = dragon.getBoundingClientRect(), g = raiz.querySelector(".asis-gorro").getBoundingClientRect(), l = limites();
+  const r = { left: d.left, width: d.width, bottom: d.bottom, top: g.height ? Math.min(d.top, g.top) : d.top };   // con el gorro, si lleva
   const lista = globo.querySelector(".asis-res");
   if (lista) lista.style.maxHeight = "";
   const sitioArriba = r.top - 14 - l.arriba, sitioAbajo = l.abajo - r.bottom - 14;
@@ -191,48 +197,130 @@ function abrirGlobo(tipo, html, texto) {
   globo.innerHTML = html;
   globo.hidden = false;
   dragon.setAttribute("aria-expanded", String(tipo === "ayuda"));
+  ultimoGlobo = performance.now();
+  globo.onpointerenter = globo.onpointerleave = globo.onfocusin = globo.onfocusout = null;
   colocarGlobo();
   hablar(texto);
 }
+/* El bocadillo de saludo se cierra solo, salvo que tengas el ratón o el foco encima. */
+function cerrarSolo(ms) {
+  const parar = () => clearTimeout(cierreT);
+  const programar = () => { parar(); cierreT = setTimeout(() => modo === "saludo" && cerrarGlobo(), ms); };
+  globo.onpointerenter = globo.onfocusin = parar;
+  globo.onpointerleave = globo.onfocusout = programar;
+  programar();
+}
 
-/* ── Saludo: una vez al día, y solo si el dragón está a la vista ── */
 /* ── Cambiar de personaje (desde Personalizar) ── */
 export const personajeActual = () => estado.personaje;
 function aplicarPersonaje() {
   if (!raiz) return;
   raiz.dataset.personaje = estado.personaje;
   raiz.querySelector(".asis-sprite").style.backgroundImage = `url("${PERSONAJES[estado.personaje].hoja}")`;
+  const gorro = raiz.querySelector(".asis-gorro"), g = fechaEspecial()?.gorro;
+  gorro.hidden = !GORROS.has(g);
+  if (gorro.hidden) return;
+  const [x, y, w] = PERSONAJES[estado.personaje].cabeza;
+  gorro.style.cssText = `left:${x - w / 2}%;bottom:${100 - y - w * 0.1}%;width:${w}%;background-image:url("img/asistente/gorro_${g}.png")`;
+}
+
+/* ── Fechas especiales y frases (datos/asistente.json) ── */
+const GORROS = new Set(["navidad", "halloween", "fiesta"]);
+const DIA_PRUEBA = (new URLSearchParams(location.search).get("dia") || "").match(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)?.[0];
+function fechaEspecial() {
+  const hoy = DIA_PRUEBA || hoyISO().slice(5);
+  return (datos.asistente?.fechas || []).find((f) => f.desde <= f.hasta ? hoy >= f.desde && hoy <= f.hasta : hoy >= f.desde || hoy <= f.hasta) || null;   // «12-20» a «01-06» pasa de año
+}
+const textoFecha = (f) => String(f.saludo || "").replace("{años}", new Date().getFullYear() - (Number(f.anio) || 0));
+
+const SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+const dichas = new Set();   // para no repetirse hasta haberlas dicho todas
+let ultimoGlobo = 0;
+function cumple(f, ventana) {
+  if (f.ventana ? !ventana || (ventana !== f.ventana && !ventana.startsWith(f.ventana + "-")) : ventana) return false;
+  const d = new Date();
+  if (f.dias && !f.dias.some((x) => sinAcentos(x) === SEMANA[d.getDay()])) return false;
+  if (f.fecha && f.fecha !== fechaEspecial()?.id) return false;
+  const h = /^(\d{1,2})-(\d{1,2})$/.exec(f.horas || "");
+  if (h) { const [a, b] = [+h[1], +h[2]], n = d.getHours(); if (a <= b ? n < a || n >= b : n < a && n >= b) return false; }
+  return !!f.texto;
+}
+/* Dice una frase suelta (o una sobre la ventana que se acaba de abrir), si no molesta. */
+function decirFrase(ventana = null) {
+  const activo = document.activeElement;
+  if (!raiz || raiz.hidden || modo || document.hidden || !puedeHablar() || activo?.matches?.("input, textarea, select")) return;
+  const todas = (datos.asistente?.frases || []).filter((f) => cumple(f, ventana));
+  let quedan = todas.filter((f) => !dichas.has(f));
+  if (!quedan.length && !ventana) { todas.forEach((f) => dichas.delete(f)); quedan = todas; }
+  if (!quedan.length) return;
+  // Las que son de este día, hora o fecha tienen el doble de papeletas que las generales
+  const bombo = quedan.flatMap((f) => (f.dias || f.horas || f.fecha ? [f, f] : [f]));
+  const f = bombo[Math.floor(Math.random() * bombo.length)];
+  dichas.add(f);
+  abrirGlobo("saludo", `<p class="asis-texto" role="status">${esc(f.texto)}</p>`, f.texto);
+  cerrarSolo(5500);
+}
+let fraseT = 0;
+function programarFrase() { clearTimeout(fraseT); fraseT = setTimeout(() => { if (performance.now() - ultimoGlobo > 60000) decirFrase(); programarFrase(); }, azar(4, 7) * 60000); }
+
+/* La Guarida avisa de que se ha abierto una ventana: a veces hay algo que decir (una vez por ventana y sin agobiar). */
+let comentarioT = 0;
+export function ventanaAbierta(id) {
+  clearTimeout(comentarioT);
+  comentarioT = setTimeout(() => { if (performance.now() - ultimoGlobo > 40000) decirFrase(id); }, 1200);
 }
 export function cambiarPersonaje(id) {
   if (!Object.hasOwn(PERSONAJES, id) || id === estado.personaje) return;
   estado.personaje = id;
   guardar();
+  accion("asistente:cambiar");
   aplicarPersonaje();
   if (!raiz || raiz.hidden) return;
   cerrarGlobo();
   const texto = t("¡Hola! Ahora te ayudo yo.", "Hi! I'll be helping you now.");
   abrirGlobo("saludo", `<p class="asis-texto" role="status">${esc(texto)}</p>`, texto);
-  cierreT = setTimeout(() => modo === "saludo" && cerrarGlobo(), 3500);
+  cerrarSolo(3500);
 }
 
-export function saludarSiToca() {
-  if (!raiz || estado.oculto || modo || estado.saludo === hoyISO()) return;
-  estado.saludo = hoyISO();
-  guardar();
+/* ── Al abrir la Guarida: saluda (una vez al día) y cuenta lo nuevo, solo si el asistente está a la vista ──
+   novedades() devuelve [{ texto, boton, ir }]. Si ya ha saludado hoy y no hay nada nuevo, dice una frase. */
+export function recibir() {
+  if (!raiz || estado.oculto || modo) return;
+  const primera = estado.saludo !== hoyISO() || !!DIA_PRUEBA, lista = novedades(), especial = primera ? fechaEspecial() : null;
+  if (!primera && !lista.length) return decirFrase();
   const nombre = leerPerfil()?.nombre;
-  const hola = `${saludoDeHora()}${nombre ? `, ${nombre}` : ""}!`;
-  const texto = t("¡", "") + hola;
-  abrirGlobo("saludo", `<p class="asis-texto" role="status">${esc(texto)}</p>
-    <p class="asis-sub">${t("Si buscas algo, pulsa sobre mí.", "If you're looking for something, tap me.")}</p>`, texto);
-  const programar = () => { clearTimeout(cierreT); cierreT = setTimeout(() => modo === "saludo" && cerrarGlobo(), 6500); };
-  globo.onpointerenter = () => clearTimeout(cierreT);
-  globo.onpointerleave = programar;
-  programar();
+  const hola = primera ? t("¡", "") + `${saludoDeHora()}${nombre ? `, ${nombre}` : ""}!` : "";
+  if (primera && !DIA_PRUEBA) { estado.saludo = hoyISO(); guardar(); }
+  abrirGlobo("saludo", `<div role="status">${hola ? `<p class="asis-texto">${esc(hola)}</p>` : ""}
+      ${especial?.saludo ? `<p class="asis-especial">${esc(textoFecha(especial))}</p>` : ""}
+      ${lista.map((n) => `<p class="asis-nuevo">${esc(n.texto)}</p>`).join("")}
+      ${lista.length ? "" : `<p class="asis-sub">${t("Si buscas algo, pulsa sobre mí.", "If you're looking for something, tap me.")}</p>`}</div>
+    ${lista.length ? `<div class="asis-botones">${lista.map((n, i) => `<button type="button" class="btn${i ? " ghost" : ""}" data-n="${i}">${esc(n.boton)}</button>`).join("")}</div>` : ""}`,
+    [hola, especial?.saludo, ...lista.map((n) => n.texto)].join(" "));
+  globo.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { const n = lista[b.dataset.n]; cerrarGlobo(); n.ir(); }));
+  if (especial?.confeti) confeti();
+  cerrarSolo(lista.length ? 14000 : 7000);
+}
+
+/* Lluvia de confeti sobre el asistente (aniversarios). */
+function confeti() {
+  if (quieto()) return;
+  const caja = document.createElement("div");
+  caja.className = "asis-confeti";
+  caja.setAttribute("aria-hidden", "true");
+  const col = ["#ff5b8e", "#ffd25e", "#4ad0ff", "#7ddc6a", "#9b84ff"];
+  caja.innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="background:${col[i % 5]};--x:${Math.round(azar(-170, 170))}px;--y:${Math.round(azar(-230, -60))}px;--g:${Math.round(azar(180, 900))}deg;animation-delay:${Math.round(azar(0, 350))}ms"></i>`).join("");
+  const r = raiz.getBoundingClientRect();
+  caja.style.left = `${r.left + r.width / 2}px`;
+  caja.style.top = `${r.top + r.height / 3}px`;
+  document.body.append(caja);
+  setTimeout(() => caja.remove(), 3200);
 }
 
 /* ── Ayuda: «¿En qué te puedo ayudar?» y el buscador ── */
 function abrirAyuda() {
   if (raiz.hidden) { temporal = true; raiz.hidden = false; situar(); }
+  accion("asistente:hablar");
   const pregunta = t("¿En qué te puedo ayudar?", "How can I help you?");
   abrirGlobo("ayuda", `<p class="asis-texto" id="asis-pregunta">${pregunta}</p>
     <div class="asis-buscar">
@@ -241,7 +329,6 @@ function abrirAyuda() {
         aria-controls="asis-res" aria-labelledby="asis-pregunta" placeholder="${t("Vídeos, juegos, ajustes…", "Videos, games, settings…")}">
     </div>
     <ul class="asis-res" id="asis-res" role="listbox" aria-label="${t("Resultados", "Results")}"></ul>`, pregunta);
-  globo.onpointerenter = globo.onpointerleave = null;
   conectarBuscador();
 }
 const alternarAyuda = () => (modo === "ayuda" ? cerrarGlobo({ volver: true }) : abrirAyuda());
@@ -354,6 +441,8 @@ function alternarVisible() {
 /* indice(): la lista de cosas que se pueden buscar, la misma que usaba el buscador ({ t, k, tipo, icono, ir }). */
 export function iniciarAsistente(opciones) {
   indice = opciones.indice;
+  novedades = opciones.novedades || novedades;
+  puedeHablar = opciones.puedeHablar || puedeHablar;
   boton = $("#tb-asistente");
   raiz = document.createElement("div");
   raiz.className = "asis";
@@ -361,7 +450,7 @@ export function iniciarAsistente(opciones) {
   raiz.hidden = estado.oculto;
   raiz.innerHTML = `<button type="button" class="asis-dragon" aria-haspopup="dialog" aria-expanded="false" aria-controls="asis-globo"
       aria-label="${t("Asistente: pulsa para buscar en la guarida. Muévelo con las flechas.", "Assistant: press to search the den. Move it with the arrow keys.")}"
-      title="${t("Pulsa para buscar · arrastra para moverlo", "Click to search · drag to move")}"><span class="asis-sprite"></span></button>`;
+      title="${t("Pulsa para buscar · arrastra para moverlo", "Click to search · drag to move")}"><span class="asis-sprite"><span class="asis-gorro" hidden></span></span></button>`;
   globo = document.createElement("div");
   globo.className = "asis-globo";
   globo.id = "asis-globo";
@@ -377,6 +466,7 @@ export function iniciarAsistente(opciones) {
   proximoParpadeo = performance.now() + azar(2000, 4000);
   proximaMirada = performance.now() + azar(8000, 15000);
   idle();
+  programarFrase();
   document.addEventListener("visibilitychange", () => idle());
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => idle());
 

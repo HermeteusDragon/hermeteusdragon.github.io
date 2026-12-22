@@ -502,6 +502,24 @@ html.con-fondo .desk-icon .sub { color: rgb(255 255 255 / .8); }
   --p-tam: 22px 22px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   --p-mini: 6px 6px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }
+[data-patron="escamas"] {
+  --p-esc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='.22' stroke-width='1.2'%3E%3Cpath d='M0 0a28 28 0 0 0 56 0M-28 28a28 28 0 0 0 56 0M28 28a28 28 0 0 0 56 0'/%3E%3Cpath d='M28 10v8M0 38v8M56 38v8' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E");
+  --p-img: var(--p-esc),
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent), transparent 55%),
+    radial-gradient(ellipse at 0 105%, color-mix(in srgb, var(--brand) 34%, transparent), transparent 60%);
+  --p-tam: 56px 56px, 100% 100%, 100% 100%;
+  --p-mini: 18px 18px, 100% 100%, 100% 100%;
+}
+[data-theme="light"][data-patron="escamas"], [data-theme="light"] [data-patron="escamas"] { --p-esc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%230b7fc0' stroke-opacity='.2' stroke-width='1.2'%3E%3Cpath d='M0 0a28 28 0 0 0 56 0M-28 28a28 28 0 0 0 56 0M28 28a28 28 0 0 0 56 0'/%3E%3Cpath d='M28 10v8M0 38v8M56 38v8' stroke-opacity='.2'/%3E%3C/g%3E%3C/svg%3E"); }
+[data-patron="constelacion"] {
+  --p-con: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='304' height='240'%3E%3Cpath d='M24 40 82 22 128 64 196 44M128 64 150 128 236 150 282 96M60 168 110 206 150 128M236 150 208 214' fill='none' stroke='%23c4b8ff' stroke-opacity='0.3'/%3E%3Cg fill='%23c4b8ff' fill-opacity='0.78'%3E%3Ccircle cx='24' cy='40' r='1.6'/%3E%3Ccircle cx='82' cy='22' r='1.6'/%3E%3Ccircle cx='128' cy='64' r='2.6'/%3E%3Ccircle cx='196' cy='44' r='1.6'/%3E%3Ccircle cx='150' cy='128' r='2.6'/%3E%3Ccircle cx='236' cy='150' r='2.6'/%3E%3Ccircle cx='282' cy='96' r='1.6'/%3E%3Ccircle cx='60' cy='168' r='1.6'/%3E%3Ccircle cx='110' cy='206' r='1.6'/%3E%3Ccircle cx='208' cy='214' r='1.6'/%3E%3Ccircle cx='286' cy='196' r='1.6'/%3E%3Ccircle cx='22' cy='112' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --p-img: var(--p-con),
+    radial-gradient(ellipse 60% 55% at 75% 20%, color-mix(in srgb, var(--brand) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 15% 90%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
+  --p-tam: 304px 240px, 100% 100%, 100% 100%;
+  --p-mini: 101px 80px, 100% 100%, 100% 100%;
+}
+[data-theme="light"][data-patron="constelacion"], [data-theme="light"] [data-patron="constelacion"] { --p-con: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='304' height='240'%3E%3Cpath d='M24 40 82 22 128 64 196 44M128 64 150 128 236 150 282 96M60 168 110 206 150 128M236 150 208 214' fill='none' stroke='%235b3fd6' stroke-opacity='0.26'/%3E%3Cg fill='%235b3fd6' fill-opacity='0.68'%3E%3Ccircle cx='24' cy='40' r='1.6'/%3E%3Ccircle cx='82' cy='22' r='1.6'/%3E%3Ccircle cx='128' cy='64' r='2.6'/%3E%3Ccircle cx='196' cy='44' r='1.6'/%3E%3Ccircle cx='150' cy='128' r='2.6'/%3E%3Ccircle cx='236' cy='150' r='2.6'/%3E%3Ccircle cx='282' cy='96' r='1.6'/%3E%3Ccircle cx='60' cy='168' r='1.6'/%3E%3Ccircle cx='110' cy='206' r='1.6'/%3E%3Ccircle cx='208' cy='214' r='1.6'/%3E%3Ccircle cx='286' cy='196' r='1.6'/%3E%3Ccircle cx='22' cy='112' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); }
 html[data-patron] body { background-image: var(--p-img); background-size: var(--p-tam); background-attachment: fixed; }
 .fondo-pic[data-patron] { background-color: var(--bg); background-image: var(--p-img); background-size: var(--p-mini); }
 
@@ -676,6 +694,16 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   background-position: calc(var(--foto, 1) * 100% / 6) 0; image-rendering: pixelated;
   filter: drop-shadow(0 5px 6px rgb(0 0 0 / .35));
 }
+.asis-sprite { position: relative; }
+.asis-gorro { position: absolute; aspect-ratio: 1; background: center bottom / 100% no-repeat; image-rendering: pixelated; }   /* fechas especiales; sitio y dibujo: aplicarPersonaje() */
+.asis-gorro[hidden] { display: none; }
+.sube .asis-gorro { translate: 0 -3%; }
+.asis-especial, .asis-nuevo { margin: 5px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.asis-nuevo:first-child { margin-top: 0; }
+.asis-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.asis-confeti { position: fixed; z-index: 822; width: 0; height: 0; pointer-events: none; }
+.asis-confeti i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: asis-confeti 2.4s cubic-bezier(.2, .7, .4, 1); }
+@keyframes asis-confeti { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--g)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 260px)) rotate(calc(var(--g) * 2)); } }
 .asis.listo .asis-sprite { transition: scale .2s ease; }
 .asis.mira-izq .asis-sprite { scale: -1 1; }   /* el dibujo mira a la derecha: en la mitad derecha se voltea para mirar al centro */
 .asis-dragon:hover .asis-sprite { transform: translateY(-3px); }

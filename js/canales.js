@@ -26,6 +26,10 @@ export const nuevos = (canal) => {
   return videosDe(canal).filter((x) => new Date(x.fecha) > d).length;
 };
 
+/* Los vídeos nuevos de los dos canales, del más nuevo al más viejo: [{ canal, ...vídeo }] (lo cuenta el asistente). */
+export const videosNuevos = () => Object.keys(datos.canales).flatMap((canal) => { const d = new Date(desde(canal)); return videosDe(canal).filter((x) => new Date(x.fecha) > d).map((x) => ({ ...x, canal })); })
+  .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
 function marcarVisto(canal) {
   const lista = videosDe(canal);
   const v = guardado.leer(CLAVE_VISTOS, {});

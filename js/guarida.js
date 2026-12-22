@@ -7,17 +7,17 @@ import { zoomEntraEnMarcos } from "./zoom_marco.js";
 import { accion, alPulsarAviso } from "./logros.js";
 import { barraSup } from "./ventanas.js";
 
-import { $, esc, sinAcentos, guardado, hoyISO, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
+import { $, esc, sinAcentos, guardado, hoyISO, sumarDias, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
 import { ventanaSemana, ventanaCalendario } from "./calendario.js";
-import { ventanaCanal, nuevos, videosDe, siCambianGlobos } from "./canales.js";
+import { ventanaCanal, nuevos, videosDe, siCambianGlobos, videosNuevos } from "./canales.js";
 import { t, idioma, LOCAL, etiqueta, traducirPagina, selectorIdioma } from "./idioma.js";
 import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia, suscrito } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
 import { abrirMenu } from "./menu.js";
-import { ventanaPersonalizar, aplicarFondo, cambiarTema } from "./personalizar.js";
+import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema } from "./personalizar.js";
 import { ventanaNovedades } from "./novedades.js";
-import { iniciarAsistente, saludarSiToca } from "./asistente.js";
+import { iniciarAsistente, recibir, personajeActual, ventanaAbierta } from "./asistente.js";
 
 /* ── Aplicaciones del escritorio ── */
 const APPS = [
@@ -474,7 +474,7 @@ function conectarIdioma(c) {
 /* ── Bienvenida: solo la primera vez, por encima de todo ── */
 function ventanaBienvenida() {
   V.abrir({ id: "bienvenida", titulo: t("Bienvenida", "Welcome"), icono: "info", ancho: 480, alto: 460, modal: true,
-    alCerrar: () => { guardado.escribir("gos_bienvenida", hoyISO()); setTimeout(saludarSiToca, 500); },
+    alCerrar: () => { guardado.escribir("gos_bienvenida", hoyISO()); setTimeout(recibir, 500); },
     pintar: (c) => {
       c.innerHTML = `<div class="bv-idioma"><span class="muted">Idioma / Language</span>${selectorIdioma()}</div>` + t(`<h2>Bienvenido a GuaridaOS</h2>
         <p>Este es el rincón de <b>Hermeteus</b>: aquí tienes los vídeos de <b>HermeteusDragon</b> y
@@ -595,13 +595,48 @@ function arranque() {
   });
 }
 
+/* ── Lo que cuenta el asistente al abrir la Guarida: vídeos sin ver y el próximo evento de la semana ── */
+function loNuevo() {
+  const r = [], v = videosNuevos(), e = eventosOrdenados().find((x) => x.fecha >= hoyISO() && x.fecha <= sumarDias(hoyISO(), 7));
+  if (v.length) {
+    const canal = datos.canales[v[0].canal]?.nombre || v[0].canal;
+    r.push({
+      texto: v.length === 1 ? t(`Hay un vídeo nuevo de ${canal}: «${v[0].titulo}». ¿Lo vemos?`, `There's a new ${canal} video: “${v[0].titulo}”. Shall we watch it?`)
+        : t(`Hay ${v.length} vídeos nuevos. El último es de ${canal}: «${v[0].titulo}». ¿Lo vemos?`, `There are ${v.length} new videos. The latest is from ${canal}: “${v[0].titulo}”. Shall we watch it?`),
+      boton: t("Ver el vídeo", "Watch the video"), ir: () => ventanaCanal(v[0].canal, v[0].id),
+    });
+  }
+  if (e) r.push({ texto: `${diaCorto(e.fecha)}${e.hora ? t(` a las ${e.hora}`, ` at ${e.hora}`) : ""}: ${e.titulo}.`, boton: t("Ver el calendario", "Open the calendar"), ir: () => ventanaCalendario(e.fecha) });
+  return r;
+}
+/* El asistente no interrumpe con un juego o una ventana de aviso delante, al ajustar el fondo ni, en el móvil, con una ventana abierta. */
+const puedeHablar = () => !document.body.classList.contains("encuadrando") && $("#boot").hidden
+  && !V.lista().some((v) => !v.min && (v.velo || (v.foco && (v.id.startsWith("jugar-") || V.esMovil()))));
+/* Avisa al asistente de cada ventana que se abre. */
+let abiertas = new Set();
+function mirarVentanas() {
+  const ahora = new Set(V.lista().map((v) => v.id));
+  const nueva = [...ahora].find((id) => !abiertas.has(id));
+  abiertas = ahora;
+  if (nueva) ventanaAbierta(nueva);
+}
+/* Logros por cosas hechas antes de que existieran, y el de tener la Guarida instalada. */
+function logrosDeAntes() {
+  Object.keys(datos.canales).filter(suscrito).forEach((canal) => accion(`avisos:${canal}`));
+  if (leerPerfil()) accion("perfil:crear");
+  if (leerFondo().imagen) accion("fondo:propio");
+  if (personajeActual() !== "dragon") accion("asistente:cambiar");
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) accion("app:instalada");
+  addEventListener("appinstalled", () => accion("app:instalada"));
+}
+
 /* ── Inicio ── */
 async function iniciar() {
   traducirPagina();
   aplicarFondo();   // la imagen propia ya, antes de cargar los datos
   await Promise.all([cargarDatos(), arranque()]);
   aplicarFondo();   // y los fondos predefinidos, que salen de datos/fondos.json
-  V.siCambia(pintarBarra);
+  V.siCambia(() => { pintarBarra(); mirarVentanas(); });
   siCambianGlobos(pintarGlobos);
   $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#0a0c18" : "#e9ecf5";
   pintarEscritorio();
@@ -610,7 +645,7 @@ async function iniciar() {
   addEventListener("resize", recolocar);
   avisarMasIconos();
   reloj();
-  iniciarAsistente({ indice });
+  iniciarAsistente({ indice, novedades: loNuevo, puedeHablar });
   $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
@@ -622,12 +657,11 @@ async function iniciar() {
   pintarPerfil(leerPerfil());
   siCambiaPerfil(pintarPerfil);
   alPulsarAviso(() => ventanaPerfil("logros"));
-  Object.keys(datos.canales).filter(suscrito).forEach((canal) => accion(`avisos:${canal}`));   // quien ya tenía la campanita puesta
+  logrosDeAntes();
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement?.id !== "asis-buscar") V.cerrarModal(); });
 
-  ventanaSemana();
   if (!guardado.leer("gos_bienvenida")) ventanaBienvenida();
-  else setTimeout(saludarSiToca, 700);
+  else setTimeout(recibir, 700);
 }
 
 iniciar();

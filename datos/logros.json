@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Logros de la Guarida (Perfil → Logros), en el orden en que se ven. id: nombre corto, sin espacios ni acentos (no lo cambies después: quien ya lo tenga lo perdería). nombre y descripcion (cómo se consigue); con «_en», en inglés. Imágenes de 48x48 en img/logros/: id.png (color) e id_gris.png (blanco y negro). accion: qué hay que hacer → «avisos:dragon» o «avisos:dreamforge» (activar la campanita), «discord» (entrar en el enlace), «calendario» (abrirlo), «recursos:id del juego en recursos.json», «jugar:nombre del juego en minúsculas y sin acentos». veces: cuántas veces hay que hacerlo (si falta, 1).",
+  "_ayuda": "Logros de la Guarida (Perfil → Logros), en el orden en que se ven. id: nombre corto, sin espacios ni acentos (no lo cambies después: quien ya lo tenga lo perdería). nombre y descripcion (cómo se consigue); con «_en», en inglés. Imágenes de 48x48 en img/logros/: id.png (color) e id_gris.png (blanco y negro). accion: qué hay que hacer → «avisos:dragon» o «avisos:dreamforge» (activar la campanita), «discord» (entrar en el enlace), «calendario» (abrirlo), «recursos:id del juego en recursos.json», «jugar:nombre del juego en minúsculas y sin acentos», «fondo:propio» (subir una imagen), «asistente:cambiar» (otro personaje), «asistente:hablar» (pulsarlo), «app:instalada» (abrirla instalada), «perfil:crear». veces: cuántas veces hay que hacerlo (si falta, 1).",
   "logros": [
     { "id": "dragon", "accion": "avisos:dragon",
       "nombre": "Fan de HermeteusDragon", "nombre_en": "HermeteusDragon Fan",
@@ -21,6 +21,21 @@
       "descripcion": "Abre los recursos de Minecraft.", "descripcion_en": "Open the Minecraft resources." },
     { "id": "hoardbreaker", "accion": "jugar:hoardbreaker",
       "nombre": "Defensor de la Guarida", "nombre_en": "Defender of the Den",
-      "descripcion": "Abre el juego Hoardbreaker.", "descripcion_en": "Open the game Hoardbreaker." }
+      "descripcion": "Abre el juego Hoardbreaker.", "descripcion_en": "Open the game Hoardbreaker." },
+    { "id": "perfil", "accion": "perfil:crear",
+      "nombre": "Carné de la Guarida", "nombre_en": "Den Member Card",
+      "descripcion": "Crea tu perfil.", "descripcion_en": "Create your profile." },
+    { "id": "fondo", "accion": "fondo:propio",
+      "nombre": "Con estilo propio", "nombre_en": "A Style of Your Own",
+      "descripcion": "Pon una imagen tuya de fondo de pantalla.", "descripcion_en": "Use your own image as the wallpaper." },
+    { "id": "hablar", "accion": "asistente:hablar",
+      "nombre": "Buena compañía", "nombre_en": "Good Company",
+      "descripcion": "Habla con el asistente: pulsa sobre él.", "descripcion_en": "Talk to the assistant: tap it." },
+    { "id": "asistente", "accion": "asistente:cambiar",
+      "nombre": "Cambio de guardia", "nombre_en": "Changing of the Guard",
+      "descripcion": "Cambia de asistente en «Personalizar».", "descripcion_en": "Change your assistant in «Customise»." },
+    { "id": "app", "accion": "app:instalada",
+      "nombre": "Como en casa", "nombre_en": "Right at Home",
+      "descripcion": "Instala la Guarida como aplicación y ábrela.", "descripcion_en": "Install GuaridaOS as an app and open it." }
   ]
 }
