@@ -246,12 +246,13 @@ function ventanaJuego(j) {
 const seJuegaAqui = (j) => /^\d+$/.test(String(j.jugar || "")) && (j.etiquetas || []).some((t) => sinAcentos(t).toLowerCase() === "navegador");
 
 /* En móvil y tableta, los juegos que se adaptan solos (sin ancho y alto) se abren en otra pestaña, a toda la página:
-   dentro de una ventana, el iPhone se queda sin memoria al sacar el teclado. Los de tamaño fijo siguen en su ventana. */
+   dentro de una ventana, el iPhone se queda sin memoria al sacar el teclado. Los de tamaño fijo siguen en su ventana.
+   Esa pestaña es jugar.html, que lleva un botón grande de pantalla completa. El iPhone no permite ese botón: allí se abre itch.io directamente. */
 const reproductor = (j) => `https://itch.io/embed-upload/${j.jugar}?color=0a0c18`;
 const esTactil = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 function ventanaJugar(j) {
-  if (esTactil() && !(j.ancho && j.alto)) return abrirFuera(reproductor(j));
+  if (esTactil() && !(j.ancho && j.alto)) return abrirFuera(document.fullscreenEnabled ? `jugar.html?j=${j.jugar}` : reproductor(j));
   const id = "jugar-" + j.jugar;
   const el = V.abrir({ id, titulo: j.nombre, icono: "juego", ancho: 900, alto: 600, pintar: (c) => {
     c.classList.add("win-juego");
@@ -262,6 +263,7 @@ function ventanaJugar(j) {
         <span class="muted gira">${t("Gira el móvil para jugar en grande.", "Turn your phone sideways to play bigger.")}</span>
         <span class="muted fuente">${t("Se juega con el reproductor de itch.io.", "Played with the itch.io player.")}</span>
         ${j.url ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
+        ${document.fullscreenEnabled ? `<button type="button" class="btn juego-completa">${BOTONES.full}${t("Pantalla completa", "Full screen")}</button>` : ""}
       </div>`;
     ajustarJuego(c.querySelector(".juego-marco"), j);
   } });
@@ -296,12 +298,14 @@ function botonPantallaCompleta(el) {
   b.setAttribute("aria-label", b.title);
   b.innerHTML = BOTONES.full;
   el.querySelector(".win-btn.min").before(b);
-  b.addEventListener("click", async () => {
+  const abrir = async () => {
     try {
       await el.querySelector(".juego-marco").requestFullscreen({ navigationUI: "hide" });
       await screen.orientation?.lock?.("landscape");
     } catch { /* en el ordenador no se puede girar la pantalla: no pasa nada */ }
-  });
+  };
+  b.addEventListener("click", abrir);
+  el.querySelector(".juego-completa")?.addEventListener("click", abrir);   // el grande, solo en móvil
 }
 
 /* ── Ventana «Zona juegos» (js/tienda.js): los juegos de datos/zona.json ── */

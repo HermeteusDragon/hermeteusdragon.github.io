@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Un juego de itch.io a toda la página, con una barra de botones grandes (la de itch.io mide 20 px y no se puede cambiar).
+     La abre ventanaJugar (js/guarida.js) en móvil y tableta: jugar.html?j=número de upload.
+     Es una página aparte y muy ligera a propósito, para dejarle la memoria al juego. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0c18">
+  <title>GuaridaOS</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family: "Exo 2"; src: url("fuentes/exo2-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: #0a0c18; color: #e6e9ff; font: 600 15px "Exo 2", system-ui, sans-serif; }
+    #marco { flex: 1; min-width: 0; min-height: 0; background: #000; }
+    #marco iframe { display: block; width: 100%; height: 100%; border: 0; }
+    #marco p { margin: 0; padding: 40px 20px; text-align: center; }
+    nav { flex: none; display: flex; gap: 8px; padding: 8px calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px)); background: #11152b; border-top: 1px solid #262e56; }
+    button { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 56px; height: 52px; padding: 0 16px; font: inherit; color: inherit; background: #1e2547; border: 1px solid #3a4580; border-radius: 12px; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    #completa { flex: 1; color: #fff; background: #7c5cff; border-color: transparent; }
+    [hidden] { display: none !important; }
+    svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    /* De lado hay poca altura: los botones van en una tira a la derecha, solo con el icono */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body { flex-direction: row; }
+      nav { flex-direction: column-reverse; padding: 8px calc(8px + env(safe-area-inset-right, 0px)) 8px 8px; border-top: 0; border-left: 1px solid #262e56; }
+      #marco { padding-left: env(safe-area-inset-left, 0px); }
+      button { padding: 0; }
+      button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
+  </style>
+</head>
+<body>
+  <main id="marco"></main>
+  <nav>
+    <button type="button" id="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver</span></button>
+    <button type="button" id="completa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Pantalla completa</span></button>
+  </nav>
+  <script type="module">
+    let l = null;
+    try { l = (localStorage.getItem("gos_idioma") || "").replace(/"/g, ""); } catch { /* sin almacenamiento */ }
+    if (l !== "es" && l !== "en") l = /^(es|ca|gl|eu)\b/i.test(navigator.language || "es") ? "es" : "en";
+    document.documentElement.lang = l;
+    const t = (es, en) => (l === "en" ? en : es);
+    const marco = document.getElementById("marco"), completa = document.getElementById("completa"), volver = document.getElementById("volver");
+    completa.querySelector("span").textContent = t("Pantalla completa", "Full screen");
+    volver.querySelector("span").textContent = t("Volver", "Back");
+
+    // Volver: cierra esta pestaña; si el navegador no deja, va a la Guarida.
+    volver.addEventListener("click", () => { window.close(); setTimeout(() => { location.href = "./"; }, 300); });
+    completa.addEventListener("click", () => marco.requestFullscreen({ navigationUI: "hide" }).catch(() => {}));
+
+    // Solo se abren los juegos de la Guarida, no cualquier número que venga en la dirección.
+    const id = new URLSearchParams(location.search).get("j") || "";
+    const leer = (f) => fetch(`datos/${f}.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.juegos || []).catch(() => []);
+    const juego = (await Promise.all([leer("zona"), leer("proyectos")])).flat().find((j) => /^\d+$/.test(id) && String(j.jugar) === id);
+    if (juego) {
+      document.title = juego.nombre + " · GuaridaOS";
+      const f = document.createElement("iframe");
+      f.title = juego.nombre;
+      f.allow = "autoplay; fullscreen *; gamepad; cross-origin-isolated; xr-spatial-tracking; web-share";
+      f.src = `https://itch.io/embed-upload/${id}?color=0a0c18`;
+      marco.append(f);
+      completa.hidden = !document.fullscreenEnabled;
+    } else {
+      const p = document.createElement("p");
+      p.textContent = t("No he podido abrir ese juego.", "I couldn't open that game.");
+      marco.append(p);
+    }
+  </script>
+</body>
+</html>
