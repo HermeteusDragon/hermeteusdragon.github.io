@@ -608,6 +608,7 @@ html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"])
 html.con-barra { --barra: var(--barra-noche); }
 html.con-barra[data-theme="light"] { --barra: var(--barra-dia); }
 html.con-barra .taskbar { border-color: color-mix(in srgb, var(--barra) 70%, transparent); box-shadow: var(--window-glow), 0 0 14px color-mix(in srgb, var(--barra) 22%, transparent); }
+html.con-barra .os-bar { border-bottom-color: color-mix(in srgb, var(--barra) 70%, transparent); box-shadow: 0 1px 12px color-mix(in srgb, var(--barra) 22%, transparent); }   /* la línea de debajo de «Guarida OS», a juego */
 html.con-barra .tb-btn, html.con-barra .tb-btn:hover, html.con-barra .tb-btn.is-focus { color: var(--barra); }
 html.con-barra .tb-btn.is-open::after, html.con-barra .tb-btn.is-focus::after { background: var(--barra); }
 html.con-barra .tb-btn.is-focus::after { box-shadow: 0 0 6px var(--barra); }
@@ -617,6 +618,8 @@ html.con-barra .tb-clock { color: color-mix(in srgb, var(--barra) 75%, var(--tex
 html.barra-degradada { --borde: var(--borde-noche); }
 html.barra-degradada[data-theme="light"] { --borde: var(--borde-dia); }
 html.barra-degradada .taskbar { border-color: transparent; }
+html.barra-degradada .os-bar { border-bottom-color: transparent; }
+html.barra-degradada .os-bar::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg, var(--borde)); pointer-events: none; }
 html.barra-degradada .taskbar::before { content: ""; position: absolute; inset: -1px; padding: 2px; border-radius: 16px; background: linear-gradient(100deg, var(--borde)); pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 @media (max-height: 500px) and (orientation: landscape) { html.barra-degradada .taskbar::before { display: none; } html.con-barra .taskbar { box-shadow: none; } }   /* aquí la barra no tiene borde */
@@ -683,7 +686,8 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .fondo-op { display: flex; flex-direction: column; gap: 6px; padding: 6px; text-align: left; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
 .fondo-op:hover { border-color: var(--border-strong); }
 .fondo-op[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.fondo-pic { display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--hover); }
+.fondo-pic { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--hover); }
+.fondo-animado { position: absolute; top: 5px; left: 5px; padding: 1px 7px; font-size: calc(11px * var(--letra)); font-weight: 600; line-height: 1.45; color: #fff; background: rgb(10 14 34 / .82); border-radius: 999px; }
 .fondo-pic img { width: 100%; height: 100%; object-fit: cover; }
 .fondo-pic b { font-size: calc(28px * var(--letra)); color: var(--muted); }
 .fondo-defecto .fondo-pic { background-color: var(--bg); background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.2px); background-size: 10px 10px; }

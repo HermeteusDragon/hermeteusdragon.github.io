@@ -93,6 +93,10 @@ export const FONDOS_BAZAR = new Set(["guarida", "abismo", "bosque"]);   // se co
 const PATRONES = new Set(["panal", "plano", "aurora", "escamas", "constelacion"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
 const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test(f.id || "") && (f.imagen || PATRONES.has(f.patron)));
 
+/* Los que se mueven (css/guarida.css, «Fondos vivos») llevan la etiqueta «Animado», aquí y en el Bazar. */
+const ANIMADOS = new Set(["escamas", "constelacion", ...FONDOS_BAZAR]);
+export const etiquetaAnimado = (patron) => (ANIMADOS.has(patron) ? `<span class="fondo-animado">${t("Animado", "Animated")}</span>` : "");
+
 /* Los fondos del Bazar que ya son de quien visita. */
 const comprados = () => (datos.bazar?.articulos || []).filter((a) => a.id?.startsWith("fondo-") && FONDOS_BAZAR.has(a.id.slice(6)) && tiene(a.id)).map((a) => ({ id: a.id.slice(6), nombre: a.nombre, patron: a.id.slice(6) }));
 
@@ -400,7 +404,7 @@ export function ventanaPersonalizar() {
         { id: "propio", nombre: t("Tu imagen", "Your image"), img: f.imagen, clase: f.imagen ? "" : "fondo-vacio" },
       ];
       caja.innerHTML = ops.map((o) => `<button type="button" role="radio" class="fondo-op ${o.clase || ""}" data-fondo="${esc(o.id)}" aria-checked="${f.elegido === o.id}">
-          <span class="fondo-pic"${o.patron ? ` data-patron="${esc(o.patron)}"` : ""}>${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" draggable="false">` : o.id === "propio" ? `<b>+</b>` : ""}</span>
+          <span class="fondo-pic"${o.patron ? ` data-patron="${esc(o.patron)}"` : ""}>${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" draggable="false">` : o.id === "propio" ? `<b>+</b>` : ""}${etiquetaAnimado(o.patron)}</span>
           <span class="fondo-nombre">${esc(o.nombre)}</span>
         </button>`).join("")
         + (predefinidos().length ? "" : `<p class="muted small fondos-pronto">${t("Pronto habrá fondos para elegir.", "Wallpapers to choose from are coming soon.")}</p>`);

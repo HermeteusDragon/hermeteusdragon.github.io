@@ -6,7 +6,7 @@ import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
 import { accion, leerLogros, totalLogros } from "./logros.js";
 import { saldo, leerBazar, comprar, siCambianMonedas, monedaHTML, ESCONDIDAS, POR_VISITA, POR_ESCONDIDA } from "./monedas.js";
-import { leerFondo, guardarFondo, probarFondo, FONDOS_BAZAR, BORDES } from "./personalizar.js";
+import { leerFondo, guardarFondo, probarFondo, etiquetaAnimado, FONDOS_BAZAR, BORDES } from "./personalizar.js";
 import { avatar, leerPerfil, ponerSimbolo, siCambiaPerfil, SIMBOLOS_BAZAR, ventanaPerfil } from "./perfil.js";
 
 const SECCIONES = {
@@ -26,7 +26,7 @@ const articulos = () => (datos.bazar?.articulos || []).map((a) => {
 const enUso = (a) => (a.tipo === "fondo" ? leerFondo().elegido === a.pieza : a.tipo === "borde" ? leerFondo().barra === a.pieza : leerPerfil()?.simbolo === a.pieza);
 
 function muestra(a) {
-  if (a.tipo === "fondo") return `<span class="fondo-pic" data-patron="${a.pieza}"></span>`;
+  if (a.tipo === "fondo") return `<span class="fondo-pic" data-patron="${a.pieza}">${etiquetaAnimado(a.pieza)}</span>`;
   if (a.tipo === "borde") return `<span class="fondo-pic bazar-borde"><i style="--g-noche:${BORDES[a.pieza][4]};--g-dia:${BORDES[a.pieza][5]}"></i></span>`;
   return `<span class="fondo-pic">${avatar({ color: leerPerfil()?.color, simbolo: a.pieza }, "md")}</span>`;
 }
