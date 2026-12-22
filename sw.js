@@ -3,7 +3,7 @@
    y guarda una copia;
    si no hay conexión, usa la copia. Solo guarda archivos de la propia web, nunca nada de YouTube ni de otras webs.
    Si cambias la lista de BASE, sube el número de VERSION. */
-const VERSION = "gos-v37";
+const VERSION = "gos-v39";
 const BASE = [
   "./", "index.html", "manifest.webmanifest",
   "css/guarida.css",
@@ -14,7 +14,7 @@ const BASE = [
   "img/logros/perfil.png", "img/logros/perfil_gris.png", "img/logros/fondo.png", "img/logros/fondo_gris.png", "img/logros/hablar.png", "img/logros/hablar_gris.png", "img/logros/asistente.png", "img/logros/asistente_gris.png", "img/logros/app.png", "img/logros/app_gris.png", "img/logros/dragon.png", "img/logros/dragon_gris.png", "img/logros/dreamforge.png", "img/logros/dreamforge_gris.png", "img/logros/discord.png", "img/logros/discord_gris.png", "img/logros/calendario.png", "img/logros/calendario_gris.png", "img/logros/subnautica.png", "img/logros/subnautica_gris.png", "img/logros/minecraft.png", "img/logros/minecraft_gris.png", "img/logros/hoardbreaker.png", "img/logros/hoardbreaker_gris.png", "img/logros/capricho.png", "img/logros/capricho_gris.png",
   "sonidos/1.mp3", "sonidos/2.mp3", "sonidos/3.mp3", "sonidos/4.mp3", "sonidos/5.mp3", "sonidos/6.mp3", "sonidos/7.mp3", "sonidos/8.mp3", "sonidos/9.mp3", "sonidos/10.mp3", "sonidos/11_12.mp3", "sonidos/13.mp3", "sonidos/14.mp3", "sonidos/15.mp3", "sonidos/moneda.mp3",
   "img/escritorio/dragon-blanco.png", "img/escritorio/dreamforge-blanco.png", "img/escritorio/semana.png", "img/escritorio/proyectos.png",
-  "img/bazar/moneda.png", "img/bazar/moneda-quieta.png", "img/bazar/abismo-algas-dia.svg", "img/bazar/abismo-algas-noche.svg", "img/bazar/abismo-burbujas-dia.svg", "img/bazar/abismo-burbujas-noche.svg", "img/bazar/abismo-luz-dia.svg", "img/bazar/abismo-luz-noche.svg", "img/bazar/bosque-cerca-dia.svg", "img/bazar/bosque-cerca-noche.svg", "img/bazar/bosque-lejos-dia.svg", "img/bazar/bosque-lejos-noche.svg", "img/bazar/bosque-luz-dia.svg", "img/bazar/bosque-luz-noche.svg", "img/bazar/bosque-medio-dia.svg", "img/bazar/bosque-medio-noche.svg", "img/bazar/forja-chispas-dia.svg", "img/bazar/forja-chispas-noche.svg", "img/bazar/forja-rocas-dia.svg", "img/bazar/forja-rocas-noche.svg", "img/bazar/forja-techo-dia.svg", "img/bazar/forja-techo-noche.svg", "img/bazar/tormenta-lluvia-dia.svg", "img/bazar/tormenta-lluvia-noche.svg", "img/bazar/tormenta-nubes-dia.svg", "img/bazar/tormenta-nubes-noche.svg", "img/bazar/tormenta-rayo-1.svg", "img/bazar/tormenta-rayo-2.svg", "img/bazar/tormenta-rayo-3.svg",
+  "img/bazar/moneda.png", "img/bazar/moneda-quieta.png", "img/bazar/guarida-noche-mini.webp", "img/bazar/guarida-dia-mini.webp", "img/bazar/abismo-noche-mini.webp", "img/bazar/abismo-dia-mini.webp", "img/bazar/bosque-noche-mini.webp", "img/bazar/bosque-dia-mini.webp",
 ];
 
 self.addEventListener("install", (e) => {

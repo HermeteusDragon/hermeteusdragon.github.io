@@ -3,16 +3,37 @@
   "novedades": [
     {
       "fecha": "2026-12-22",
+      "titulo": "Abre el Bazar",
+      "titulo_en": "The Bazaar is open",
+      "puntos": [
+        "Nuevo icono «Bazar» en el escritorio: cambia tus monedas por fondos animados en pixel art, bordes para la barra de tareas y símbolos para tu perfil.",
+        "Los fondos y los bordes puedes probarlos 10 segundos antes de comprarlos.",
+        "Los logros ahora tienen recompensa: casi todos te dan 20 o 40 monedas. Los que ya tenías también cuentan.",
+        "Hay 10 monedas escondidas por la Guarida. Cuando veas una girando, púlsala: son 10 monedas más.",
+        "También ganas 10 monedas cada día que entras.",
+        "Las monedas son solo un juego: no se compran con dinero real. Si exportas tu perfil, viajan con él junto a tus compras."
+      ],
+      "puntos_en": [
+        "New «Bazaar» icon on the desktop: trade your coins for animated pixel art wallpapers, taskbar borders and symbols for your profile.",
+        "You can try wallpapers and borders for 10 seconds before you buy them.",
+        "Achievements now come with a reward: almost all of them give you 20 or 40 coins. The ones you already had count too.",
+        "There are 10 coins hidden around the den. When you see one spinning, tap it: that's 10 more coins.",
+        "You also earn 10 coins each day you drop in.",
+        "Coins are just for fun: they can't be bought with real money. If you export your profile, they travel with it, along with your purchases."
+      ]
+    },
+    {
+      "fecha": "2026-12-22",
       "titulo": "Consigue logros",
       "titulo_en": "Unlock achievements",
       "puntos": [
-        "Nueva pestaña «Logros» en tu perfil, con los 7 primeros: cada uno te dice cómo se consigue.",
+        "Nueva pestaña «Logros» en tu perfil, con 13 para empezar: cada uno te dice cómo se consigue.",
         "Están en blanco y negro hasta que los consigues; entonces se ponen de color y te sale un aviso.",
         "Fíltralos para ver todos, los conseguidos o los que te faltan, y ordénalos por nombre o por los últimos conseguidos.",
         "No hace falta tener perfil para conseguirlos. Si lo exportas, tus logros viajan con él."
       ],
       "puntos_en": [
-        "New «Achievements» tab in your profile, with the first 7: each one tells you how to get it.",
+        "New «Achievements» tab in your profile, with 13 to start: each one tells you how to get it.",
         "They stay black and white until you unlock them; then they turn to colour and a notice pops up.",
         "Filter them to see all, unlocked or locked ones, and sort them by name or by latest unlocked.",
         "You don't need a profile to unlock them. If you export it, your achievements travel with it."

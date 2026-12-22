@@ -19,7 +19,8 @@ export const ESCONDIDAS = ["escritorio", "barra", "calendario", "recursos", "coo
 export function limpiarBazar(o) {
   const c = o?.comprado && typeof o.comprado === "object" && !Array.isArray(o.comprado) ? o.comprado : {};
   return {
-    comprado: Object.fromEntries(Object.entries(c).filter(([k, v]) => /^[a-z0-9-]{1,40}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 1e5).slice(0, 300)),
+    comprado: Object.fromEntries(Object.entries(c).map(([k, v]) => [k === "fondo-forja" ? "fondo-guarida" : k, v])   // «Forja» se cambió por la Guarida
+      .filter(([k, v]) => k !== "fondo-tormenta" &&   /* retirado: al no contar como compra, sus monedas vuelven */  /^[a-z0-9-]{1,40}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 1e5).slice(0, 300)),
     dias: Number.isInteger(o?.dias) && o.dias > 0 && o.dias < 1e5 ? o.dias : 0,
     ultimo: /^\d{4}-\d{2}-\d{2}$/.test(o?.ultimo) ? o.ultimo : "",
     monedas: ESCONDIDAS.filter((id) => Array.isArray(o?.monedas) && o.monedas.includes(id)),

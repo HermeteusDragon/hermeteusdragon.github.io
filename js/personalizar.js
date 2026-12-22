@@ -89,7 +89,7 @@ function pintarTema(modo) {
 }
 export const cambiarTema = () => ponerTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
-export const FONDOS_BAZAR = new Set(["abismo", "forja", "bosque", "tormenta"]);   // se compran en el Bazar (datos/bazar.json)
+export const FONDOS_BAZAR = new Set(["guarida", "abismo", "bosque"]);   // se compran en el Bazar (datos/bazar.json)
 const PATRONES = new Set(["panal", "plano", "aurora", "escamas", "constelacion"]);   // fondos dibujados con CSS (css/guarida.css, «Fondos dibujados»)
 const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test(f.id || "") && (f.imagen || PATRONES.has(f.patron)));
 
@@ -101,6 +101,7 @@ export function limpiarFondo(o) {
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const imagen = typeof o.imagen === "string" && o.imagen.length <= MAX_DATOS && IMAGEN_OK.test(o.imagen) ? o.imagen : null;
   let elegido = typeof o.elegido === "string" ? o.elegido : "defecto";
+  if (elegido === "forja") elegido = "guarida";                   // el fondo «Forja» se cambió por la Guarida
   if (elegido === "propio" ? !imagen : elegido !== "defecto" && !ID_OK.test(elegido)) elegido = "defecto";
   const f = { v: VERSION, elegido };
   if (imagen) f.imagen = imagen;

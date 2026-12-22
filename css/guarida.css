@@ -486,14 +486,14 @@ html.con-fondo[data-theme="light"] body { background: linear-gradient(rgb(255 25
   html.con-fondo body { background-image: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo-movil); }
   html.con-fondo[data-theme="light"] body { background-image: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .18)), var(--fondo-movil); }
 }
-html.con-fondo .desk-icon .label { text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 10px rgb(0 0 0 / .7); color: #fff; }
-html.con-fondo .desk-icon .sub { color: rgb(255 255 255 / .8); }
+html.con-fondo .desk-icon .label, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon .label { text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 10px rgb(0 0 0 / .7); color: #fff; }
+html.con-fondo .desk-icon .sub, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon .sub { color: rgb(255 255 255 / .8); }
+html[data-theme="light"]:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon :is(.label, .sub) { color: #fff; text-shadow: 0 0 2px rgb(8 14 34 / .95), 0 0 3px rgb(8 14 34 / .95), 0 1px 4px rgb(8 14 34 / .9), 0 0 9px rgb(8 14 34 / .65); }   /* de día, el dibujo puede ser claro */
 
 /* Fondos dibujados (sin imagen), elegibles en «Personalizar» (como el de por defecto, la rejilla de puntos).
    Cada uno pone sus capas en --p-img, el tamaño de cada capa en --p-tam y el de la miniatura en --p-mini.
    Usan los colores del tema (--brand, --accent, --warn…), así que valen en modo noche y día. */
-[data-patron] { --p-pos: 0 0; --p-rep: repeat; --p-luna: 74% 20%; }
-@media (max-width: 900px), (max-height: 500px) and (orientation: landscape) { html[data-patron] { --p-luna: 76% 70% !important; } }   /* en el móvil, la luna de «Bosque» sale entre los pinos: arriba tapaba los nombres */
+[data-patron] { --p-pos: 0 0; --p-rep: repeat; }
 [data-patron="panal"] {
   --p-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66v34M28 0v-.5' fill='none' stroke='%237c5cff' stroke-opacity='.3' stroke-width='1.2'/%3E%3C/svg%3E");
   --p-img: var(--p-hex),
@@ -541,80 +541,16 @@ html.con-fondo .desk-icon .sub { color: rgb(255 255 255 / .8); }
   --p-mini: 101px 80px, 100% 100%, 100% 100%;
 }
 [data-theme="light"][data-patron="constelacion"], [data-theme="light"] [data-patron="constelacion"] { --p-con: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='304' height='240'%3E%3Cpath d='M24 40 82 22 128 64 196 44M128 64 150 128 236 150 282 96M60 168 110 206 150 128M236 150 208 214' fill='none' stroke='%235b3fd6' stroke-opacity='0.26'/%3E%3Cg fill='%235b3fd6' fill-opacity='0.68'%3E%3Ccircle cx='24' cy='40' r='1.6'/%3E%3Ccircle cx='82' cy='22' r='1.6'/%3E%3Ccircle cx='128' cy='64' r='2.6'/%3E%3Ccircle cx='196' cy='44' r='1.6'/%3E%3Ccircle cx='150' cy='128' r='2.6'/%3E%3Ccircle cx='236' cy='150' r='2.6'/%3E%3Ccircle cx='282' cy='96' r='1.6'/%3E%3Ccircle cx='60' cy='168' r='1.6'/%3E%3Ccircle cx='110' cy='206' r='1.6'/%3E%3Ccircle cx='208' cy='214' r='1.6'/%3E%3Ccircle cx='286' cy='196' r='1.6'/%3E%3Ccircle cx='22' cy='112' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); }
-/* Fondos del Bazar (js/bazar.js). Los dibujos los hace GuaridaOS_Assets/bazar/fondos.js; el color de fondo es la última capa. */
-[data-patron="abismo"] {
-  --p-img: url("../img/bazar/abismo-algas-noche.svg"),
-    url("../img/bazar/abismo-burbujas-noche.svg"),
-    linear-gradient(104deg, transparent 22%, rgb(120 220 255 / .10) 27%, transparent 34%, transparent 46%, rgb(120 220 255 / .08) 52%, transparent 58%, transparent 70%, rgb(120 220 255 / .06) 74%, transparent 80%),
-    radial-gradient(ellipse 80% 55% at 45% -8%, #1f8fc0, transparent 75%),
-    linear-gradient(#0a4a70, #052a47 45%, #020d1c);
-  --p-tam: 760px 260px, 420px 520px, 100% 100%, 100% 100%, 100% 100%;
-  --p-mini: 128px 44px, 71px 88px, 100% 100%, 100% 100%, 100% 100%;
-  --p-pos: 50% 100%, 0 0, 0 0, 0 0, 0 0;
-  --p-rep: repeat-x, repeat, no-repeat, no-repeat, no-repeat;
-}
-[data-theme="light"][data-patron="abismo"], [data-theme="light"] [data-patron="abismo"] {
-  --p-img: url("../img/bazar/abismo-algas-dia.svg"),
-    url("../img/bazar/abismo-burbujas-dia.svg"),
-    linear-gradient(104deg, transparent 22%, rgb(255 255 255 / .5) 27%, transparent 34%, transparent 46%, rgb(255 255 255 / .4) 52%, transparent 58%, transparent 70%, rgb(255 255 255 / .3) 74%, transparent 80%),
-    radial-gradient(ellipse 80% 55% at 45% -8%, #ffffff, transparent 75%),
-    linear-gradient(#dff6fa, #bfe6ef 55%, #97cfdc);
-}
-[data-patron="forja"] {
-  --p-img: url("../img/bazar/forja-rocas-noche.svg"),
-    url("../img/bazar/forja-techo-noche.svg"),
-    url("../img/bazar/forja-chispas-noche.svg"),
-    radial-gradient(ellipse 75% 45% at 50% 104%, #ff7a2e, rgb(200 50 20 / .55) 45%, transparent 75%),
-    linear-gradient(#14060b, #2a0b10 55%, #5a1712);
-  --p-tam: 820px 240px, 700px 130px, 360px 420px, 100% 100%, 100% 100%;
-  --p-mini: 140px 41px, 120px 22px, 60px 70px, 100% 100%, 100% 100%;
-  --p-pos: 50% 100%, 50% 0, 0 0, 0 0, 0 0;
-  --p-rep: repeat-x, repeat-x, repeat, no-repeat, no-repeat;
-}
-[data-theme="light"][data-patron="forja"], [data-theme="light"] [data-patron="forja"] {
-  --p-img: url("../img/bazar/forja-rocas-dia.svg"),
-    url("../img/bazar/forja-techo-dia.svg"),
-    url("../img/bazar/forja-chispas-dia.svg"),
-    radial-gradient(ellipse 75% 45% at 50% 104%, #ffd08a, rgb(255 190 130 / .55) 45%, transparent 75%),
-    linear-gradient(#f7e9e0, #f6dfce 55%, #f3c7a4);
-}
-[data-patron="bosque"] {
-  --p-img: url("../img/bazar/bosque-cerca-noche.svg"),
-    url("../img/bazar/bosque-medio-noche.svg"),
-    url("../img/bazar/bosque-lejos-noche.svg"),
-    radial-gradient(circle at var(--p-luna), #f4f7e0 0 34px, rgb(220 240 210 / .22) 36px, transparent 190px),
-    linear-gradient(#071a2b, #0d3440 55%, #1d5a55);
-  --p-tam: 980px 190px, 820px 240px, 900px 300px, 100% 100%, 100% 100%;
-  --p-mini: 160px 31px, 135px 40px, 148px 49px, 100% 100%, 100% 100%;
-  --p-pos: 50% 100%, 30% 100%, 60% 100%, 0 0, 0 0;
-  --p-rep: repeat-x, repeat-x, repeat-x, no-repeat, no-repeat;
-}
-[data-theme="light"][data-patron="bosque"], [data-theme="light"] [data-patron="bosque"] {
-  --p-img: url("../img/bazar/bosque-cerca-dia.svg"),
-    url("../img/bazar/bosque-medio-dia.svg"),
-    url("../img/bazar/bosque-lejos-dia.svg"),
-    radial-gradient(circle at var(--p-luna), #fffdf0 0 34px, rgb(255 236 170 / .6) 36px, transparent 210px),
-    linear-gradient(#e6f1f4, #e9f4ea 55%, #d3e8d4);
-}
-.fondo-pic[data-patron="bosque"] { --p-img: url("../img/bazar/bosque-cerca-noche.svg"), url("../img/bazar/bosque-medio-noche.svg"), url("../img/bazar/bosque-lejos-noche.svg"), radial-gradient(circle at 74% 24%, #f4f7e0 0 6px, rgb(220 240 210 / .22) 7px, transparent 34px), linear-gradient(#071a2b, #0d3440 55%, #1d5a55); }
-[data-theme="light"] .fondo-pic[data-patron="bosque"] { --p-img: url("../img/bazar/bosque-cerca-dia.svg"), url("../img/bazar/bosque-medio-dia.svg"), url("../img/bazar/bosque-lejos-dia.svg"), radial-gradient(circle at 74% 24%, #fffdf0 0 6px, rgb(255 236 170 / .6) 7px, transparent 38px), linear-gradient(#e6f1f4, #e9f4ea 55%, #d3e8d4); }
-[data-patron="tormenta"] {
-  --p-img: url("../img/bazar/tormenta-nubes-noche.svg"),
-    url("../img/bazar/tormenta-lluvia-noche.svg"),
-    radial-gradient(ellipse 70% 40% at 60% 100%, rgb(90 110 190 / .35), transparent 75%),
-    linear-gradient(#20274a, #141a35 50%, #0a0e20);
-  --p-tam: 900px 220px, 300px 340px, 100% 100%, 100% 100%;
-  --p-mini: 180px 44px, 60px 68px, 100% 100%, 100% 100%;
-  --p-pos: 50% 0, 0 0, 0 0, 0 0;
-  --p-rep: repeat-x, repeat, no-repeat, no-repeat;
-}
-[data-theme="light"][data-patron="tormenta"], [data-theme="light"] [data-patron="tormenta"] {
-  --p-img: url("../img/bazar/tormenta-nubes-dia.svg"),
-    url("../img/bazar/tormenta-lluvia-dia.svg"),
-    radial-gradient(ellipse 70% 40% at 60% 100%, rgb(255 255 255 / .7), transparent 75%),
-    linear-gradient(#ccd5e6, #dde4f0 50%, #e6ebf5);
-}
+/* Fondos del Bazar (js/bazar.js): pixel art hecho con GuaridaOS_Assets/bazar/fondos_pixel.js (y sus .pxo de Pixelorama).
+   Los pinta .fondo-vivo (más abajo); aquí van la miniatura y el color que se ve mientras carga. */
+[data-patron="guarida"] { --p-color: #0b0c1a; --p-img: url("../img/bazar/guarida-noche-mini.webp"); --p-tam: cover; --p-mini: cover; --p-pos: center; --p-rep: no-repeat; }
+[data-theme="light"][data-patron="guarida"], [data-theme="light"] [data-patron="guarida"] { --p-color: #2c2d44; --p-img: url("../img/bazar/guarida-dia-mini.webp"); }
+[data-patron="abismo"] { --p-color: #061c34; --p-img: url("../img/bazar/abismo-noche-mini.webp"); --p-tam: cover; --p-mini: cover; --p-pos: center; --p-rep: no-repeat; }
+[data-theme="light"][data-patron="abismo"], [data-theme="light"] [data-patron="abismo"] { --p-color: #2478a2; --p-img: url("../img/bazar/abismo-dia-mini.webp"); }
+[data-patron="bosque"] { --p-color: #0c1538; --p-img: url("../img/bazar/bosque-noche-mini.webp"); --p-tam: cover; --p-mini: cover; --p-pos: center; --p-rep: no-repeat; }
+[data-theme="light"][data-patron="bosque"], [data-theme="light"] [data-patron="bosque"] { --p-color: #9fd8f2; --p-img: url("../img/bazar/bosque-dia-mini.webp"); }
 html[data-patron] body { background-image: var(--p-img); background-size: var(--p-tam); background-position: var(--p-pos); background-repeat: var(--p-rep); background-attachment: fixed; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) body { background: var(--p-color); }
 .fondo-pic[data-patron] { background-color: var(--bg); background-image: var(--p-img); background-size: var(--p-mini); background-position: var(--p-pos); background-repeat: var(--p-rep); }
 
 /* Fondos vivos: las estrellas parpadean y las escamas brillan. Encima del dibujo hay cuatro capas con las mismas estrellas (o escamas)
@@ -622,7 +558,7 @@ html[data-patron] body { background-image: var(--p-img); background-size: var(--
    Se apagan en «Personalizar» (html.fondo-quieto) y con «Menos animaciones». */
 .fondo-vivo { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; }
 html[data-patron="constelacion"]:not(.fondo-quieto, .calma) .fondo-vivo, html[data-patron="escamas"]:not(.fondo-quieto, .calma) .fondo-vivo,
-html:is([data-patron="abismo"], [data-patron="forja"], [data-patron="bosque"], [data-patron="tormenta"]):not(.fondo-quieto, .calma) .fondo-vivo { display: block; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo { display: block; }   /* estos, siempre: quietos enseñan el primer fotograma */
 .fondo-vivo i { position: absolute; inset: 0; opacity: 0; background-image: var(--v-img); background-size: var(--v-tam);
   -webkit-mask-image: var(--v-mask); mask-image: var(--v-mask); -webkit-mask-size: var(--v-paso); mask-size: var(--v-paso);
   -webkit-mask-position: var(--v-pos); mask-position: var(--v-pos); animation: fondo-vivo var(--v-dur) var(--v-desde) ease-in-out infinite; }
@@ -643,21 +579,30 @@ html[data-patron="escamas"] {
   --v-mask: radial-gradient(ellipse at 40% 45%, rgb(0 0 0 / .8), transparent 32%);
 }
 html[data-theme="light"][data-patron="escamas"] { --v-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%230b7fc0' fill-opacity='0.09' stroke='%230b7fc0' stroke-opacity='0.5' stroke-width='1.6'%3E%3Cpath d='M0 0a28 28 0 0 0 56 0M-28 28a28 28 0 0 0 56 0M28 28a28 28 0 0 0 56 0'/%3E%3C/g%3E%3C/svg%3E"); }
-/* Los del Bazar: medusas diminutas, chispas y luciérnagas se encienden por zonas; en «Tormenta» cae un rayo de vez en cuando. */
-html:is([data-patron="abismo"], [data-patron="forja"], [data-patron="bosque"]) { --v-paso: 617px 541px; --v-mask: radial-gradient(circle at 22% 24%, #000 90px, transparent 130px), radial-gradient(circle at 74% 66%, #000 100px, transparent 140px); }
-html[data-patron="abismo"] { --v-img: url("../img/bazar/abismo-luz-noche.svg"); --v-tam: 380px 460px; }
-html[data-theme="light"][data-patron="abismo"] { --v-img: url("../img/bazar/abismo-luz-dia.svg"); }
-html[data-patron="forja"] { --v-img: url("../img/bazar/forja-chispas-noche.svg"); --v-tam: 360px 420px; }
-html[data-theme="light"][data-patron="forja"] { --v-img: url("../img/bazar/forja-chispas-dia.svg"); }
-html[data-patron="bosque"] { --v-img: url("../img/bazar/bosque-luz-noche.svg"); --v-tam: 400px 380px; }
-html[data-theme="light"][data-patron="bosque"] { --v-img: url("../img/bazar/bosque-luz-dia.svg"); }
-html[data-patron="tormenta"] .fondo-vivo i { -webkit-mask: none; mask: none; background: url("../img/bazar/tormenta-rayo-1.svg") 22% 90px / 260px 460px no-repeat, radial-gradient(ellipse 45% 60% at 24% 10%, rgb(170 195 255 / .3), transparent 75%); animation: rayo 13s 3s linear infinite; }
-html[data-patron="tormenta"] .fondo-vivo i:nth-child(2) { background: url("../img/bazar/tormenta-rayo-2.svg") 82% 70px / 260px 460px no-repeat, radial-gradient(ellipse 45% 60% at 80% 10%, rgb(170 195 255 / .3), transparent 75%); animation-duration: 19s; animation-delay: 9s; }
-html[data-patron="tormenta"] .fondo-vivo i:nth-child(3) { background: url("../img/bazar/tormenta-rayo-3.svg") 55% 60px / 260px 460px no-repeat, radial-gradient(ellipse 45% 60% at 55% 10%, rgb(170 195 255 / .3), transparent 75%); animation-duration: 29s; animation-delay: 16s; }
-html[data-patron="tormenta"] .fondo-vivo i:nth-child(4) { display: none; }
-html[data-theme="light"][data-patron="tormenta"] .fondo-vivo i { filter: brightness(.55) saturate(2); }
-@keyframes rayo { 0% { opacity: 0; } 1.2% { opacity: 1; } 3% { opacity: .75; } 8%, 100% { opacity: 0; } }   /* un solo destello, sin parpadeo */
-@media (prefers-reduced-motion: reduce) { .fondo-vivo { display: none !important; } }
+/* Los del Bazar: .fondo-vivo pinta el dibujo entero (fotograma 1) y cada capa, lo que cambia en los otros cuatro, por turnos. */
+html[data-patron="guarida"] { --f-0: url("../img/bazar/guarida-noche-pc.webp"); --f-1: url("../img/bazar/guarida-noche-pc-1.webp"); --f-2: url("../img/bazar/guarida-noche-pc-2.webp"); --f-3: url("../img/bazar/guarida-noche-pc-3.webp"); --f-4: url("../img/bazar/guarida-noche-pc-4.webp"); }
+html[data-theme="light"][data-patron="guarida"] { --f-0: url("../img/bazar/guarida-dia-pc.webp"); --f-1: url("../img/bazar/guarida-dia-pc-1.webp"); --f-2: url("../img/bazar/guarida-dia-pc-2.webp"); --f-3: url("../img/bazar/guarida-dia-pc-3.webp"); --f-4: url("../img/bazar/guarida-dia-pc-4.webp"); }
+html[data-patron="abismo"] { --f-0: url("../img/bazar/abismo-noche-pc.webp"); --f-1: url("../img/bazar/abismo-noche-pc-1.webp"); --f-2: url("../img/bazar/abismo-noche-pc-2.webp"); --f-3: url("../img/bazar/abismo-noche-pc-3.webp"); --f-4: url("../img/bazar/abismo-noche-pc-4.webp"); }
+html[data-theme="light"][data-patron="abismo"] { --f-0: url("../img/bazar/abismo-dia-pc.webp"); --f-1: url("../img/bazar/abismo-dia-pc-1.webp"); --f-2: url("../img/bazar/abismo-dia-pc-2.webp"); --f-3: url("../img/bazar/abismo-dia-pc-3.webp"); --f-4: url("../img/bazar/abismo-dia-pc-4.webp"); }
+html[data-patron="bosque"] { --f-0: url("../img/bazar/bosque-noche-pc.webp"); --f-1: url("../img/bazar/bosque-noche-pc-1.webp"); --f-2: url("../img/bazar/bosque-noche-pc-2.webp"); --f-3: url("../img/bazar/bosque-noche-pc-3.webp"); --f-4: url("../img/bazar/bosque-noche-pc-4.webp"); }
+html[data-theme="light"][data-patron="bosque"] { --f-0: url("../img/bazar/bosque-dia-pc.webp"); --f-1: url("../img/bazar/bosque-dia-pc-1.webp"); --f-2: url("../img/bazar/bosque-dia-pc-2.webp"); --f-3: url("../img/bazar/bosque-dia-pc-3.webp"); --f-4: url("../img/bazar/bosque-dia-pc-4.webp"); }
+@media (orientation: portrait) {
+  html[data-patron="guarida"] { --f-0: url("../img/bazar/guarida-noche-movil.webp"); --f-1: url("../img/bazar/guarida-noche-movil-1.webp"); --f-2: url("../img/bazar/guarida-noche-movil-2.webp"); --f-3: url("../img/bazar/guarida-noche-movil-3.webp"); --f-4: url("../img/bazar/guarida-noche-movil-4.webp"); }
+  html[data-theme="light"][data-patron="guarida"] { --f-0: url("../img/bazar/guarida-dia-movil.webp"); --f-1: url("../img/bazar/guarida-dia-movil-1.webp"); --f-2: url("../img/bazar/guarida-dia-movil-2.webp"); --f-3: url("../img/bazar/guarida-dia-movil-3.webp"); --f-4: url("../img/bazar/guarida-dia-movil-4.webp"); }
+  html[data-patron="abismo"] { --f-0: url("../img/bazar/abismo-noche-movil.webp"); --f-1: url("../img/bazar/abismo-noche-movil-1.webp"); --f-2: url("../img/bazar/abismo-noche-movil-2.webp"); --f-3: url("../img/bazar/abismo-noche-movil-3.webp"); --f-4: url("../img/bazar/abismo-noche-movil-4.webp"); }
+  html[data-theme="light"][data-patron="abismo"] { --f-0: url("../img/bazar/abismo-dia-movil.webp"); --f-1: url("../img/bazar/abismo-dia-movil-1.webp"); --f-2: url("../img/bazar/abismo-dia-movil-2.webp"); --f-3: url("../img/bazar/abismo-dia-movil-3.webp"); --f-4: url("../img/bazar/abismo-dia-movil-4.webp"); }
+  html[data-patron="bosque"] { --f-0: url("../img/bazar/bosque-noche-movil.webp"); --f-1: url("../img/bazar/bosque-noche-movil-1.webp"); --f-2: url("../img/bazar/bosque-noche-movil-2.webp"); --f-3: url("../img/bazar/bosque-noche-movil-3.webp"); --f-4: url("../img/bazar/bosque-noche-movil-4.webp"); }
+  html[data-theme="light"][data-patron="bosque"] { --f-0: url("../img/bazar/bosque-dia-movil.webp"); --f-1: url("../img/bazar/bosque-dia-movil-1.webp"); --f-2: url("../img/bazar/bosque-dia-movil-2.webp"); --f-3: url("../img/bazar/bosque-dia-movil-3.webp"); --f-4: url("../img/bazar/bosque-dia-movil-4.webp"); }
+}
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo { background: var(--f-0) center bottom / cover no-repeat; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i { -webkit-mask: none; mask: none; background: center bottom / cover no-repeat; animation: cuadro 1s step-end infinite; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]):is(.fondo-quieto, .calma) .fondo-vivo i { display: none; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(1) { background-image: var(--f-1); animation-delay: -0.8s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(2) { background-image: var(--f-2); animation-delay: -0.6s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(3) { background-image: var(--f-3); animation-delay: -0.4s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(4) { background-image: var(--f-4); animation-delay: -0.2s; }
+@keyframes cuadro { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fondo-vivo i { display: none !important; } }
 
 /* Color de la barra de tareas elegido en «Personalizar» */
 html.con-barra { --barra: var(--barra-noche); }
