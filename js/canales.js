@@ -8,7 +8,7 @@ import { t } from "./idioma.js";
 import { bloqueAvisos, conectarAvisos } from "./avisos.js";
 
 const CLAVE_VISTOS = "gos_vistos";       // { dragon: "fecha del último vídeo visto", ... }
-const DIAS_PRIMERA_VEZ = 7;              // la primera vez, cuentan como nuevos los vídeos de la última semana
+const DIAS_PRIMERA_VEZ = 7;              // la primera vez, el último vídeo cuenta como nuevo si es de la última semana
 let alCambiarGlobos = () => {};
 export function siCambianGlobos(fn) { alCambiarGlobos = fn; }
 
@@ -21,14 +21,17 @@ function desde(canal) {
   return new Date(Date.now() - DIAS_PRIMERA_VEZ * 864e5).toISOString();
 }
 
-/* Cuántos vídeos nuevos tiene el canal (el número del globo rojo). */
-export const nuevos = (canal) => {
-  const d = new Date(desde(canal));
-  return videosDe(canal).filter((x) => new Date(x.fecha) > d).length;
-};
+/* El vídeo nuevo del canal, o null. Solo puede serlo el último publicado: los anteriores no se marcan aunque no se hayan visto. */
+function videoNuevo(canal) {
+  const v = videosDe(canal)[0];
+  return v && new Date(v.fecha) > new Date(desde(canal)) ? v : null;
+}
 
-/* Los vídeos nuevos de los dos canales, del más nuevo al más viejo: [{ canal, ...vídeo }] (lo cuenta el asistente). */
-export const videosNuevos = () => Object.keys(datos.canales).flatMap((canal) => { const d = new Date(desde(canal)); return videosDe(canal).filter((x) => new Date(x.fecha) > d).map((x) => ({ ...x, canal })); })
+/* Cuántos vídeos nuevos tiene el canal: 0 o 1 (el número del globo rojo). */
+export const nuevos = (canal) => (videoNuevo(canal) ? 1 : 0);
+
+/* El vídeo nuevo de cada canal, del más nuevo al más viejo: [{ canal, ...vídeo }] (lo cuenta el asistente). */
+export const videosNuevos = () => Object.keys(datos.canales).flatMap((canal) => { const v = videoNuevo(canal); return v ? [{ ...v, canal }] : []; })
   .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
 function marcarVisto(canal) {
@@ -45,7 +48,7 @@ const urlVideo = (v) => `https://www.youtube.com/watch?v=${encodeURIComponent(v.
 export function ventanaCanal(canal, idVideo = null) {
   const info = datos.canales[canal] || {};
   const lista = videosDe(canal);
-  const marcaNuevo = new Date(desde(canal));      // se guarda antes de poner el globo a cero
+  const elNuevo = videoNuevo(canal);               // se guarda antes de poner el globo a cero
   const id = "canal-" + canal;
   const ya = V.lista().find((w) => w.id === id);
   if (ya) V.cerrar(id, true);                      // si se pide otro vídeo, la ventana se vuelve a pintar
@@ -63,7 +66,7 @@ export function ventanaCanal(canal, idVideo = null) {
     const actual = Math.max(0, lista.findIndex((x) => x.id === idVideo));
     const v = lista[actual];
     const resto = lista.filter((_, i) => i !== actual).slice(0, 5);
-    const nuevo = (x) => (new Date(x.fecha) > marcaNuevo ? ` <span class="nuevo">${t("NUEVO", "NEW")}</span>` : "");
+    const nuevo = (x) => (x === elNuevo ? ` <span class="nuevo">${t("NUEVO", "NEW")}</span>` : "");
     c.innerHTML = `<div class="canal-head">
         <div><h2>${esc(info.nombre || canal)}</h2><p class="muted">${esc(info.descripcion || "")}</p></div>
         <button type="button" class="btn ghost" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button>
