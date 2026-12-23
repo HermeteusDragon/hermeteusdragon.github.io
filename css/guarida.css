@@ -824,8 +824,6 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .logro.hecho { border-color: var(--rango); }
 /* Los especiales (infinitos): borde arcoíris */
 .logro.r-especial, .logro-aviso.r-especial { border: 2px solid transparent; background: linear-gradient(var(--panel2), var(--panel2)) padding-box, conic-gradient(from 90deg, #ff5a3c, #ffd21f, #6fe03a, #2fe0c8, #5a6bff, #e64be0, #ff5a3c) border-box; }
-.logros-titulo { margin: 0 0 8px; }
-.logros[hidden] { display: none; }
 .logro em, .logro-aviso em { font-style: normal; font-weight: 700; font-size: calc(12px * var(--letra)); line-height: 1.5; color: #14172b; background: var(--rango); border-radius: 999px; padding: 0 10px; }
 .logro-aviso em { align-self: flex-start; }
 .logro:not(.hecho) img { opacity: .75; }

@@ -107,8 +107,8 @@ export function monedasDeLogros() {
     + Object.keys(DE_ANTES).reduce((a, id) => a + (Object.hasOwn(g.hechos, id + ":antes") ? DE_ANTES[id] : 0), 0)
     + Object.values(g.especiales).reduce((a, e) => a + e.premios * MONEDAS_ESPECIAL, 0);
 }
-export const totalLogros = () => lista().length;
-export const logrosConseguidos = () => { const g = leerLogros(); return lista().filter((l) => rango(l, g)).length; };
+export const totalLogros = () => lista().length + especiales().length;
+export const logrosConseguidos = () => { const g = leerLogros(); return lista().filter((l) => rango(l, g)).length + especiales().filter((l) => cuentaDe(g, l.canal).premios).length; };
 const textoMonedas = (n) => `${n} ${t("monedas", "coins")}`;
 const imagen = (l, r) => `img/logros/${esc(l.id)}${r === 0 ? "_gris" : r === TOPE ? "" : "_" + RANGOS[r - 1]}.png`;
 
@@ -196,14 +196,12 @@ export function pintarLogros(panel) {
   const todos = lista();
   if (!todos.length) { panel.innerHTML = `<p class="muted">${t("Pronto habrá logros aquí.", "Achievements coming soon.")}</p>`; return; }
   panel.innerHTML = `<div class="logros-cab"><b></b><span class="logros-barra" aria-hidden="true"><i></i></span></div>
-    <h3 class="logros-titulo">${t("Especiales: no se acaban nunca", "Special: they never end")}</h3>
-    <ul class="logros logros-especiales"></ul>
     <div class="logros-filtros">
       <div class="seg" role="group" aria-label="${t("Filtrar los logros", "Filter achievements")}">${Object.entries(FILTROS).map(([k, x]) => `<button type="button" data-filtro="${k}">${x} <span></span></button>`).join("")}</div>
       <div class="logros-orden"><select aria-label="${t("Ordenar los logros", "Sort achievements")}">${Object.entries(ORDENES).map(([k, x]) => `<option value="${k}"${k === orden ? " selected" : ""}>${x}</option>`).join("")}</select>
         <div class="seg logros-vista" role="group" aria-label="${t("Cómo ver los logros", "How to view achievements")}">${Object.entries(VISTAS).map(([k, [x, d]]) => `<button type="button" data-vista="${k}" aria-label="${x}" title="${x}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`).join("")}</div></div>
     </div>
-    <ul class="logros logros-lista"></ul>
+    <ul class="logros"></ul>
     <p class="muted logros-vacio" role="status"></p>
     <p class="muted small">${t("Tus logros se guardan solo en este dispositivo. Si exportas tu perfil, van con él.", "Your achievements are only stored on this device. If you export your profile, they go with it.")}</p>`;
   panel.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => { filtro = b.dataset.filtro; pintarLista(panel); }));
@@ -219,36 +217,41 @@ function ponerVista(panel) {
   panel.querySelectorAll(".logros").forEach((u) => u.classList.toggle("en-linea", v === "linea"));
 }
 
+/* La tarjeta de un logro especial (infinito). */
+function tarjetaEspecial(l, g) {
+  const e = cuentaDe(g, l.canal), si = e.premios > 0, deHoy = Math.min(cuantosHoy(e), PREMIOS_AL_DIA);
+  return `<li class="logro${si ? " hecho r-especial" : ""}">
+    <img src="${imagen(l, si ? TOPE : 0)}" alt="" width="96" height="96">
+    ${si ? `<em>${vistosTxt(e.videos)}</em>` : ""}
+    <b>${partible(l.nombre)}</b>
+    <span>${partible(l.descripcion || "")}</span>
+    <small>${t(`Hoy: ${deHoy * MONEDAS_ESPECIAL} de ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} monedas`, `Today: ${deHoy * MONEDAS_ESPECIAL} of ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} coins`)}</small>
+  </li>`;
+}
+
 /* Lo que cambia al filtrar, ordenar o conseguir un logro (los botones no se rehacen, para no perder el foco). */
 function pintarLista(panel) {
-  const g = leerLogros(), todos = lista(), tiene = (l) => rango(l, g) > 0, completo = (l) => rango(l, g) === TOPE;
+  const g = leerLogros(), normales = lista(), todos = [...especiales(), ...normales];   // los especiales, siempre los primeros
+  const tiene = (l) => (l.canal ? cuentaDe(g, l.canal).premios > 0 : rango(l, g) > 0), completo = (l) => (l.canal ? tiene(l) : rango(l, g) === TOPE);
   const n = { todos: todos.length, hechos: todos.filter(tiene).length, faltan: todos.filter((l) => !completo(l)).length };   // uno en bronce está en las dos listas
-  panel.querySelector(".logros-cab b").textContent = t(`${n.hechos} de ${n.todos} logros · ${n.todos - n.faltan} en platino`, `${n.hechos} of ${n.todos} achievements · ${n.todos - n.faltan} platinum`);
+  const platinos = normales.filter(completo).length;
+  panel.querySelector(".logros-cab b").textContent = t(`${n.hechos} de ${n.todos} logros · ${platinos} en platino`, `${n.hechos} of ${n.todos} achievements · ${platinos} platinum`);
   panel.querySelector(".logros-barra i").style.width = (n.hechos / n.todos) * 100 + "%";
   panel.querySelectorAll("[data-filtro]").forEach((b) => {
     b.setAttribute("aria-pressed", b.dataset.filtro === filtro);
     b.querySelector("span").textContent = n[b.dataset.filtro];
   });
 
-  const vista = todos.filter((l) => (filtro === "hechos" ? tiene(l) : filtro === "faltan" ? !completo(l) : true));
+  const pasa = (l) => (filtro === "hechos" ? tiene(l) : filtro === "faltan" ? !completo(l) : true);
+  const vista = normales.filter(pasa);
   if (orden === "nombre") vista.sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
   if (orden === "nuevos") {   // por fecha y, en el mismo día, por el orden en que se guardaron; los que faltan, al final
     const puesto = Object.keys(g.hechos), cuando = (l) => { const k = tiene(l) && clave(l, rango(l, g) - 1); return k ? g.hechos[k] + String(puesto.indexOf(k)).padStart(4, "0") : ""; };
     vista.sort((a, b) => cuando(b).localeCompare(cuando(a)));
   }
-  const esp = especiales();
-  panel.querySelector(".logros-titulo").hidden = panel.querySelector(".logros-especiales").hidden = !esp.length;
-  panel.querySelector(".logros-especiales").innerHTML = esp.map((l) => {
-    const e = cuentaDe(g, l.canal), si = e.premios > 0, deHoy = Math.min(cuantosHoy(e), PREMIOS_AL_DIA);
-    return `<li class="logro${si ? " hecho r-especial" : ""}">
-      <img src="${imagen(l, si ? TOPE : 0)}" alt="" width="96" height="96">
-      ${si ? `<em>${vistosTxt(e.videos)}</em>` : ""}
-      <b>${partible(l.nombre)}</b>
-      <span>${partible(l.descripcion || "")}</span>
-      <small>${t(`Hoy: ${deHoy * MONEDAS_ESPECIAL} de ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} monedas`, `Today: ${deHoy * MONEDAS_ESPECIAL} of ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} coins`)}</small>
-    </li>`;
-  }).join("");
-  panel.querySelector(".logros-lista").innerHTML = vista.map((l) => {
+  vista.unshift(...especiales().filter(pasa));
+  panel.querySelector(".logros").innerHTML = vista.map((l) => {
+    if (l.canal) return tarjetaEspecial(l, g);
     const r = rango(l, g), van = Object.hasOwn(g.cuentas, l.accion) ? g.cuentas[l.accion] : 0, pide = niveles(l);
     let pie;
     if (r === TOPE) {
