@@ -486,9 +486,9 @@ html.con-fondo[data-theme="light"] body { background: linear-gradient(rgb(255 25
   html.con-fondo body { background-image: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo-movil); }
   html.con-fondo[data-theme="light"] body { background-image: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .18)), var(--fondo-movil); }
 }
-html.con-fondo .desk-icon .label, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon .label { text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 10px rgb(0 0 0 / .7); color: #fff; }
-html.con-fondo .desk-icon .sub, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon .sub { color: rgb(255 255 255 / .8); }
-html[data-theme="light"]:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .desk-icon :is(.label, .sub) { color: #fff; text-shadow: 0 0 2px rgb(8 14 34 / .95), 0 0 3px rgb(8 14 34 / .95), 0 1px 4px rgb(8 14 34 / .9), 0 0 9px rgb(8 14 34 / .65); }   /* de día, el dibujo puede ser claro */
+html.con-fondo .desk-icon .label, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .desk-icon .label { text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 10px rgb(0 0 0 / .7); color: #fff; }
+html.con-fondo .desk-icon .sub, html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .desk-icon .sub { color: rgb(255 255 255 / .8); }
+html[data-theme="light"]:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .desk-icon :is(.label, .sub) { color: #fff; text-shadow: 0 0 2px rgb(8 14 34 / .95), 0 0 3px rgb(8 14 34 / .95), 0 1px 4px rgb(8 14 34 / .9), 0 0 9px rgb(8 14 34 / .65); }   /* de día, el dibujo puede ser claro */
 
 /* Fondos dibujados (sin imagen), elegibles en «Personalizar» (como el de por defecto, la rejilla de puntos).
    Cada uno pone sus capas en --p-img, el tamaño de cada capa en --p-tam y el de la miniatura en --p-mini.
@@ -550,7 +550,7 @@ html[data-theme="light"]:is([data-patron="guarida"], [data-patron="abismo"], [da
 [data-patron="bosque"] { --p-color: #0c1538; --p-img: url("../img/bazar/bosque-noche-mini.webp"); --p-tam: cover; --p-mini: cover; --p-pos: center; --p-rep: no-repeat; }
 [data-theme="light"][data-patron="bosque"], [data-theme="light"] [data-patron="bosque"] { --p-color: #9fd8f2; --p-img: url("../img/bazar/bosque-dia-mini.webp"); }
 html[data-patron] body { background-image: var(--p-img); background-size: var(--p-tam); background-position: var(--p-pos); background-repeat: var(--p-rep); background-attachment: fixed; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) body { background: var(--p-color); }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) body { background: var(--p-color); }
 .fondo-pic[data-patron] { background-color: var(--bg); background-image: var(--p-img); background-size: var(--p-mini); background-position: var(--p-pos); background-repeat: var(--p-rep); }
 
 /* Fondos vivos: las estrellas parpadean y las escamas brillan. Encima del dibujo hay cuatro capas con las mismas estrellas (o escamas)
@@ -558,7 +558,7 @@ html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"])
    Se apagan en «Personalizar» (html.fondo-quieto) y con «Menos animaciones». */
 .fondo-vivo { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; }
 html[data-patron="constelacion"]:not(.fondo-quieto, .calma) .fondo-vivo, html[data-patron="escamas"]:not(.fondo-quieto, .calma) .fondo-vivo,
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo { display: block; }   /* estos, siempre: quietos enseñan el primer fotograma */
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo { display: block; }   /* estos, siempre: quietos enseñan el primer fotograma */
 .fondo-vivo i { position: absolute; inset: 0; opacity: 0; background-image: var(--v-img); background-size: var(--v-tam);
   -webkit-mask-image: var(--v-mask); mask-image: var(--v-mask); -webkit-mask-size: var(--v-paso); mask-size: var(--v-paso);
   -webkit-mask-position: var(--v-pos); mask-position: var(--v-pos); animation: fondo-vivo var(--v-dur) var(--v-desde) ease-in-out infinite; }
@@ -594,13 +594,16 @@ html[data-theme="light"][data-patron="bosque"] { --f-0: url("../img/bazar/bosque
   html[data-patron="bosque"] { --f-0: url("../img/bazar/bosque-noche-movil.webp"); --f-1: url("../img/bazar/bosque-noche-movil-1.webp"); --f-2: url("../img/bazar/bosque-noche-movil-2.webp"); --f-3: url("../img/bazar/bosque-noche-movil-3.webp"); --f-4: url("../img/bazar/bosque-noche-movil-4.webp"); }
   html[data-theme="light"][data-patron="bosque"] { --f-0: url("../img/bazar/bosque-dia-movil.webp"); --f-1: url("../img/bazar/bosque-dia-movil-1.webp"); --f-2: url("../img/bazar/bosque-dia-movil-2.webp"); --f-3: url("../img/bazar/bosque-dia-movil-3.webp"); --f-4: url("../img/bazar/bosque-dia-movil-4.webp"); }
 }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo { background: var(--f-0) center bottom / cover no-repeat; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i { -webkit-mask: none; mask: none; background: center bottom / cover no-repeat; animation: cuadro 1s step-end infinite; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]):is(.fondo-quieto, .calma) .fondo-vivo i { display: none; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(1) { background-image: var(--f-1); animation-delay: -0.8s; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(2) { background-image: var(--f-2); animation-delay: -0.6s; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(3) { background-image: var(--f-3); animation-delay: -0.4s; }
-html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"]) .fondo-vivo i:nth-child(4) { background-image: var(--f-4); animation-delay: -0.2s; }
+/* Los fondos animados de los códigos: las imágenes las pone aplicarFondo (js/personalizar.js), porque se abren con el código. */
+html[data-patron="premio"] { --p-color: #0a1020; --p-img: none; --f-0: var(--pc-0); --f-1: var(--pc-1); --f-2: var(--pc-2); --f-3: var(--pc-3); --f-4: var(--pc-4); }
+@media (orientation: portrait) { html[data-patron="premio"] { --f-0: var(--movil-0); --f-1: var(--movil-1); --f-2: var(--movil-2); --f-3: var(--movil-3); --f-4: var(--movil-4); } }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo { background: var(--f-0) center bottom / cover no-repeat; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo i { -webkit-mask: none; mask: none; background: center bottom / cover no-repeat; animation: cuadro 1s step-end infinite; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]):is(.fondo-quieto, .calma) .fondo-vivo i { display: none; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo i:nth-child(1) { background-image: var(--f-1); animation-delay: -0.8s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo i:nth-child(2) { background-image: var(--f-2); animation-delay: -0.6s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo i:nth-child(3) { background-image: var(--f-3); animation-delay: -0.4s; }
+html:is([data-patron="guarida"], [data-patron="abismo"], [data-patron="bosque"], [data-patron="premio"]) .fondo-vivo i:nth-child(4) { background-image: var(--f-4); animation-delay: -0.2s; }
 @keyframes cuadro { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fondo-vivo i { display: none !important; } }
 
@@ -647,6 +650,66 @@ body.probando > :is(#windows, .asis, .asis-globo, .moneda-escondida) { visibilit
 @media (prefers-reduced-motion: reduce) { .moneda.rueda, .moneda-aviso { animation: none; } }
 .hex.c-bazar { background: linear-gradient(150deg, #a86bff, #5a2a9c 50%, #24103f); }
 .hex.moneda-ic img { width: 64px; height: 64px; image-rendering: pixelated; }
+.hex.c-codigos { background: linear-gradient(150deg, #34d8a8, #0c7a68 50%, #06302f); }
+.codigos-form { margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.codigos-form .perfil-campo { flex: 1 1 220px; }
+.codigos-form input { font-family: ui-monospace, monospace; font-size: calc(18px * var(--letra)); letter-spacing: .06em; text-transform: uppercase; }
+.codigos-estado { min-height: 1.5em; margin: 10px 0 6px; font-weight: 600; }
+.codigos-estado.mal { color: var(--codigo-mal, #ff8a94); }
+[data-theme="light"] .codigos-estado.mal { --codigo-mal: #b3152d; }
+/* Colecciones con filtros, buscador y «Ver más» (js/coleccion.js) */
+.col-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 10px; }
+.col-barra:not(:has(> :not([hidden]))) { display: none; }
+.col-barra [hidden], .col-pie [hidden] { display: none !important; }
+.col-barra .seg { flex-wrap: wrap; margin: 0; }
+.col-barra .seg span { font-weight: 400; }
+.col-barra .logros-vista { margin-left: auto; }
+.col-barra input { flex: 1 1 150px; min-width: 0; max-width: 260px; height: 36px; padding: 0 12px; font: inherit; font-size: calc(14px * var(--letra)); color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; outline: none; }
+.col-barra input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.col-pie { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; }
+.col-pie:not(:has(> button:not([hidden]))):has(> span:empty) { display: none; }
+@media (max-width: 480px) { .col-barra input { max-width: none; height: 44px; font-size: calc(16px * var(--letra)); } .col-barra .seg button { min-height: 38px; } .col-barra .logros-vista button { width: 44px; } }
+/* DragonCore, el terminal (js/dragoncore.js): siempre oscuro, también en modo día */
+.win-body.dragoncore { margin: 0; padding: 12px 14px; border-radius: 0 0 13px 13px; color: #d6dcf5; background: #080a14; font: calc(14px * var(--letra))/1.5 Consolas, "Cascadia Mono", ui-monospace, monospace; cursor: text; }
+.win-body.dragoncore { color: var(--dc, #d6dcf5); }
+.dc-salida div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dc-salida .fila { display: grid; grid-template-columns: 30ch 1fr; }
+.dc-salida .fila span { color: #98a2cc; }
+@media (max-width: 600px) { .dc-salida .fila { display: block; } .dc-salida .fila span { display: block; padding-left: 2ch; } }
+.dc-salida .orden { color: #fff; }
+.dc-salida .bien { color: #5fe0b0; }
+.dc-salida .mal { color: #ff9a9a; }
+.dc-salida .tenue { color: #98a2cc; }
+.dc-salida .grupo { margin-top: 6px; color: #b79bff; }
+.dc-fetch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.dc-dibujo { flex: none; margin: 0; font: bold 12px/7px Consolas, "Cascadia Mono", ui-monospace, monospace; white-space: pre; }
+.dc-dibujo span { display: inline-block; height: 7px; overflow: hidden; vertical-align: top; }
+.dc-fetch dl { display: grid; grid-template-columns: auto 1fr; gap: 0 2ch; margin: 0; }
+.dc-fetch dt { color: #5fe0b0; }
+.dc-fetch dd { margin: 0; overflow-wrap: anywhere; }
+.dc-matrix { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; width: 100%; background: #080a14; border-radius: 0 0 13px 13px; cursor: pointer; }
+.carne { display: block; width: 100%; height: auto; margin-bottom: 12px; border-radius: 4.500% / 7%; box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
+.dc-linea { display: flex; align-items: baseline; gap: 1ch; }
+.dc-linea label { flex: none; color: #b79bff; }
+.dc-linea input { flex: 1; min-width: 0; padding: 0; font: inherit; color: #fff; caret-color: #5fe0b0; background: none; border: 0; outline: none; }
+@media (max-width: 900px) { .dc-linea input { font-size: max(16px, calc(14px * var(--letra))); } }
+/* Personalizar en línea */
+:is(.fondos, .barra-colores, .asis-ops).en-linea { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.en-linea :is(.fondo-op, .asis-op), .barra-fila { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; padding: 6px 12px 6px 6px; text-align: left; }
+.en-linea .fondo-pic { flex: none; width: 84px; }
+.en-linea .fondo-op .fondo-animado { top: 3px; left: 3px; padding: 0 5px; font-size: calc(10px * var(--letra)); }
+.en-linea .fondo-nombre { min-width: 0; overflow-wrap: anywhere; }
+.en-linea .asis-mini { width: 48px; height: 48px; }
+.barra-fila { font: inherit; font-size: calc(14px * var(--letra)); font-weight: 600; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.barra-fila:hover { border-color: var(--border-strong); }
+.barra-fila[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.barra-fila .barra-op { flex: none; pointer-events: none; }
+/* Premios en línea */
+.codigos-lista.en-linea { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.codigos-lista.en-linea .bazar-art { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 12px; }
+.codigos-lista.en-linea .fondo-animado { display: none; }
+.codigos-lista.en-linea .avatar { zoom: .62; }
+.codigos-lista.en-linea .bazar-bot { margin: 0; }
 .bazar-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
 .bazar-cab .btn { margin-left: auto; }
 .bazar-saldo { margin: 0; color: var(--muted); }
@@ -874,6 +937,8 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .asis-especial, .asis-nuevo { margin: 5px 0 0; font-size: calc(14px * var(--letra)); overflow-wrap: anywhere; }
 .asis-nuevo:first-child { margin-top: 0; }
 .asis-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tiembla { animation: tiembla 3s linear !important; }   /* el rugido del dragón (js/asistente.js) */
+@keyframes tiembla { 0%, 100% { translate: 0; } 6%, 30%, 54% { translate: -4px 2px; } 12%, 36%, 60% { translate: 4px -3px; } 18%, 42%, 66% { translate: -3px -2px; } 24%, 48%, 72% { translate: 3px 3px; } 80% { translate: -2px 1px; } 90% { translate: 1px -1px; } }
 .asis-confeti { position: fixed; z-index: 822; width: 0; height: 0; pointer-events: none; }
 .asis-confeti i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: asis-confeti 2.4s cubic-bezier(.2, .7, .4, 1); }
 @keyframes asis-confeti { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--g)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 260px)) rotate(calc(var(--g) * 2)); } }
@@ -967,6 +1032,7 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .desk-icon[data-app="proyectos"] { order: 6; }
   .desk-icon[data-app="tienda"] { order: 7; }
   .desk-icon[data-app="bazar"] { order: 8; }
+  .desk-icon[data-app="codigos"] { order: 9; }
   .win, .win.is-max { inset: var(--arriba) 0 var(--abajo) 0 !important; padding: 0 var(--der) 0 var(--izq); width: auto !important; height: auto !important; max-width: none; max-height: none; border-radius: 0; border-width: 0 0 1px; background: var(--panel); backdrop-filter: none; }
   .win-bar { border-radius: 0; cursor: default; height: 42px; }
   .win-body { margin: 0; padding-bottom: 16px; }

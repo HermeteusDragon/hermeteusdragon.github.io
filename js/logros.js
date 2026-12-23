@@ -185,7 +185,7 @@ let filtro = "todos", orden = "guarida";
 /* Cómo se ven: «tarjetas» o «linea». Se recuerda en este dispositivo. */
 const CLAVE_VISTA = "gos_logros_vista";
 const leerVista = () => (guardado.leer(CLAVE_VISTA) === "linea" ? "linea" : "tarjetas");
-const VISTAS = {
+export const VISTAS = {
   tarjetas: [t("Ver en tarjetas", "Card view"), "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
   linea: [t("Ver en línea", "List view"), "M4 5h4v4H4zM10 6h10v2H10zM4 10h4v4H4zM10 11h10v2H10zM4 15h4v4H4zM10 16h10v2H10z"],
 };

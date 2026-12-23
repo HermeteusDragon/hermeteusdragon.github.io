@@ -288,6 +288,34 @@ export function cambiarPersonaje(id) {
   cerrarSolo(3500);
 }
 
+/* ── El rugido («rugir» en DragonCore): boca abierta y la Guarida tiembla. Los demás personajes no rugen: se asustan.
+   Devuelve false si el asistente está escondido (el rugido se oye igual). */
+export function rugir() {
+  sonar("rugido");   // antes que el bocadillo, para que no suene el del asistente encima
+  if (!quieto()) {
+    const tiemblan = [$("#desktop"), ...document.querySelectorAll(".win")];
+    tiemblan.forEach((x) => x.classList.add("tiembla"));
+    setTimeout(() => tiemblan.forEach((x) => x.classList.remove("tiembla")), 3000);
+  }
+  if (!raiz || raiz.hidden) return false;
+  cerrarGlobo();
+  const esDragon = estado.personaje === "dragon";
+  const texto = esDragon ? t("¡ROOOAAAR!", "ROOOAAAR!") : t("¡Eso no he sido yo! Ha sido el dragón…", "That wasn't me! It was the dragon…");
+  abrirGlobo("saludo", `<p class="asis-texto" role="status">${esc(texto)}</p>`, texto);
+  cerrarSolo(4500);
+  if (!esDragon || quieto()) return true;
+  clearInterval(hablaT);
+  hablando = true;
+  const fin = performance.now() + 3300;
+  let i = 0;
+  ponerFoto("abierta");
+  hablaT = setInterval(() => {
+    if (performance.now() > fin) { callar(); idle(); return; }
+    ponerFoto(++i % 5 === 4 ? "media" : "abierta");
+  }, 90);
+  return true;
+}
+
 /* ── Al abrir la Guarida: saluda (una vez al día) y cuenta lo nuevo, solo si el asistente está a la vista ──
    novedades() devuelve [{ texto, boton, ir }]. Si ya ha saludado hoy y no hay nada nuevo, dice una frase. */
 export function recibir() {

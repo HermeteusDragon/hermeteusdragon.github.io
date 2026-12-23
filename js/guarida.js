@@ -19,6 +19,9 @@ import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema, vigilarTema 
 import { ventanaNovedades } from "./novedades.js";
 import { ventanaPanel } from "./panel.js";
 import { ventanaBazar } from "./bazar.js";
+import { ventanaCodigos } from "./canjear.js";
+import { cargarPremios } from "./codigos.js";
+import { ventanaDragonCore } from "./dragoncore.js";
 import { apuntarVisita, encontrar, encontrada, monedaEscondida } from "./monedas.js";
 import { pocoMovimiento } from "./ajustes.js";
 import { sonar } from "./sonidos.js";
@@ -36,6 +39,7 @@ const APPS = [
   { id: "calendario", nombre: t("Calendario", "Calendar"), hex: "c-week", icono: "semana", img: "img/escritorio/semana.png", tam: "grande", abrir: () => ventanaCalendario() },
   { id: "tienda", nombre: t("Zona juegos", "Game zone"), sub: t("Juegos web", "Web games"), hex: "c-tienda", icono: "tienda", tam: "grande", abrir: () => ventanaTienda() },
   { id: "bazar", nombre: t("Bazar", "Bazaar"), sub: t("Personalización", "Customisation"), hex: "c-bazar", icono: "bazar", img: "img/bazar/moneda-quieta.png", tam: "moneda-ic", abrir: () => ventanaBazar() },
+  { id: "codigos", nombre: t("Códigos", "Codes"), sub: t("Premios", "Rewards"), hex: "c-codigos", icono: "codigos", tam: "grande", abrir: () => ventanaCodigos() },
 ];
 
 /* ── Escritorio: iconos que se arrastran y recuerdan su sitio ── */
@@ -102,6 +106,18 @@ function pintarEscritorio() {
   });
 }
 
+/* DragonCore, el terminal (js/dragoncore.js): puede abrir las aplicaciones del escritorio y las ventanas del sistema. */
+const abrirDragonCore = () => ventanaDragonCore([...APPS,
+  { id: "semana", nombre: t("Esta semana", "This week"), abrir: ventanaSemana },
+  { id: "personalizar", nombre: t("Personalizar", "Customise"), abrir: () => ventanaPersonalizar() },
+  { id: "perfil", nombre: t("Perfil", "Profile"), abrir: () => ventanaPerfil() },
+  { id: "logros", nombre: t("Logros", "Achievements"), abrir: () => ventanaPerfil("logros") },
+  { id: "novedades", nombre: t("Novedades", "What's new"), abrir: ventanaNovedades },
+  { id: "panel", nombre: t("Panel de control", "Control panel"), abrir: ventanaPanel },
+  { id: "idioma", nombre: t("Idioma", "Language"), abrir: ventanaIdioma },
+  { id: "cookies", nombre: "Cookies", abrir: ventanaCookies },
+], indice, () => juegosZona().map((j) => ({ nombre: j.nombre, abrir: () => ventanaJugar(j) })));
+
 /* ── Menú del botón derecho en el escritorio (en lugar del del navegador) ──
    Sobre un icono: «Abrir» y debajo lo general. Con Mayúsculas + clic derecho sale el menú del navegador. */
 function menuEscritorio(e) {
@@ -123,6 +139,7 @@ function menuEscritorio(e) {
     ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }]),
     "-",
     { texto: t("Personalizar", "Customise"), icono: "personalizar", accion: ventanaPersonalizar },
+    { texto: "DragonCore", icono: "terminal", accion: abrirDragonCore },
     { texto: t("Perfil", "Profile"), icono: "perfil", accion: ventanaPerfil },
     { texto: t("Idioma", "Language"), icono: "idioma", accion: ventanaIdioma },
     { texto: t("Cookies y datos guardados", "Cookies and stored data"), icono: "cookies", accion: ventanaCookies },
@@ -400,6 +417,10 @@ const CLAVES = [
   ["gos_fondo", t("El fondo de pantalla y el color de la barra de tareas que has elegido. Si subes una imagen tuya, se guarda aquí, reducida, y no se envía a ningún sitio.", "The wallpaper and taskbar colour you chose. If you upload your own image, it is stored here, resized, and isn't sent anywhere.")],
   ["gos_bazar", t("Lo que has comprado en el Bazar, cuántos días has entrado y qué monedas escondidas has encontrado, para calcular tus monedas.", "What you've bought at the Bazaar, how many days you've dropped by and which hidden coins you've found, to work out your coins.")],
   ["gos_asistente", t("Qué personaje has elegido de asistente, si lo tienes a la vista o escondido, dónde lo has dejado y el día en que te saludó por última vez, para saludarte solo una vez al día.", "Which assistant character you chose, whether it is shown or hidden, where you left it and the day it last greeted you, so it only greets you once a day.")],
+  ["gos_codigos", t("Los premios que has desbloqueado con los códigos de los vídeos.", "The rewards you've unlocked with codes from the videos.")],
+  ["gos_codigos_vista", t("Si prefieres ver los premios de los códigos en tarjetas o en línea.", "Whether you prefer to see code rewards as cards or as a list.")],
+  ["gos_personalizar_vista", t("Si prefieres ver los fondos, colores y asistentes de Personalizar en tarjetas o en línea.", "Whether you prefer to see wallpapers, colours and assistants in Customise as cards or as a list.")],
+  ["gos_dragoncore", t("El color de las letras que has elegido en el terminal DragonCore.", "The text colour you chose in the DragonCore terminal.")],
   ["gos_iconos", t("Dónde has colocado los iconos del escritorio.", "Where you've placed the desktop icons.")],
   ["gos_bienvenida", t("Que ya has visto la ventana de bienvenida, para no enseñártela cada vez.", "That you've already seen the welcome window, so we don't show it every time.")],
   ["gos_arranque", t("El día de tu última visita, para enseñar la animación de arranque solo una vez al día.", "The day of your last visit, so the start-up animation only shows once a day.")],
@@ -558,7 +579,7 @@ function reloj() {
 function indice() {
   const r = [];
   const add = (texto, k, tipo, icono, ir) => r.push({ t: texto, k: sinAcentos(texto + " " + k), tipo, icono, ir });
-  APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos channel" : ""), a.canal ? t("Canal", "Channel") : "App", a.icono, a.abrir));
+  APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos channel" : "") + (a.id === "codigos" ? " codigo canjear premio regalo redeem code reward gift" : ""), a.canal ? t("Canal", "Channel") : "App", a.icono, a.abrir));
   add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
@@ -646,7 +667,8 @@ function logrosDeAntes() {
 async function iniciar() {
   traducirPagina();
   aplicarFondo();   // la imagen propia ya, antes de cargar los datos
-  await Promise.all([cargarDatos(), arranque()]);
+  // Los premios de los códigos que se están usando, a la vez; si la conexión va lenta no se esperan: el fondo se pone al llegar (js/personalizar.js).
+  await Promise.all([cargarDatos(), arranque(), Promise.race([cargarPremios([leerFondo().elegido, leerFondo().barra, leerPerfil()?.simbolo]), new Promise((ok) => setTimeout(ok, 1500))])]);
   aplicarFondo();   // y los fondos predefinidos, que salen de datos/fondos.json
   V.siCambia(() => { pintarBarra(); mirarVentanas(); });
   siCambianGlobos(pintarGlobos);

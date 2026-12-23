@@ -7,8 +7,10 @@ import { esc, datos, guardado } from "./util.js";
 import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
 import { pocoMovimiento, siCambianAjustes } from "./ajustes.js";
-import { accion } from "./logros.js";
+import { accion, VISTAS } from "./logros.js";
 import { tiene, siCambianMonedas } from "./monedas.js";
+import { misPremios, premio, esPremio, imagenesDe, siCambianCodigos, cargarPremios } from "./codigos.js";
+import { coleccion, elegidaALaVista, pestanasHTML, conectarPestanas } from "./coleccion.js";
 import { PERSONAJES, personajeActual, cambiarPersonaje } from "./asistente.js";
 
 const CLAVE = "gos_fondo";
@@ -57,12 +59,13 @@ export const BORDES = {
   aurora: ["Aurora", "Aurora", "#6ef0b0", "#0f7a52", "#4ade80, #38d5f8 50%, #c084fc", "#15803d, #0b7fc0 50%, #8b2fc9"],
   tesoro: ["Tesoro", "Treasure", "#ffd25e", "#8a5a00", "#fff3b0, #ffb02e 35%, #a8661a 65%, #ffe27a", "#c98a1c, #7a4a08 40%, #e0a030 70%, #8a4c0c"],
 };
-const colorBarra = (id) => (Object.hasOwn(COLORES_BARRA, id) ? COLORES_BARRA[id] : Object.hasOwn(BORDES, id) ? BORDES[id] : null);
+const colorBarra = (id) => (Object.hasOwn(COLORES_BARRA, id) ? COLORES_BARRA[id] : Object.hasOwn(BORDES, id) ? BORDES[id] : premio(id)?.borde || null);
 
 /* ── Modo noche / día (clave gos_tema; js/inicio.js lo aplica al cargar) ── */
 let repintarVentana = null;   // si la ventana está abierta, para marcar el modo nuevo
 siCambianAjustes(() => repintarVentana?.());
 siCambianMonedas(() => repintarVentana?.());
+siCambianCodigos(() => { const f = leerFondo(); if (esPremio(f.elegido) || esPremio(f.barra)) aplicarFondo(); repintarVentana?.(); });
 /* «auto»: modo día de 8:00 a 20:00 y noche el resto (si cambias las horas, cámbialas también en index.html). */
 const temaDeHora = (h = new Date().getHours()) => (h >= 8 && h < 20 ? "light" : "dark");
 const esAuto = () => guardado.leer("gos_tema") === "auto";
@@ -84,6 +87,7 @@ function pintarTema(modo) {
   html.dataset.theme = modo;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = modo === "dark" ? "#0a0c18" : "#e9ecf5";
+  if (esPremio(leerFondo().elegido)) aplicarFondo();   // puede tener una imagen para cada modo
   setTimeout(() => html.classList.remove("theme-anim"), 400);
   repintarVentana?.();
 }
@@ -95,10 +99,21 @@ const predefinidos = () => (datos.fondos?.fondos || []).filter((f) => ID_OK.test
 
 /* Los que se mueven (css/guarida.css, «Fondos vivos») llevan la etiqueta «Animado», aquí y en el Bazar. */
 const ANIMADOS = new Set(["escamas", "constelacion", ...FONDOS_BAZAR]);
-export const etiquetaAnimado = (patron) => (ANIMADOS.has(patron) ? `<span class="fondo-animado">${t("Animado", "Animated")}</span>` : "");
+export const etiquetaAnimado = (patron, animado = ANIMADOS.has(patron)) => (animado ? `<span class="fondo-animado">${t("Animado", "Animated")}</span>` : "");
+
+/* Los fondos que se consiguen con un código (js/codigos.js). */
+const premiados = () => misPremios().filter((p) => p.tipo === "fondo").map((p) => ({ id: p.id, nombre: p.nombre, img: p.mini, animado: p.animado }));
 
 /* Los fondos del Bazar que ya son de quien visita. */
 const comprados = () => (datos.bazar?.articulos || []).filter((a) => a.id?.startsWith("fondo-") && FONDOS_BAZAR.has(a.id.slice(6)) && tiene(a.id)).map((a) => ({ id: a.id.slice(6), nombre: a.nombre, patron: a.id.slice(6) }));
+
+/* Para cambiar el fondo y el asistente por su nombre (js/dragoncore.js). */
+export const misFondos = () => [
+  { id: "defecto", nombre: t("Por defecto", "Default") },
+  ...(leerFondo().imagen ? [{ id: "propio", nombre: t("Tu imagen", "Your image") }] : []),
+  ...[...predefinidos(), ...comprados(), ...premiados()].map((f) => ({ id: f.id, nombre: f.nombre || f.id })),
+];
+export const repintarPersonalizar = () => repintarVentana?.();
 
 /* Deja un fondo válido o null. elegido: "defecto", "propio" o el id de un fondo predefinido. */
 export function limpiarFondo(o) {
@@ -112,7 +127,7 @@ export function limpiarFondo(o) {
   const enc = imagen && limpiarEncuadre(o.encuadre);
   if (enc) f.encuadre = enc;                                      // sin «encuadre»: centrada y sin zoom
   if (o.quieto === true) f.quieto = true;                         // fondos vivos apagados
-  if (colorBarra(o.barra)) f.barra = o.barra;   // sin «barra»: la de siempre
+  if (colorBarra(o.barra) || esPremio(o.barra)) f.barra = o.barra;   // sin «barra»: la de siempre
   return f;
 }
 
@@ -132,19 +147,8 @@ export function guardarFondo(f) {
   return true;
 }
 
-/* Pone el fondo elegido en el escritorio (o quita el que hubiera). */
-export function aplicarFondo() {
-  const f = { ...leerFondo(), ...prueba };
+function ponerImagen(f, patron, url, movil) {
   const html = document.documentElement;
-  let url = null, movil = null, patron = null;   // movil: versión vertical para el móvil en vertical (si la hay)
-  if (f.elegido === "propio") url = f.imagen;
-  else if (FONDOS_BAZAR.has(f.elegido)) patron = f.elegido;
-  else if (f.elegido !== "defecto") {
-    const p = predefinidos().find((x) => x.id === f.elegido);
-    if (PATRONES.has(p?.patron)) patron = p.patron;
-    else { url = p?.imagen || null; movil = p?.imagen_movil || null; }
-  }
-  html.classList.toggle("fondo-quieto", !!f.quieto);
   if (patron) html.dataset.patron = patron; else delete html.dataset.patron;
   // Dirección completa: si no, el CSS la buscaría dentro de la carpeta css/.
   const css = (u) => {
@@ -157,6 +161,30 @@ export function aplicarFondo() {
   else { html.style.removeProperty("--fondo"); html.style.removeProperty("--fondo-movil"); }
   html.classList.toggle("con-fondo", !!url);
   encuadrar(f.elegido === "propio" ? f.imagen : null, f.encuadre?.[orientacion()]);
+}
+
+/* Pone el fondo elegido en el escritorio (o quita el que hubiera). */
+export function aplicarFondo() {
+  const f = { ...leerFondo(), ...prueba };
+  const html = document.documentElement;
+  let url = null, movil = null, patron = null, esperar = false;   // movil: versión vertical para el móvil en vertical (si la hay)
+  if (f.elegido === "propio") url = f.imagen;
+  else if (FONDOS_BAZAR.has(f.elegido)) patron = f.elegido;
+  else if (esPremio(f.elegido)) {
+    const i = imagenesDe(f.elegido, html.dataset.theme === "light");
+    if (i === undefined) esperar = true;   // se está abriendo: mientras, se queda el fondo de antes
+    else if (i?.cuadros) {   // animado: funciona como los del Bazar (css/guarida.css)
+      patron = "premio";
+      for (const [k, l] of Object.entries(i.cuadros)) l.forEach((u, n) => html.style.setProperty(`--${k}-${n}`, `url("${u}")`));
+    } else if (i) ({ pc: url, movil } = i);
+  }
+  else if (f.elegido !== "defecto") {
+    const p = predefinidos().find((x) => x.id === f.elegido);
+    if (PATRONES.has(p?.patron)) patron = p.patron;
+    else { url = p?.imagen || null; movil = p?.imagen_movil || null; }
+  }
+  html.classList.toggle("fondo-quieto", !!f.quieto);
+  if (!esperar) ponerImagen(f, patron, url, movil);
   // Color de la barra de tareas
   const col = colorBarra(f.barra);
   if (col) { html.style.setProperty("--barra-noche", col[2]); html.style.setProperty("--barra-dia", col[3]); }
@@ -328,6 +356,10 @@ function ajustarImagen(alTerminar) {
   });
 }
 
+/* Cómo se ven los fondos, los colores y los asistentes: «tarjetas» o «linea». La misma en las tres pestañas; se recuerda en este dispositivo. */
+const CLAVE_VISTA = "gos_personalizar_vista";
+const leerVista = () => (guardado.leer(CLAVE_VISTA) === "linea" ? "linea" : "tarjetas");
+
 /* Reduce la imagen elegida a JPEG (como mucho LADO_MAX) hasta que quepa en MAX_DATOS. */
 async function reducir(archivo) {
   const url = URL.createObjectURL(archivo);
@@ -356,81 +388,113 @@ async function reducir(archivo) {
 }
 
 /* ── Ventana ── */
-export function ventanaPersonalizar() {
+export function ventanaPersonalizar(pestana) {
   V.abrir({ id: "personalizar", titulo: t("Personalizar", "Customise"), icono: "personalizar", ancho: 560, alto: 820, pintar: (c) => {
     c.innerHTML = `<div class="personalizar">
-        <h2>${t("Modo", "Mode")}</h2>
+        ${pestanasHTML("pers", [["fondo", t("Fondo", "Wallpaper")], ["barra", t("Barra", "Taskbar")], ["asistente", t("Asistente", "Assistant")], ["modo", t("Noche y día", "Night & day")]], t("Secciones de Personalizar", "Customise sections"))}
+        <div data-panel="fondo" id="pers-panel-fondo" role="tabpanel" aria-labelledby="pers-tab-fondo">
+        <div class="actions">
+          <button type="button" class="btn" id="fondo-subir">${t("Subir una imagen", "Upload an image")}</button>
+          <button type="button" class="btn ghost" id="fondo-ajustar">${t("Ajustar imagen", "Adjust image")}</button>
+          <button type="button" class="btn ghost" id="fondo-quitar">${t("Quitar mi imagen", "Remove my image")}</button>
+          <button type="button" class="btn ghost" data-abrir-bazar>${t("Más en el Bazar", "More at the Bazaar")}</button>
+          <input type="file" id="fondo-archivo" accept="image/*" hidden>
+        </div>
+        <p class="muted small" role="status" id="fondo-estado"></p>
+        <div class="fondos col-lista" role="radiogroup" aria-label="${t("Fondo de pantalla", "Wallpaper")}"></div>
+        <div class="interruptores"><button type="button" class="modo-op" id="fondo-movimiento"></button></div>
+        <p class="muted small" id="fondo-movimiento-nota"></p>
+        <p class="muted small">${t("Tu imagen se reduce y se guarda solo en este dispositivo: no se envía a ningún sitio. Al exportar tu perfil, va con él.",
+          "Your image is resized and only stored on this device: it isn't sent anywhere. When you export your profile, it goes with it.")}</p>
+        </div>
+        <div data-panel="barra" id="pers-panel-barra" role="tabpanel" aria-labelledby="pers-tab-barra" hidden>
+        <p class="muted small">${t("Color del borde y de los iconos.", "Colour of the border and the icons.")} <b id="barra-elegida"></b></p>
+        <div class="barra-colores col-lista" role="radiogroup" aria-label="${t("Color de la barra de tareas", "Taskbar colour")}"></div>
+        </div>
+        <div data-panel="asistente" id="pers-panel-asistente" role="tabpanel" aria-labelledby="pers-tab-asistente" hidden>
+        <p class="muted small">${t("Quién te saluda y te ayuda a buscar en el escritorio.", "Who greets you and helps you search on the desktop.")}</p>
+        <div class="asis-ops col-lista" role="radiogroup" aria-label="${t("Personaje del asistente", "Assistant character")}"></div>
+        </div>
+        <div data-panel="modo" id="pers-panel-modo" role="tabpanel" aria-labelledby="pers-tab-modo" hidden>
         <div class="modos" role="radiogroup" aria-label="${t("Modo noche o día", "Night or day mode")}">
           <button type="button" role="radio" class="modo-op" data-modo="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"/></svg>${t("Noche", "Night")}</button>
           <button type="button" role="radio" class="modo-op" data-modo="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>${t("Día", "Day")}</button>
           <button type="button" role="radio" class="modo-op" data-modo="auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2v16a8 8 0 0 0 0-16z"/></svg>${t("Automático", "Automatic")}</button>
         </div>
         <p class="muted small">${t("Automático: día de 8:00 a 20:00 y noche el resto.", "Automatic: day from 8:00 to 20:00, night the rest of the time.")}</p>
-        <h2>${t("Fondo de pantalla", "Wallpaper")}</h2>
-        <div class="fondos" role="radiogroup" aria-label="${t("Fondo de pantalla", "Wallpaper")}"></div>
-        <div class="interruptores"><button type="button" class="modo-op" id="fondo-movimiento"></button></div>
-        <p class="muted small" id="fondo-movimiento-nota"></p>
-        <div class="actions">
-          <button type="button" class="btn ghost" data-abrir-bazar>${t("Más en el Bazar", "More at the Bazaar")}</button>
-          <button type="button" class="btn" id="fondo-subir">${t("Subir una imagen", "Upload an image")}</button>
-          <button type="button" class="btn ghost" id="fondo-ajustar">${t("Ajustar imagen", "Adjust image")}</button>
-          <button type="button" class="btn ghost" id="fondo-quitar">${t("Quitar mi imagen", "Remove my image")}</button>
-          <input type="file" id="fondo-archivo" accept="image/*" hidden>
         </div>
-        <p class="muted small" role="status" id="fondo-estado"></p>
-        <p class="muted small">${t("Tu imagen se reduce y se guarda solo en este dispositivo: no se envía a ningún sitio. Al exportar tu perfil, va con él.",
-          "Your image is resized and only stored on this device: it isn't sent anywhere. When you export your profile, it goes with it.")}</p>
-        <h2>${t("Barra de tareas", "Taskbar")}</h2>
-        <p class="muted small">${t("Color del borde y de los iconos.", "Colour of the border and the icons.")}</p>
-        <div class="barra-colores" role="radiogroup" aria-label="${t("Color de la barra de tareas", "Taskbar colour")}"></div>
-        <h2>${t("Asistente", "Assistant")}</h2>
-        <p class="muted small">${t("Quién te saluda y te ayuda a buscar en el escritorio.", "Who greets you and helps you search on the desktop.")}</p>
-        <div class="asis-ops" role="radiogroup" aria-label="${t("Personaje del asistente", "Assistant character")}"></div>
       </div>`;
     const caja = c.querySelector(".fondos");
     const estado = c.querySelector("#fondo-estado");
     const archivo = c.querySelector("#fondo-archivo");
     const decir = (txt) => { estado.textContent = txt; };
 
+    /* Cada pestaña tiene su colección (js/coleccion.js): aguanta cientos de fondos, bordes o asistentes. */
+    const LOTE_FONDOS = 12, LOTE_BARRA = 40, LOTE_ASISTENTES = 12;
+    const alAbrir = { fondo: leerFondo().elegido, barra: leerFondo().barra || "", asistente: personajeActual() };
+    const deserie = [t("De serie", "Built-in"), (x) => !x.de], bazar = [t("Bazar", "Bazaar"), (x) => x.de === "bazar"], codigos = [t("Códigos", "Codes"), (x) => x.de === "codigos"];
+    const extra = `<div class="seg logros-vista" role="group" aria-label="${t("Cómo verlos", "How to view them")}">${Object.entries(VISTAS).map(([k, [x, d]]) => `<button type="button" data-vista="${k}" aria-label="${x}" title="${x}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`).join("")}</div>`;
+    const ponerFondos = coleccion(c.querySelector('[data-panel="fondo"]'), {
+      lote: LOTE_FONDOS, extra, etiqueta: t("fondos", "wallpapers"), filtros: { deserie, bazar, codigos, vivos: [t("Animados", "Animated"), (x) => x.vivo] },
+      html: (o) => `<button type="button" role="radio" class="fondo-op ${o.clase || ""}" data-fondo="${esc(o.id)}" aria-checked="${leerFondo().elegido === o.id}">
+          <span class="fondo-pic"${o.patron ? ` data-patron="${esc(o.patron)}"` : ""}>${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" draggable="false">` : o.id === "propio" ? `<b>+</b>` : ""}${etiquetaAnimado(o.patron, o.vivo)}</span>
+          <span class="fondo-nombre">${esc(o.nombre)}</span>
+        </button>`,
+    });
+    const ponerBarra = coleccion(c.querySelector('[data-panel="barra"]'), {
+      lote: LOTE_BARRA, extra, etiqueta: t("colores", "colours"), filtros: { deserie, bazar, codigos },
+      html: ({ id, nombre }) => {
+        const col = colorBarra(id), color = (n) => (col[4] ? `linear-gradient(135deg, ${col[n + 2]})` : col[n]);
+        if (leerVista() === "linea") return `<button type="button" role="radio" class="barra-fila" data-barra="${esc(id)}" aria-checked="${(leerFondo().barra || "") === id}"><i class="barra-op${id ? "" : " barra-defecto"}"${col ? ` style="--c-noche:${color(2)};--c-dia:${color(3)}"` : ""}></i>${esc(nombre)}</button>`;
+        return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${esc(id)}" aria-checked="${(leerFondo().barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${color(2)};--c-dia:${color(3)}"` : ""}></button>`;
+      },
+    });
+    const ponerAsistentes = coleccion(c.querySelector('[data-panel="asistente"]'), {
+      lote: LOTE_ASISTENTES, extra, etiqueta: t("asistentes", "assistants"),
+      html: (p) => `<button type="button" role="radio" class="asis-op" data-personaje="${p.id}" aria-checked="${personajeActual() === p.id}">
+          <span class="asis-mini" style="background-image:url('${p.hoja}')"></span>${esc(p.nombre)}</button>`,
+    });
+    const irA = conectarPestanas(c.querySelector(".personalizar"));
+    if (typeof pestana === "string") irA(pestana);
+
     const pintar = () => {
       if (!c.isConnected) { repintarVentana = null; return; }
       const tema = document.documentElement.dataset.theme;
       c.querySelectorAll("[data-modo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modo === (esAuto() ? "auto" : tema))));
-      const f = leerFondo();
-      const ops = [
+      const f = leerFondo(), v = leerVista();
+      c.querySelectorAll("[data-vista]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+      c.querySelectorAll(".col-lista").forEach((x) => x.classList.toggle("en-linea", v === "linea"));
+      const serie = predefinidos().map((p) => PATRONES.has(p.patron) ? { id: p.id, nombre: p.nombre || p.id, patron: p.patron } : { id: p.id, nombre: p.nombre || p.id, img: p.miniatura || p.imagen });
+      ponerFondos(elegidaALaVista([
         { id: "defecto", nombre: t("Por defecto", "Default"), clase: "fondo-defecto" },
-        ...predefinidos().map((p) => PATRONES.has(p.patron) ? { id: p.id, nombre: p.nombre || p.id, patron: p.patron } : { id: p.id, nombre: p.nombre || p.id, img: p.miniatura || p.imagen }),
-        ...comprados(),
         { id: "propio", nombre: t("Tu imagen", "Your image"), img: f.imagen, clase: f.imagen ? "" : "fondo-vacio" },
-      ];
-      caja.innerHTML = ops.map((o) => `<button type="button" role="radio" class="fondo-op ${o.clase || ""}" data-fondo="${esc(o.id)}" aria-checked="${f.elegido === o.id}">
-          <span class="fondo-pic"${o.patron ? ` data-patron="${esc(o.patron)}"` : ""}>${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy" draggable="false">` : o.id === "propio" ? `<b>+</b>` : ""}${etiquetaAnimado(o.patron)}</span>
-          <span class="fondo-nombre">${esc(o.nombre)}</span>
-        </button>`).join("")
-        + (predefinidos().length ? "" : `<p class="muted small fondos-pronto">${t("Pronto habrá fondos para elegir.", "Wallpapers to choose from are coming soon.")}</p>`);
+        ...serie, ...comprados().map((x) => ({ ...x, de: "bazar" })), ...premiados().reverse().map((x) => ({ ...x, de: "codigos" })),
+      ].map((x) => ({ ...x, vivo: x.animado || ANIMADOS.has(x.patron) })), alAbrir.fondo, LOTE_FONDOS, 2));
       const mov = c.querySelector("#fondo-movimiento");
       mov.setAttribute("aria-pressed", String(!f.quieto));
       mov.textContent = f.quieto ? t("Fondos vivos: apagados", "Live wallpapers: off") : t("Fondos vivos: activados", "Live wallpapers: on");
       c.querySelector("#fondo-movimiento-nota").textContent = !f.quieto && pocoMovimiento()
         ? t("Ahora están quietos porque tienes activado «Menos animaciones», en la Guarida o en tu dispositivo.", "They're still for now because “Fewer animations” is on, in GuaridaOS or on your device.")
-        : t("Se mueven «Constelación», «Escamas» y los fondos del Bazar.", "“Constellation”, “Scales” and the Bazaar wallpapers move.");
+        : t("Se mueven los fondos con la etiqueta «Animado».", "Wallpapers labelled “Animated” move.");
       c.querySelector("#fondo-quitar").hidden = !f.imagen;
       c.querySelector("#fondo-ajustar").hidden = !(f.imagen && f.elegido === "propio");
-      const ops2 = [["", t("Por defecto", "Default")], ...Object.entries({ ...COLORES_BARRA, ...Object.fromEntries(Object.entries(BORDES).filter(([id]) => tiene(`borde-${id}`))) }).map(([id, c2]) => [id, t(c2[0], c2[1])])];
-      c.querySelector(".barra-colores").innerHTML = ops2.map(([id, nombre]) => {
-        const col = colorBarra(id), fondo = (n) => (col[4] ? `linear-gradient(135deg, ${col[n + 2]})` : col[n]);
-        return `<button type="button" role="radio" class="barra-op${id ? "" : " barra-defecto"}" data-barra="${id}" aria-checked="${(f.barra || "") === id}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${col ? ` style="--c-noche:${fondo(2)};--c-dia:${fondo(3)}"` : ""}></button>`;
-      }).join("");
-      c.querySelector(".asis-ops").innerHTML = Object.entries(PERSONAJES).map(([id, p]) => `<button type="button" role="radio" class="asis-op" data-personaje="${id}" aria-checked="${personajeActual() === id}">
-          <span class="asis-mini" style="background-image:url('${p.hoja}')"></span>${esc(t(...p.nombre))}</button>`).join("");
+      ponerBarra(elegidaALaVista([
+        { id: "", nombre: t("Por defecto", "Default") },
+        ...Object.entries(COLORES_BARRA).map(([id, x]) => ({ id, nombre: t(x[0], x[1]) })),
+        ...Object.entries(BORDES).filter(([id]) => tiene(`borde-${id}`)).map(([id, x]) => ({ id, nombre: t(x[0], x[1]), de: "bazar" })),
+        ...misPremios().filter((p) => p.borde).reverse().map((p) => ({ id: p.id, nombre: p.nombre, de: "codigos" })),
+      ], alAbrir.barra, LOTE_BARRA, 1));
+      const col = colorBarra(f.barra);
+      c.querySelector("#barra-elegida").textContent = t(`Ahora: ${col ? col[0] : "Por defecto"}.`, `Now: ${col ? col[1] : "Default"}.`);
+      ponerAsistentes(elegidaALaVista(Object.entries(PERSONAJES).map(([id, p]) => ({ id, nombre: t(...p.nombre), hoja: p.hoja })), alAbrir.asistente, LOTE_ASISTENTES));
     };
     repintarVentana = pintar;
+    c.querySelector(".personalizar").addEventListener("click", (e) => { const v = e.target.closest("[data-vista]")?.dataset.vista; if (v) { guardado.escribir(CLAVE_VISTA, v); pintar(); } });
     c.querySelector(".asis-ops").addEventListener("click", (e) => {
       const b = e.target.closest("[data-personaje]");
       if (!b) return;
       cambiarPersonaje(b.dataset.personaje);
       pintar();
-      c.querySelector(`[data-personaje="${b.dataset.personaje}"]`)?.focus();
     });
     c.querySelector("#fondo-movimiento").addEventListener("click", () => {
       const f = leerFondo();
@@ -449,7 +513,6 @@ export function ventanaPersonalizar() {
       if (b.dataset.barra) f.barra = b.dataset.barra;
       guardarFondo(f);
       pintar();
-      c.querySelector(`[data-barra="${b.dataset.barra}"]`)?.focus();
     });
 
     caja.addEventListener("click", (e) => {
@@ -490,5 +553,6 @@ export function ventanaPersonalizar() {
       c.querySelector("#fondo-subir").focus();
     });
     pintar();
+    cargarPremios();   // los que aún no se han abierto; al llegar se repinta
   } });
 }

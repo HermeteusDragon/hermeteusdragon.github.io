@@ -2,6 +2,42 @@
   "_ayuda": "Novedades de GuaridaOS (botón del megáfono en la barra de tareas). La ventana enseña solo las 4 más recientes, ordenadas por fecha; las más viejas puedes dejarlas aquí o borrarlas. Cada una: fecha (AAAA-MM-DD), titulo, titulo_en, puntos (lista de frases) y puntos_en (las mismas, en inglés). Si falta la versión en inglés, sale la española.",
   "novedades": [
     {
+      "fecha": "2026-12-23",
+      "titulo": "DragonCore, el terminal de la Guarida",
+      "titulo_en": "DragonCore, the den's terminal",
+      "puntos": [
+        "Haz clic derecho en el escritorio (o mantén pulsado en el móvil) y elige «DragonCore». Escribe «ayuda» para ver los comandos.",
+        "Abre aplicaciones, busca vídeos, canjea códigos o cambia el fondo y el asistente sin tocar el ratón.",
+        "Escribe «juegos» para ver los de la Zona juegos y ponerte a jugar.",
+        "Con «perfil» sale tu Carné de la Guarida, con tu nombre, tu icono y tus logros. Puedes descargarlo como imagen.",
+        "Y para pasar el rato: «aventura», «adivina», «dado», «matrix» o «dragonfetch»."
+      ],
+      "puntos_en": [
+        "Right-click the desktop (or press and hold on your phone) and choose «DragonCore». Type «help» to see the commands.",
+        "Open apps, search for videos, redeem codes or change your wallpaper and assistant without touching the mouse.",
+        "Type «games» to see the ones in the Game zone and start playing.",
+        "«profile» shows your den identity card, with your name, your icon and your achievements. You can download it as an image.",
+        "And just for fun: «adventure», «guess», «dice», «matrix» or «dragonfetch»."
+      ]
+    },
+    {
+      "fecha": "2026-12-23",
+      "titulo": "Canjea códigos",
+      "titulo_en": "Redeem codes",
+      "puntos": [
+        "Nuevo icono «Códigos» en el escritorio: en algunos vídeos habrá códigos escondidos. Escríbelos ahí y desbloquea su premio.",
+        "Hay fondos de pantalla (alguno, animado), bordes para la barra de tareas y símbolos para tu perfil.",
+        "Tus premios se quedan en la ventana «Códigos»: puedes filtrarlos, verlos en tarjetas o en línea y usarlos desde ahí.",
+        "Se guardan solo en tu dispositivo. Si exportas tu perfil, viajan con él."
+      ],
+      "puntos_en": [
+        "New «Codes» icon on the desktop: some videos will have hidden codes. Type them there and unlock their reward.",
+        "There are wallpapers (some of them animated), taskbar borders and symbols for your profile.",
+        "Your rewards stay in the «Codes» window: you can filter them, see them as cards or as a list, and use them from there.",
+        "They're stored only on your device. If you export your profile, they travel with it."
+      ]
+    },
+    {
       "fecha": "2026-12-22",
       "titulo": "Abre el Bazar",
       "titulo_en": "The Bazaar is open",

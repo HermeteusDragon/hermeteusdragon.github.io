@@ -12,6 +12,8 @@ export const ICONOS = {
   tienda: svg("M7 8V7a5 5 0 0 1 10 0v1h3l-1 13H5L4 8zm2 0h6V7a3 3 0 0 0-6 0zM10 11.5v6l5-3z"),
   // Bazar: un puesto con su toldo
   bazar: svg("M4 3h16l2 5.500a3 3 0 0 1-2 2.800V21H4v-9.700A3 3 0 0 1 2 8.500zm2 8.800V19h7v-5h3v5h2v-7.200a3.500 3.500 0 0 1-3-1 4 4 0 0 1-6 0 3.500 3.500 0 0 1-3 1zM8 13.500h3v3H8z"),
+  // Códigos: un vale con muescas y una estrella
+  codigos: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 5h18a1 1 0 0 1 1 1v3.500a2.500 2.500 0 0 0 0 5V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3.500a2.500 2.500 0 0 0 0-5V6a1 1 0 0 1 1-1zm9 2.800-1.250 2.700-2.950.35 2.200 2-.6 2.900L12 14.300l2.600 1.450-.6-2.900 2.200-2-2.950-.35z"/></svg>`,
   // Idioma: un globo terráqueo
   idioma: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-4.5 5-4.5 13 0 18 4.5-5 4.5-13 0-18z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`,
   cookies: svg("M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-7 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"),
@@ -28,6 +30,8 @@ export const ICONOS = {
   abrir: svg("M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 5v11h14V8z"),
   personalizar: svg("M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v9.6l4.3-4.3 3.2 3.2 4.5-4.5 4 4V6zm4.5 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"),
   novedades: svg("M19 3v18l-6.5-4.5H9.6l1.1 4.5H7.6l-1.2-4.6A4 4 0 0 1 3 12.5v-1A4 4 0 0 1 7 7.5h5.5zm-2 3.8-3.9 2.7H7a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h6.1l3.9 2.7zM21 10a2.5 2.5 0 0 1 0 4z"),
+  // DragonCore: una pantalla con «>_»
+  terminal: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm1.300 5.200L8.100 12l-2.800 2.800 1.400 1.400L10.900 12 6.700 7.800zM12 14.500v2h6v-2z"/></svg>`,
   tema: svg("M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"),
 };
 
