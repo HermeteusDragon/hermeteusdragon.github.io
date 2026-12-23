@@ -9,7 +9,8 @@ import { sonar } from "./sonidos.js";
    empiezan en bronce y suben al repetir la acción. Cada rango da sus monedas al alcanzarlo. */
 const RANGOS = ["bronce", "plata", "oro", "platino"], TOPE = RANGOS.length;
 const NOMBRES = [t("Bronce", "Bronze"), t("Plata", "Silver"), t("Oro", "Gold"), t("Platino", "Platinum")];
-const MONEDAS = [5, 10, 20, 50];
+const MONEDAS = [5, 10, 20, 50];      // las de cada rango, en los logros con niveles
+const MONEDAS_UNA_VEZ = 15;           // las de los que son platino directamente
 
 const CLAVE = "gos_logros";     // { v: 2, hechos: { id: "AAAA-MM-DD", "id:plata": … }, cuentas: { accion: n }, dias: { accion: último día contado } }
 const ID_OK = /^[a-z0-9:. -]{1,60}$/;
@@ -57,7 +58,7 @@ function rango(l, g) {
   return 0;
 }
 /* Monedas del Bazar que han dado los rangos conseguidos. */
-const suma = (l, desde, hasta) => (niveles(l) ? MONEDAS.slice(desde, hasta).reduce((a, n) => a + n, 0) : hasta > desde ? MONEDAS[TOPE - 1] : 0);
+const suma = (l, desde, hasta) => (niveles(l) ? MONEDAS.slice(desde, hasta).reduce((a, n) => a + n, 0) : hasta > desde ? MONEDAS_UNA_VEZ : 0);
 export function monedasDeLogros() {
   const g = leerLogros();
   return lista().reduce((a, l) => a + suma(l, 0, rango(l, g)), 0)
@@ -181,9 +182,9 @@ function pintarLista(panel) {
       const [a, m, d] = g.hechos[clave(l, r - 1)].split("-").map(Number);
       pie = `${t("Conseguido el", "Unlocked on")} ${esc(fechaLarga(new Date(a, m - 1, d)))}`;
     } else if (pide) {
-      const dias = l.diario ? t(" días", " days") : "";
+      const dias = !l.diario ? "" : pide[r] === 1 ? t(" día", " day") : t(" días", " days");
       pie = `${t(`${van} de ${pide[r]}${dias} para ${NOMBRES[r]}`, `${van} of ${pide[r]}${dias} for ${NOMBRES[r]}`)} · ${textoMonedas(MONEDAS[r])}`;
-    } else pie = `${t("Sin conseguir", "Locked")} · ${textoMonedas(MONEDAS[TOPE - 1])}`;
+    } else pie = `${t("Sin conseguir", "Locked")} · ${textoMonedas(MONEDAS_UNA_VEZ)}`;
     return `<li class="logro${r ? ` hecho r-${RANGOS[r - 1]}` : ""}">
       <img src="${imagen(l, r)}" alt="" width="96" height="96">
       ${r ? `<em>${NOMBRES[r - 1]}</em>` : ""}

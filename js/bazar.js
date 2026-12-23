@@ -60,7 +60,7 @@ export function ventanaBazar() {
       c.querySelector(".bazar-saldo span").textContent = tengo === 1 ? t("moneda", "coin") : t("monedas", "coins");
       c.querySelectorAll("[data-seccion]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.seccion === seccion)));
       ganar.innerHTML = `<ul>
-          <li>${t(`<b>Logros:</b> bronce da 5; plata, 10; oro, 20, y platino, 50. Tienes ${logrosConseguidos()} de ${totalLogros()}.`, `<b>Achievements:</b> bronze gives 5; silver, 10; gold, 20; and platinum, 50. You have ${logrosConseguidos()} of ${totalLogros()}.`)}</li>
+          <li>${t(`<b>Logros:</b> los de una sola vez dan 15. En los que tienen niveles, bronce da 5; plata, 10; oro, 20, y platino, 50. Tienes ${logrosConseguidos()} de ${totalLogros()}.`, `<b>Achievements:</b> one-time ones give 15. In those with levels, bronze gives 5; silver, 10; gold, 20; and platinum, 50. You have ${logrosConseguidos()} of ${totalLogros()}.`)}</li>
           <li>${t(`<b>Visitas:</b> ${POR_VISITA} cada día que entras.`, `<b>Visits:</b> ${POR_VISITA} every day you drop by.`)}</li>
           <li>${t(`<b>Monedas escondidas:</b> hay ${ESCONDIDAS.length} por la Guarida y cada una vale ${POR_ESCONDIDA}. Has encontrado ${b.monedas.length}.`, `<b>Hidden coins:</b> there are ${ESCONDIDAS.length} around the den, worth ${POR_ESCONDIDA} each. You've found ${b.monedas.length}.`)}</li>
         </ul><button type="button" class="btn ghost" id="bazar-logros">${t("Ver los logros por completar", "See the achievements left to complete")}</button>`;
