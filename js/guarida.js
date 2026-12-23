@@ -636,7 +636,7 @@ function logrosDeAntes() {
   Object.keys(datos.canales).filter(suscrito).forEach((canal) => accion(`avisos:${canal}`));
   if (leerPerfil()) accion("perfil:crear");
   if (leerFondo().imagen) accion("fondo:propio");
-  if (personajeActual() !== "dragon") accion("asistente:cambiar");
+  if (personajeActual() !== "dragon") accion("asistente:cambiar", true);
   if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) accion("app:instalada");
   addEventListener("appinstalled", () => accion("app:instalada"));
 }

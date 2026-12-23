@@ -4,7 +4,7 @@ import * as V from "./ventanas.js";
 import { esc, datos } from "./util.js";
 import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
-import { accion, leerLogros, totalLogros } from "./logros.js";
+import { accion, logrosConseguidos, totalLogros } from "./logros.js";
 import { saldo, leerBazar, comprar, siCambianMonedas, monedaHTML, ESCONDIDAS, POR_VISITA, POR_ESCONDIDA } from "./monedas.js";
 import { leerFondo, guardarFondo, probarFondo, etiquetaAnimado, FONDOS_BAZAR, BORDES } from "./personalizar.js";
 import { avatar, leerPerfil, ponerSimbolo, siCambiaPerfil, SIMBOLOS_BAZAR, ventanaPerfil } from "./perfil.js";
@@ -60,10 +60,10 @@ export function ventanaBazar() {
       c.querySelector(".bazar-saldo span").textContent = tengo === 1 ? t("moneda", "coin") : t("monedas", "coins");
       c.querySelectorAll("[data-seccion]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.seccion === seccion)));
       ganar.innerHTML = `<ul>
-          <li>${t(`<b>Logros:</b> cada uno da 20 o 40. Tienes ${Object.keys(leerLogros().hechos).length} de ${totalLogros()}.`, `<b>Achievements:</b> each one gives 20 or 40. You have ${Object.keys(leerLogros().hechos).length} of ${totalLogros()}.`)}</li>
+          <li>${t(`<b>Logros:</b> bronce da 5; plata, 10; oro, 20, y platino, 50. Tienes ${logrosConseguidos()} de ${totalLogros()}.`, `<b>Achievements:</b> bronze gives 5; silver, 10; gold, 20; and platinum, 50. You have ${logrosConseguidos()} of ${totalLogros()}.`)}</li>
           <li>${t(`<b>Visitas:</b> ${POR_VISITA} cada día que entras.`, `<b>Visits:</b> ${POR_VISITA} every day you drop by.`)}</li>
           <li>${t(`<b>Monedas escondidas:</b> hay ${ESCONDIDAS.length} por la Guarida y cada una vale ${POR_ESCONDIDA}. Has encontrado ${b.monedas.length}.`, `<b>Hidden coins:</b> there are ${ESCONDIDAS.length} around the den, worth ${POR_ESCONDIDA} each. You've found ${b.monedas.length}.`)}</li>
-        </ul><button type="button" class="btn ghost" id="bazar-logros">${t("Ver los logros que me faltan", "See the achievements I'm missing")}</button>`;
+        </ul><button type="button" class="btn ghost" id="bazar-logros">${t("Ver los logros por completar", "See the achievements left to complete")}</button>`;
       c.querySelector(".bazar-lista").innerHTML = articulos().filter((a) => seccion === "todo" || a.tipo === seccion).map((a) => {
         const mio = Object.hasOwn(b.comprado, a.id), uso = mio && enUso(a);
         const boton = mio ? `<button type="button" class="btn ${uso ? "ghost" : ""}" data-usar="${a.id}" aria-pressed="${uso}">${uso ? t("En uso", "In use") : t("Usar", "Use")}</button>`

@@ -812,11 +812,18 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .logro b { font-size: calc(14px * var(--letra)); line-height: 1.25; overflow-wrap: anywhere; margin-top: 4px; }
 .logro span { font-size: calc(13px * var(--letra)); color: var(--muted); line-height: 1.35; }
 .logro small { margin-top: auto; padding-top: 4px; font-size: calc(12px * var(--letra)); color: var(--muted); }
-.logro.hecho { border-color: #d98a1c; }
+/* Color de cada rango: en el borde y en la etiqueta */
+.r-bronce { --rango: #d98650; }
+.r-plata { --rango: #b4bfd8; }
+.r-oro { --rango: #ffc53a; }
+.r-platino { --rango: #6fe3ec; }
+.logro.hecho { border-color: var(--rango); }
+.logro em, .logro-aviso em { font-style: normal; font-weight: 700; font-size: calc(12px * var(--letra)); line-height: 1.5; color: #14172b; background: var(--rango); border-radius: 999px; padding: 0 10px; }
+.logro-aviso em { align-self: flex-start; }
 .logro:not(.hecho) img { opacity: .75; }
 /* Aviso «¡Logro conseguido!» */
 #logro-zona { position: fixed; z-index: 9500; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
-.logro-aviso { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 420px; padding: 10px 20px 10px 12px; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid #ffc53a; border-radius: 14px; box-shadow: 0 10px 34px rgb(0 0 0 / .45); cursor: pointer; animation: logro-entra .35s ease-out; }
+.logro-aviso { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 420px; padding: 10px 20px 10px 12px; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--rango); border-radius: 14px; box-shadow: 0 10px 34px rgb(0 0 0 / .45); cursor: pointer; animation: logro-entra .35s ease-out; }
 .logro-aviso span { display: flex; flex-direction: column; gap: 2px; }
 .logro-aviso small { font-size: calc(13px * var(--letra)); color: var(--muted); }
 .logro-aviso b { font-size: calc(16px * var(--letra)); }

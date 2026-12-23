@@ -5,16 +5,33 @@ import { esc, guardado, datos, hoyISO, fechaLarga } from "./util.js";
 import { t, idioma } from "./idioma.js";
 import { sonar } from "./sonidos.js";
 
-const CLAVE = "gos_logros";     // { hechos: { id: "AAAA-MM-DD" }, cuentas: { accion: n } }
+/* Rangos, de menor a mayor. Los logros de una sola vez son platino directamente; los que tienen «niveles» en logros.json
+   empiezan en bronce y suben al repetir la acción. Cada rango da sus monedas al alcanzarlo. */
+const RANGOS = ["bronce", "plata", "oro", "platino"], TOPE = RANGOS.length;
+const NOMBRES = [t("Bronce", "Bronze"), t("Plata", "Silver"), t("Oro", "Gold"), t("Platino", "Platinum")];
+const MONEDAS = [5, 10, 20, 50];
+
+const CLAVE = "gos_logros";     // { v: 2, hechos: { id: "AAAA-MM-DD", "id:plata": … }, cuentas: { accion: n }, dias: { accion: último día contado } }
 const ID_OK = /^[a-z0-9:. -]{1,60}$/;
+const FECHA_OK = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+/* Estos logros daban más monedas antes de tener niveles: a quien ya los tuviera se le respeta la diferencia. */
+const DE_ANTES = { calendario: 35, hablar: 15, hoardbreaker: 15, asistente: 15 };
 
 /* Deja solo lo válido (del almacenamiento o de un perfil importado). */
 export function limpiarLogros(o) {
   const pasar = (x, ok) => Object.fromEntries(Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {}).filter(([k, v]) => ID_OK.test(k) && ok(v)).slice(0, 300));
-  return {
-    hechos: pasar(o?.hechos, (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)),
+  const g = {
+    v: 2,
+    hechos: pasar(o?.hechos, FECHA_OK),
     cuentas: pasar(o?.cuentas, (v) => Number.isInteger(v) && v > 0 && v < 1e6),
+    dias: pasar(o?.dias, FECHA_OK),
   };
+  if (o?.v !== 2) {   // guardado antes de que hubiera niveles (2026-12-23)
+    for (const id of Object.keys(DE_ANTES)) if (Object.hasOwn(g.hechos, id)) g.hechos[id + ":antes"] = g.hechos[id];
+    // El calendario contaba cada vez que se abría y ahora cuenta días: quien ya tenía el logro sigue desde bronce.
+    if (Object.hasOwn(g.cuentas, "calendario")) g.cuentas.calendario = Object.hasOwn(g.hechos, "calendario") ? 5 : Math.min(g.cuentas.calendario, 4);
+  }
+  return g;
 }
 export const leerLogros = () => limpiarLogros(guardado.leer(CLAVE));
 
@@ -23,29 +40,53 @@ export function unirLogros(otros) {
   const a = leerLogros(), b = limpiarLogros(otros);
   for (const [k, v] of Object.entries(b.hechos)) if (!Object.hasOwn(a.hechos, k) || v < a.hechos[k]) a.hechos[k] = v;
   for (const [k, v] of Object.entries(b.cuentas)) if (!Object.hasOwn(a.cuentas, k) || v > a.cuentas[k]) a.cuentas[k] = v;
+  for (const [k, v] of Object.entries(b.dias)) if (!Object.hasOwn(a.dias, k) || v > a.dias[k]) a.dias[k] = v;
   guardado.escribir(CLAVE, a);
   repintar();
 }
 
 const lista = () => (datos.logros?.logros || []).filter((l) => l && ID_OK.test(l.id || "") && l.nombre);
-const veces = (l) => Math.max(1, Number(l.veces) || 1);
-/* Monedas del Bazar que da cada logro: 20 si no dice otra cosa. */
-const monedas = (l) => (Number.isInteger(l.monedas) && l.monedas >= 0 ? l.monedas : 20);
-export const monedasDeLogros = () => { const g = leerLogros(); return lista().reduce((a, l) => a + (Object.hasOwn(g.hechos, l.id) ? monedas(l) : 0), 0); };
-export const totalLogros = () => lista().length;
-const textoMonedas = (l) => (monedas(l) ? ` · ${monedas(l)} ${t("monedas", "coins")}` : "");
-
-/* Alguien ha hecho algo que puede dar un logro. */
-export function accion(cual) {
-  const suyos = lista().filter((l) => l.accion === cual);
-  if (!suyos.length) return;
+/* Veces que hacen falta para cada rango ([5, 10, 25, 50]), o null si es de una sola vez. */
+const niveles = (l) => (Array.isArray(l.niveles) && l.niveles.length === TOPE && l.niveles.every((n, i, x) => Number.isInteger(n) && n > (i ? x[i - 1] : 0)) ? l.niveles : null);
+/* Con qué nombre se guarda cada rango: el primero, con el id del logro; los demás, «id:plata»… */
+const clave = (l, r) => (!niveles(l) || r === 0 ? l.id : `${l.id}:${RANGOS[r]}`);
+/* Rango conseguido: 0 (ninguno) a 4 (platino). */
+function rango(l, g) {
+  if (!niveles(l)) return Object.hasOwn(g.hechos, l.id) ? TOPE : 0;
+  for (let r = TOPE - 1; r >= 0; r--) if (Object.hasOwn(g.hechos, clave(l, r))) return r + 1;
+  return 0;
+}
+/* Monedas del Bazar que han dado los rangos conseguidos. */
+const suma = (l, desde, hasta) => (niveles(l) ? MONEDAS.slice(desde, hasta).reduce((a, n) => a + n, 0) : hasta > desde ? MONEDAS[TOPE - 1] : 0);
+export function monedasDeLogros() {
   const g = leerLogros();
-  const pendientes = suyos.filter((l) => !Object.hasOwn(g.hechos, l.id));
-  if (!pendientes.length) return;
-  const n = (Object.hasOwn(g.cuentas, cual) ? g.cuentas[cual] : 0) + 1;
-  g.cuentas[cual] = n;
-  const nuevos = pendientes.filter((l) => n >= veces(l));
-  nuevos.forEach((l) => { g.hechos[l.id] = hoyISO(); });
+  return lista().reduce((a, l) => a + suma(l, 0, rango(l, g)), 0)
+    + Object.keys(DE_ANTES).reduce((a, id) => a + (Object.hasOwn(g.hechos, id + ":antes") ? DE_ANTES[id] : 0), 0);
+}
+export const totalLogros = () => lista().length;
+export const logrosConseguidos = () => { const g = leerLogros(); return lista().filter((l) => rango(l, g)).length; };
+const textoMonedas = (n) => `${n} ${t("monedas", "coins")}`;
+const imagen = (l, r) => `img/logros/${esc(l.id)}${r === 0 ? "_gris" : r === TOPE ? "" : "_" + RANGOS[r - 1]}.png`;
+
+/* Alguien ha hecho algo que puede dar un logro. soloPrimera: para lo que se comprueba al entrar (ya estaba hecho de antes),
+   que da el logro si faltaba pero no cuenta como repetirlo. */
+export function accion(cual, soloPrimera = false) {
+  const g = leerLogros(), hoy = hoyISO();
+  const pendientes = lista().filter((l) => l.accion === cual && rango(l, g) < TOPE);
+  const van = Object.hasOwn(g.cuentas, cual) ? g.cuentas[cual] : 0;
+  if (!pendientes.length || (soloPrimera && van)) return;
+  if (pendientes.some((l) => l.diario)) {      // «diario»: cuenta una vez al día
+    if (g.dias[cual] === hoy) return;
+    g.dias[cual] = hoy;
+  }
+  const n = g.cuentas[cual] = van + 1, nuevos = [];
+  for (const l of pendientes) {
+    const antes = rango(l, g), ahora = niveles(l) ? niveles(l).filter((x) => n >= x).length : TOPE;
+    if (ahora <= antes) continue;
+    if (niveles(l)) for (let r = antes; r < ahora; r++) g.hechos[clave(l, r)] = hoy;
+    else g.hechos[l.id] = hoy;
+    nuevos.push({ l, antes, ahora });
+  }
   guardado.escribir(CLAVE, g);
   repintar();
   nuevos.forEach(avisar);
@@ -63,14 +104,15 @@ const visible = () => new Promise((ok) => {      // si se ha abierto otra pesta�
   document.addEventListener("visibilitychange", ver);
 });
 
-function avisar(l) {
-  cola.push(l);
+function avisar(nuevo) {
+  cola.push(nuevo);
   if (!enseñando) siguiente();
 }
 async function siguiente() {
-  const l = cola.shift();
-  enseñando = !!l;
-  if (!l) return;
+  const nuevo = cola.shift();
+  enseñando = !!nuevo;
+  if (!nuevo) return;
+  const { l, antes, ahora } = nuevo;
   await new Promise((ok) => setTimeout(ok, 500));
   await visible();
   let zona = document.getElementById("logro-zona");
@@ -81,9 +123,9 @@ async function siguiente() {
     document.body.append(zona);
     await new Promise((ok) => setTimeout(ok, 50));   // para que los lectores de pantalla lo anuncien
   }
-  zona.innerHTML = `<button type="button" class="logro-aviso">
-      <img src="img/logros/${esc(l.id)}.png" alt="" width="72" height="72">
-      <span><small>${t("¡Logro conseguido!", "Achievement unlocked!")}${monedas(l) ? ` +${monedas(l)} ${t("monedas", "coins")}` : ""}</small><b>${esc(l.nombre)}</b></span></button>`;
+  zona.innerHTML = `<button type="button" class="logro-aviso r-${RANGOS[ahora - 1]}">
+      <img src="${imagen(l, ahora)}" alt="" width="72" height="72">
+      <span><small>${antes ? t("¡Logro mejorado!", "Achievement upgraded!") : t("¡Logro conseguido!", "Achievement unlocked!")} +${textoMonedas(suma(l, antes, ahora))}</small><b>${esc(l.nombre)}</b><em>${NOMBRES[ahora - 1]}</em></span></button>`;
   sonar("logro");
   let fin;
   const cerrar = () => { clearTimeout(fin); zona.innerHTML = ""; siguiente(); };
@@ -96,7 +138,7 @@ const partible = (s) => esc(s).replace(/([a-z])([A-Z])/g, "$1<wbr>$2");   // «H
 
 /* Filtro y orden elegidos: duran hasta que se recarga la página (no se guardan). */
 let filtro = "todos", orden = "guarida";
-const FILTROS = { todos: t("Todos", "All"), hechos: t("Conseguidos", "Unlocked"), faltan: t("Me faltan", "Locked") };
+const FILTROS = { todos: t("Todos", "All"), hechos: t("Conseguidos", "Unlocked"), faltan: t("Por completar", "To complete") };
 const ORDENES = { guarida: t("Orden de la Guarida", "Default order"), nuevos: t("Últimos conseguidos", "Latest unlocked"), nombre: t("Nombre (A-Z)", "Name (A-Z)") };
 
 export function pintarLogros(panel) {
@@ -117,31 +159,37 @@ export function pintarLogros(panel) {
 
 /* Lo que cambia al filtrar, ordenar o conseguir un logro (los botones no se rehacen, para no perder el foco). */
 function pintarLista(panel) {
-  const g = leerLogros(), todos = lista(), tiene = (l) => Object.hasOwn(g.hechos, l.id);
-  const n = { todos: todos.length, hechos: todos.filter(tiene).length };
-  n.faltan = n.todos - n.hechos;
-  panel.querySelector(".logros-cab b").textContent = t(`${n.hechos} de ${n.todos} logros`, `${n.hechos} of ${n.todos} achievements`);
+  const g = leerLogros(), todos = lista(), tiene = (l) => rango(l, g) > 0, completo = (l) => rango(l, g) === TOPE;
+  const n = { todos: todos.length, hechos: todos.filter(tiene).length, faltan: todos.filter((l) => !completo(l)).length };   // uno en bronce está en las dos listas
+  panel.querySelector(".logros-cab b").textContent = t(`${n.hechos} de ${n.todos} logros · ${n.todos - n.faltan} en platino`, `${n.hechos} of ${n.todos} achievements · ${n.todos - n.faltan} platinum`);
   panel.querySelector(".logros-barra i").style.width = (n.hechos / n.todos) * 100 + "%";
   panel.querySelectorAll("[data-filtro]").forEach((b) => {
     b.setAttribute("aria-pressed", b.dataset.filtro === filtro);
     b.querySelector("span").textContent = n[b.dataset.filtro];
   });
 
-  const vista = todos.filter((l) => filtro === "todos" || tiene(l) === (filtro === "hechos"));
+  const vista = todos.filter((l) => (filtro === "hechos" ? tiene(l) : filtro === "faltan" ? !completo(l) : true));
   if (orden === "nombre") vista.sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
   if (orden === "nuevos") {   // por fecha y, en el mismo día, por el orden en que se guardaron; los que faltan, al final
-    const puesto = Object.keys(g.hechos), clave = (l) => (tiene(l) ? g.hechos[l.id] + String(puesto.indexOf(l.id)).padStart(4, "0") : "");
-    vista.sort((a, b) => clave(b).localeCompare(clave(a)));
+    const puesto = Object.keys(g.hechos), cuando = (l) => { const k = tiene(l) && clave(l, rango(l, g) - 1); return k ? g.hechos[k] + String(puesto.indexOf(k)).padStart(4, "0") : ""; };
+    vista.sort((a, b) => cuando(b).localeCompare(cuando(a)));
   }
   panel.querySelector(".logros").innerHTML = vista.map((l) => {
-    const si = tiene(l), van = Object.hasOwn(g.cuentas, l.accion) ? g.cuentas[l.accion] : 0;
-    const [a, m, d] = si ? g.hechos[l.id].split("-").map(Number) : [];
-    return `<li class="logro${si ? " hecho" : ""}">
-      <img src="img/logros/${esc(l.id)}${si ? "" : "_gris"}.png" alt="" width="96" height="96">
+    const r = rango(l, g), van = Object.hasOwn(g.cuentas, l.accion) ? g.cuentas[l.accion] : 0, pide = niveles(l);
+    let pie;
+    if (r === TOPE) {
+      const [a, m, d] = g.hechos[clave(l, r - 1)].split("-").map(Number);
+      pie = `${t("Conseguido el", "Unlocked on")} ${esc(fechaLarga(new Date(a, m - 1, d)))}`;
+    } else if (pide) {
+      const dias = l.diario ? t(" días", " days") : "";
+      pie = `${t(`${van} de ${pide[r]}${dias} para ${NOMBRES[r]}`, `${van} of ${pide[r]}${dias} for ${NOMBRES[r]}`)} · ${textoMonedas(MONEDAS[r])}`;
+    } else pie = `${t("Sin conseguir", "Locked")} · ${textoMonedas(MONEDAS[TOPE - 1])}`;
+    return `<li class="logro${r ? ` hecho r-${RANGOS[r - 1]}` : ""}">
+      <img src="${imagen(l, r)}" alt="" width="96" height="96">
+      ${r ? `<em>${NOMBRES[r - 1]}</em>` : ""}
       <b>${partible(l.nombre)}</b>
       <span>${partible(l.descripcion || "")}</span>
-      <small>${si ? `${t("Conseguido el", "Unlocked on")} ${esc(fechaLarga(new Date(a, m - 1, d)))}`
-        : veces(l) > 1 ? t(`Sin conseguir · ${van} de ${veces(l)}`, `Locked · ${van} of ${veces(l)}`) : t("Sin conseguir", "Locked")}${si ? "" : textoMonedas(l)}</small>
+      <small>${pie}</small>
     </li>`;
   }).join("");
   panel.querySelector(".logros-vacio").textContent = vista.length ? ""

@@ -1,5 +1,5 @@
 /* Monedas de la Guarida: cuántas hay, lo comprado en el Bazar (js/bazar.js) y las monedas escondidas por la web.
-   Se ganan con los logros (campo «monedas» de datos/logros.json), entrando cada día y encontrando las escondidas.
+   Se ganan con los logros (según el rango: js/logros.js), entrando cada día y encontrando las escondidas.
    El saldo no se guarda: se calcula cada vez (logros + visitas + escondidas − compras). Nunca hay dinero real.
    Se guarda solo en este dispositivo (clave gos_bazar) y viaja al exportar el perfil:
    { comprado: { "fondo-abismo": 80 }, dias: n, ultimo: "AAAA-MM-DD", monedas: ["escritorio"] }. */
