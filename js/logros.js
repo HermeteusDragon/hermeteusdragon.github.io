@@ -12,11 +12,24 @@ const NOMBRES = [t("Bronce", "Bronze"), t("Plata", "Silver"), t("Oro", "Gold"), 
 const MONEDAS = [5, 10, 20, 50];      // las de cada rango, en los logros con niveles
 const MONEDAS_UNA_VEZ = 15;           // las de los que son platino directamente
 
-const CLAVE = "gos_logros";     // { v: 2, hechos: { id: "AAAA-MM-DD", "id:plata": … }, cuentas: { accion: n }, dias: { accion: último día contado } }
+const CLAVE = "gos_logros";     // { v: 2, hechos: { id: "AAAA-MM-DD", "id:plata": … }, cuentas: { accion: n }, dias: { accion: último día contado }, especiales (abajo) }
 const ID_OK = /^[a-z0-9:. -]{1,60}$/;
 const FECHA_OK = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 /* Estos logros daban más monedas antes de tener niveles: a quien ya los tuviera se le respeta la diferencia. */
 const DE_ANTES = { calendario: 35, hablar: 15, hoardbreaker: 15, asistente: 15 };
+
+/* Logros especiales («especiales» en logros.json): uno por canal, infinitos. Cuentan los vídeos abiertos y, una vez al día cada cosa,
+   dan monedas por ver un vídeo y por ir al canal. Se guardan así:
+   { dragon: { videos: abiertos en total, premios: veces que ha dado monedas, dia: último día, hoy: [vídeos abiertos ese día], fue: si ese día fue al canal } } */
+const MONEDAS_ESPECIAL = 7;
+const NADA = { videos: 0, premios: 0, dia: "", hoy: [], fue: false };
+const CANAL_OK = /^[a-z0-9-]{1,30}$/, VIDEO_OK = /^[\w-]{6,20}$/;
+function limpiarEspeciales(o) {
+  const n = (x) => (Number.isInteger(x) && x > 0 && x < 1e6 ? x : 0);
+  return Object.fromEntries(Object.entries(o && typeof o === "object" && !Array.isArray(o) ? o : {}).filter(([k, v]) => CANAL_OK.test(k) && v && typeof v === "object").slice(0, 10)
+    .map(([k, v]) => [k, { videos: n(v.videos), premios: n(v.premios), dia: FECHA_OK(v.dia) ? v.dia : "",
+      hoy: (Array.isArray(v.hoy) ? v.hoy : []).filter((x) => typeof x === "string" && VIDEO_OK.test(x)).slice(0, 100), fue: v.fue === true }]));
+}
 
 /* Deja solo lo válido (del almacenamiento o de un perfil importado). */
 export function limpiarLogros(o) {
@@ -26,6 +39,7 @@ export function limpiarLogros(o) {
     hechos: pasar(o?.hechos, FECHA_OK),
     cuentas: pasar(o?.cuentas, (v) => Number.isInteger(v) && v > 0 && v < 1e6),
     dias: pasar(o?.dias, FECHA_OK),
+    especiales: limpiarEspeciales(o?.especiales),
   };
   if (o?.v !== 2) {   // guardado antes de que hubiera niveles (2026-12-23)
     for (const id of Object.keys(DE_ANTES)) if (Object.hasOwn(g.hechos, id)) g.hechos[id + ":antes"] = g.hechos[id];
@@ -42,8 +56,34 @@ export function unirLogros(otros) {
   for (const [k, v] of Object.entries(b.hechos)) if (!Object.hasOwn(a.hechos, k) || v < a.hechos[k]) a.hechos[k] = v;
   for (const [k, v] of Object.entries(b.cuentas)) if (!Object.hasOwn(a.cuentas, k) || v > a.cuentas[k]) a.cuentas[k] = v;
   for (const [k, v] of Object.entries(b.dias)) if (!Object.hasOwn(a.dias, k) || v > a.dias[k]) a.dias[k] = v;
+  for (const [k, y] of Object.entries(b.especiales)) {
+    const x = Object.hasOwn(a.especiales, k) ? a.especiales[k] : NADA, ultimo = y.dia > x.dia ? y : x, mismo = x.dia === y.dia;
+    a.especiales[k] = { videos: Math.max(x.videos, y.videos), premios: Math.max(x.premios, y.premios), dia: ultimo.dia,
+      hoy: mismo ? [...new Set([...x.hoy, ...y.hoy])] : ultimo.hoy, fue: mismo ? x.fue || y.fue : ultimo.fue };
+  }
   guardado.escribir(CLAVE, a);
   repintar();
+}
+
+const especiales = () => (datos.logros?.especiales || []).filter((l) => l && ID_OK.test(l.id || "") && CANAL_OK.test(l.canal || "") && l.nombre);
+const cuentaDe = (g, canal) => (Object.hasOwn(g.especiales, canal) ? g.especiales[canal] : NADA);
+const vistosTxt = (n) => (n === 1 ? t("1 vídeo visto", "1 video watched") : t(`${n} vídeos vistos`, `${n} videos watched`));
+
+/* Se ha abierto un vídeo del canal (idVideo) o, sin idVideo, el propio canal. El mismo vídeo cuenta una vez al día. */
+export function visitaCanal(canal, idVideo = null) {
+  const l = especiales().find((x) => x.canal === canal);
+  if (!l || (idVideo !== null && !VIDEO_OK.test(idVideo))) return;
+  const g = leerLogros(), hoy = hoyISO(), e = { ...cuentaDe(g, canal) };
+  if (e.dia !== hoy) Object.assign(e, { dia: hoy, hoy: [], fue: false });
+  if (idVideo === null ? e.fue : e.hoy.includes(idVideo)) return;
+  const premio = idVideo === null || !e.hoy.length;      // el primer vídeo del día o la primera visita al canal
+  if (idVideo === null) e.fue = true;
+  else { e.hoy = [...e.hoy, idVideo]; e.videos++; }
+  if (premio) e.premios++;
+  g.especiales[canal] = e;
+  guardado.escribir(CLAVE, g);
+  repintar();
+  if (premio) avisar({ l, videos: e.videos });
 }
 
 const lista = () => (datos.logros?.logros || []).filter((l) => l && ID_OK.test(l.id || "") && l.nombre);
@@ -62,7 +102,8 @@ const suma = (l, desde, hasta) => (niveles(l) ? MONEDAS.slice(desde, hasta).redu
 export function monedasDeLogros() {
   const g = leerLogros();
   return lista().reduce((a, l) => a + suma(l, 0, rango(l, g)), 0)
-    + Object.keys(DE_ANTES).reduce((a, id) => a + (Object.hasOwn(g.hechos, id + ":antes") ? DE_ANTES[id] : 0), 0);
+    + Object.keys(DE_ANTES).reduce((a, id) => a + (Object.hasOwn(g.hechos, id + ":antes") ? DE_ANTES[id] : 0), 0)
+    + Object.values(g.especiales).reduce((a, e) => a + e.premios * MONEDAS_ESPECIAL, 0);
 }
 export const totalLogros = () => lista().length;
 export const logrosConseguidos = () => { const g = leerLogros(); return lista().filter((l) => rango(l, g)).length; };
@@ -113,7 +154,7 @@ async function siguiente() {
   const nuevo = cola.shift();
   enseñando = !!nuevo;
   if (!nuevo) return;
-  const { l, antes, ahora } = nuevo;
+  const { l, antes, ahora, videos } = nuevo, especial = videos !== undefined;
   await new Promise((ok) => setTimeout(ok, 500));
   await visible();
   let zona = document.getElementById("logro-zona");
@@ -124,9 +165,9 @@ async function siguiente() {
     document.body.append(zona);
     await new Promise((ok) => setTimeout(ok, 50));   // para que los lectores de pantalla lo anuncien
   }
-  zona.innerHTML = `<button type="button" class="logro-aviso r-${RANGOS[ahora - 1]}">
-      <img src="${imagen(l, ahora)}" alt="" width="72" height="72">
-      <span><small>${antes ? t("¡Logro mejorado!", "Achievement upgraded!") : t("¡Logro conseguido!", "Achievement unlocked!")} +${textoMonedas(suma(l, antes, ahora))}</small><b>${esc(l.nombre)}</b><em>${NOMBRES[ahora - 1]}</em></span></button>`;
+  zona.innerHTML = `<button type="button" class="logro-aviso r-${especial ? "especial" : RANGOS[ahora - 1]}">
+      <img src="${imagen(l, especial ? TOPE : ahora)}" alt="" width="72" height="72">
+      <span><small>${especial ? t("¡Logro especial!", "Special achievement!") : antes ? t("¡Logro mejorado!", "Achievement upgraded!") : t("¡Logro conseguido!", "Achievement unlocked!")} +${textoMonedas(especial ? MONEDAS_ESPECIAL : suma(l, antes, ahora))}</small><b>${esc(l.nombre)}</b><em>${especial ? vistosTxt(videos) : NOMBRES[ahora - 1]}</em></span></button>`;
   sonar("logro");
   let fin;
   const cerrar = () => { clearTimeout(fin); zona.innerHTML = ""; siguiente(); };
@@ -146,11 +187,13 @@ export function pintarLogros(panel) {
   const todos = lista();
   if (!todos.length) { panel.innerHTML = `<p class="muted">${t("Pronto habrá logros aquí.", "Achievements coming soon.")}</p>`; return; }
   panel.innerHTML = `<div class="logros-cab"><b></b><span class="logros-barra" aria-hidden="true"><i></i></span></div>
+    <h3 class="logros-titulo">${t("Especiales: no se acaban nunca", "Special: they never end")}</h3>
+    <ul class="logros logros-especiales"></ul>
     <div class="logros-filtros">
       <div class="seg" role="group" aria-label="${t("Filtrar los logros", "Filter achievements")}">${Object.entries(FILTROS).map(([k, x]) => `<button type="button" data-filtro="${k}">${x} <span></span></button>`).join("")}</div>
       <select aria-label="${t("Ordenar los logros", "Sort achievements")}">${Object.entries(ORDENES).map(([k, x]) => `<option value="${k}"${k === orden ? " selected" : ""}>${x}</option>`).join("")}</select>
     </div>
-    <ul class="logros"></ul>
+    <ul class="logros logros-lista"></ul>
     <p class="muted logros-vacio" role="status"></p>
     <p class="muted small">${t("Tus logros se guardan solo en este dispositivo. Si exportas tu perfil, van con él.", "Your achievements are only stored on this device. If you export your profile, they go with it.")}</p>`;
   panel.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => { filtro = b.dataset.filtro; pintarLista(panel); }));
@@ -175,7 +218,19 @@ function pintarLista(panel) {
     const puesto = Object.keys(g.hechos), cuando = (l) => { const k = tiene(l) && clave(l, rango(l, g) - 1); return k ? g.hechos[k] + String(puesto.indexOf(k)).padStart(4, "0") : ""; };
     vista.sort((a, b) => cuando(b).localeCompare(cuando(a)));
   }
-  panel.querySelector(".logros").innerHTML = vista.map((l) => {
+  const esp = especiales(), hoy = hoyISO();
+  panel.querySelector(".logros-titulo").hidden = panel.querySelector(".logros-especiales").hidden = !esp.length;
+  panel.querySelector(".logros-especiales").innerHTML = esp.map((l) => {
+    const e = cuentaDe(g, l.canal), si = e.premios > 0, deHoy = e.dia === hoy ? (e.hoy.length ? 1 : 0) + (e.fue ? 1 : 0) : 0;
+    return `<li class="logro${si ? " hecho r-especial" : ""}">
+      <img src="${imagen(l, si ? TOPE : 0)}" alt="" width="96" height="96">
+      ${si ? `<em>${vistosTxt(e.videos)}</em>` : ""}
+      <b>${partible(l.nombre)}</b>
+      <span>${partible(l.descripcion || "")}</span>
+      <small>${t(`Hoy: ${deHoy * MONEDAS_ESPECIAL} de ${2 * MONEDAS_ESPECIAL} monedas`, `Today: ${deHoy * MONEDAS_ESPECIAL} of ${2 * MONEDAS_ESPECIAL} coins`)}</small>
+    </li>`;
+  }).join("");
+  panel.querySelector(".logros-lista").innerHTML = vista.map((l) => {
     const r = rango(l, g), van = Object.hasOwn(g.cuentas, l.accion) ? g.cuentas[l.accion] : 0, pide = niveles(l);
     let pie;
     if (r === TOPE) {

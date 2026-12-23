@@ -5,6 +5,7 @@ import { monedaEscondida } from "./monedas.js";
 import * as V from "./ventanas.js";
 import { esc, guardado, abrirFuera, datos, fechaLarga } from "./util.js";
 import { t } from "./idioma.js";
+import { visitaCanal } from "./logros.js";
 import { bloqueAvisos, conectarAvisos } from "./avisos.js";
 
 const CLAVE_VISTOS = "gos_vistos";       // { dragon: "fecha del último vídeo visto", ... }
@@ -52,6 +53,7 @@ export function ventanaCanal(canal, idVideo = null) {
   const id = "canal-" + canal;
   const ya = V.lista().find((w) => w.id === id);
   if (ya) V.cerrar(id, true);                      // si se pide otro vídeo, la ventana se vuelve a pintar
+  const irAlCanal = () => { abrirFuera(info.url); visitaCanal(canal); };
 
   V.abrir({ id, titulo: info.nombre || canal, icono: canal, ancho: 680, alto: 640, pintar: (c) => {
     if (!lista.length) {
@@ -59,7 +61,7 @@ export function ventanaCanal(canal, idVideo = null) {
         <p class="muted">${esc(info.descripcion || "")}</p>
         <div class="empty">${t("Aún no se han cargado los vídeos de este canal.<br>Mientras tanto, puedes verlos en YouTube.", "This channel's videos haven't loaded yet.<br>You can watch them on YouTube in the meantime.")}</div>
         <div class="actions"><button type="button" class="btn" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button></div>`;
-      c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
+      c.querySelector("#ir-canal").addEventListener("click", irAlCanal);
       return;
     }
 
@@ -72,7 +74,7 @@ export function ventanaCanal(canal, idVideo = null) {
         <button type="button" class="btn ghost" id="ir-canal">${t("Ir al canal", "Go to channel")} ↗</button>
       </div>
       ${bloqueAvisos(canal)}
-      <a class="player" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="${t("Ver en YouTube:", "Watch on YouTube:")} ${esc(v.titulo)}">
+      <a class="player" data-video="${esc(v.id)}" href="${esc(urlVideo(v))}" target="_blank" rel="noopener" aria-label="${t("Ver en YouTube:", "Watch on YouTube:")} ${esc(v.titulo)}">
         <img src="${esc(v.miniatura)}" alt="" loading="lazy">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
         <span class="player-aviso">${t("Se abre en YouTube ↗", "Opens on YouTube ↗")}</span>
@@ -82,12 +84,15 @@ export function ventanaCanal(canal, idVideo = null) {
         <span class="muted">${esc(fechaLarga(v.fecha))}</span>
       </div>
       ${resto.length ? `<h3>${t("Más vídeos", "More videos")}</h3><ul class="list videos">${resto.map((x) => `
-        <li><a class="row video-row" href="${esc(urlVideo(x))}" target="_blank" rel="noopener">
+        <li><a class="row video-row" data-video="${esc(x.id)}" href="${esc(urlVideo(x))}" target="_blank" rel="noopener">
           <img src="${esc(x.miniatura)}" alt="" loading="lazy">
           <span class="what"><b>${esc(x.titulo)}${nuevo(x)}</b><small>${esc(fechaLarga(x.fecha))}</small></span>
           <span class="go">↗</span>
         </a></li>`).join("")}</ul>` : ""}${canal === "dreamforge" ? monedaEscondida("canal") : ""}`;
-    c.querySelector("#ir-canal").addEventListener("click", () => abrirFuera(info.url));
+    c.querySelector("#ir-canal").addEventListener("click", irAlCanal);
+    // Cuenta para el logro especial del canal (también con el botón central del ratón)
+    const abrir = (e) => { const a = e.target.closest("a[data-video]"); if (a && e.button < 2) visitaCanal(canal, a.dataset.video); };
+    c.querySelectorAll("a[data-video]").forEach((a) => { a.addEventListener("click", abrir); a.addEventListener("auxclick", abrir); });
     conectarAvisos(c, canal);
   } });
   marcarVisto(canal);
