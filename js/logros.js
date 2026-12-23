@@ -18,10 +18,11 @@ const FECHA_OK = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 /* Estos logros daban más monedas antes de tener niveles: a quien ya los tuviera se le respeta la diferencia. */
 const DE_ANTES = { calendario: 35, hablar: 15, hoardbreaker: 15, asistente: 15 };
 
-/* Logros especiales («especiales» en logros.json): uno por canal, infinitos. Cuentan los vídeos abiertos y, una vez al día cada cosa,
-   dan monedas por ver un vídeo y por ir al canal. Se guardan así:
+/* Logros especiales («especiales» en logros.json): uno por canal, infinitos. Cuentan los vídeos abiertos (ir al canal cuenta
+   como un vídeo más) y cada día dan monedas por los 4 primeros, que tienen que ser distintos. Se guardan así:
    { dragon: { videos: abiertos en total, premios: veces que ha dado monedas, dia: último día, hoy: [vídeos abiertos ese día], fue: si ese día fue al canal } } */
-const MONEDAS_ESPECIAL = 7;
+const MONEDAS_ESPECIAL = 7, PREMIOS_AL_DIA = 4;
+const cuantosHoy = (e) => (e.dia === hoyISO() ? e.hoy.length + (e.fue ? 1 : 0) : 0);
 const NADA = { videos: 0, premios: 0, dia: "", hoy: [], fue: false };
 const CANAL_OK = /^[a-z0-9-]{1,30}$/, VIDEO_OK = /^[\w-]{6,20}$/;
 function limpiarEspeciales(o) {
@@ -76,9 +77,10 @@ export function visitaCanal(canal, idVideo = null) {
   const g = leerLogros(), hoy = hoyISO(), e = { ...cuentaDe(g, canal) };
   if (e.dia !== hoy) Object.assign(e, { dia: hoy, hoy: [], fue: false });
   if (idVideo === null ? e.fue : e.hoy.includes(idVideo)) return;
-  const premio = idVideo === null || !e.hoy.length;      // el primer vídeo del día o la primera visita al canal
+  const premio = cuantosHoy(e) < PREMIOS_AL_DIA;
   if (idVideo === null) e.fue = true;
-  else { e.hoy = [...e.hoy, idVideo]; e.videos++; }
+  else e.hoy = [...e.hoy, idVideo];
+  e.videos++;
   if (premio) e.premios++;
   g.especiales[canal] = e;
   guardado.escribir(CLAVE, g);
@@ -180,6 +182,13 @@ const partible = (s) => esc(s).replace(/([a-z])([A-Z])/g, "$1<wbr>$2");   // «H
 
 /* Filtro y orden elegidos: duran hasta que se recarga la página (no se guardan). */
 let filtro = "todos", orden = "guarida";
+/* Cómo se ven: «tarjetas» o «linea». Se recuerda en este dispositivo. */
+const CLAVE_VISTA = "gos_logros_vista";
+const leerVista = () => (guardado.leer(CLAVE_VISTA) === "linea" ? "linea" : "tarjetas");
+const VISTAS = {
+  tarjetas: [t("Ver en tarjetas", "Card view"), "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+  linea: [t("Ver en línea", "List view"), "M4 5h4v4H4zM10 6h10v2H10zM4 10h4v4H4zM10 11h10v2H10zM4 15h4v4H4zM10 16h10v2H10z"],
+};
 const FILTROS = { todos: t("Todos", "All"), hechos: t("Conseguidos", "Unlocked"), faltan: t("Por completar", "To complete") };
 const ORDENES = { guarida: t("Orden de la Guarida", "Default order"), nuevos: t("Últimos conseguidos", "Latest unlocked"), nombre: t("Nombre (A-Z)", "Name (A-Z)") };
 
@@ -191,14 +200,23 @@ export function pintarLogros(panel) {
     <ul class="logros logros-especiales"></ul>
     <div class="logros-filtros">
       <div class="seg" role="group" aria-label="${t("Filtrar los logros", "Filter achievements")}">${Object.entries(FILTROS).map(([k, x]) => `<button type="button" data-filtro="${k}">${x} <span></span></button>`).join("")}</div>
-      <select aria-label="${t("Ordenar los logros", "Sort achievements")}">${Object.entries(ORDENES).map(([k, x]) => `<option value="${k}"${k === orden ? " selected" : ""}>${x}</option>`).join("")}</select>
+      <div class="logros-orden"><select aria-label="${t("Ordenar los logros", "Sort achievements")}">${Object.entries(ORDENES).map(([k, x]) => `<option value="${k}"${k === orden ? " selected" : ""}>${x}</option>`).join("")}</select>
+        <div class="seg logros-vista" role="group" aria-label="${t("Cómo ver los logros", "How to view achievements")}">${Object.entries(VISTAS).map(([k, [x, d]]) => `<button type="button" data-vista="${k}" aria-label="${x}" title="${x}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`).join("")}</div></div>
     </div>
     <ul class="logros logros-lista"></ul>
     <p class="muted logros-vacio" role="status"></p>
     <p class="muted small">${t("Tus logros se guardan solo en este dispositivo. Si exportas tu perfil, van con él.", "Your achievements are only stored on this device. If you export your profile, they go with it.")}</p>`;
   panel.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => { filtro = b.dataset.filtro; pintarLista(panel); }));
+  panel.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => { guardado.escribir(CLAVE_VISTA, b.dataset.vista); ponerVista(panel); }));
+  ponerVista(panel);
   panel.querySelector("select").addEventListener("change", (e) => { orden = e.target.value; pintarLista(panel); });
   pintarLista(panel);
+}
+
+function ponerVista(panel) {
+  const v = leerVista();
+  panel.querySelectorAll("[data-vista]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vista === v));
+  panel.querySelectorAll(".logros").forEach((u) => u.classList.toggle("en-linea", v === "linea"));
 }
 
 /* Lo que cambia al filtrar, ordenar o conseguir un logro (los botones no se rehacen, para no perder el foco). */
@@ -218,16 +236,16 @@ function pintarLista(panel) {
     const puesto = Object.keys(g.hechos), cuando = (l) => { const k = tiene(l) && clave(l, rango(l, g) - 1); return k ? g.hechos[k] + String(puesto.indexOf(k)).padStart(4, "0") : ""; };
     vista.sort((a, b) => cuando(b).localeCompare(cuando(a)));
   }
-  const esp = especiales(), hoy = hoyISO();
+  const esp = especiales();
   panel.querySelector(".logros-titulo").hidden = panel.querySelector(".logros-especiales").hidden = !esp.length;
   panel.querySelector(".logros-especiales").innerHTML = esp.map((l) => {
-    const e = cuentaDe(g, l.canal), si = e.premios > 0, deHoy = e.dia === hoy ? (e.hoy.length ? 1 : 0) + (e.fue ? 1 : 0) : 0;
+    const e = cuentaDe(g, l.canal), si = e.premios > 0, deHoy = Math.min(cuantosHoy(e), PREMIOS_AL_DIA);
     return `<li class="logro${si ? " hecho r-especial" : ""}">
       <img src="${imagen(l, si ? TOPE : 0)}" alt="" width="96" height="96">
       ${si ? `<em>${vistosTxt(e.videos)}</em>` : ""}
       <b>${partible(l.nombre)}</b>
       <span>${partible(l.descripcion || "")}</span>
-      <small>${t(`Hoy: ${deHoy * MONEDAS_ESPECIAL} de ${2 * MONEDAS_ESPECIAL} monedas`, `Today: ${deHoy * MONEDAS_ESPECIAL} of ${2 * MONEDAS_ESPECIAL} coins`)}</small>
+      <small>${t(`Hoy: ${deHoy * MONEDAS_ESPECIAL} de ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} monedas`, `Today: ${deHoy * MONEDAS_ESPECIAL} of ${PREMIOS_AL_DIA * MONEDAS_ESPECIAL} coins`)}</small>
     </li>`;
   }).join("");
   panel.querySelector(".logros-lista").innerHTML = vista.map((l) => {
@@ -245,7 +263,8 @@ function pintarLista(panel) {
       ${r ? `<em>${NOMBRES[r - 1]}</em>` : ""}
       <b>${partible(l.nombre)}</b>
       <span>${partible(l.descripcion || "")}</span>
-      <small>${pie}</small>
+      <small>${pie}</small>${pide && r < TOPE ? `
+      <i class="logro-avance" aria-hidden="true"><i style="width:${Math.min(100, (van / pide[r]) * 100)}%"></i></i>` : ""}
     </li>`;
   }).join("");
   panel.querySelector(".logros-vacio").textContent = vista.length ? ""

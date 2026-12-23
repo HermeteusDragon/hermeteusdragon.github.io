@@ -803,9 +803,12 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .logros-filtros .seg { margin: 0; }
 .logros-filtros .seg span { font-weight: 400; }
 .logros-filtros select { height: 36px; padding: 0 8px; font: inherit; font-size: calc(14px * var(--letra)); color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.logros-orden { display: flex; align-items: center; gap: 8px; }
+.logros-vista button { display: grid; place-items: center; padding: 4px 8px; }
+.logros-vista svg { width: 20px; height: 20px; fill: currentColor; }
 .logros-vacio { margin: 0; text-align: center; }
 .logros-vacio:not(:empty) { padding: 24px 0; }
-@media (max-width: 480px) { .logros-filtros > * { width: 100%; } .logros-filtros .seg button { flex: 1; min-height: 38px; padding-inline: 6px; } .logros-filtros select { height: 44px; font-size: calc(16px * var(--letra)); } }
+@media (max-width: 480px) { .logros-filtros > * { width: 100%; } .logros-filtros .seg button { flex: 1; min-height: 38px; padding-inline: 6px; } .logros-filtros select { flex: 1; min-width: 0; height: 44px; font-size: calc(16px * var(--letra)); } .logros-filtros .logros-vista button { flex: none; width: 44px; } }
 .logros { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .logro { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px 12px; text-align: center; border: 1px solid var(--border); border-radius: 12px; background: var(--panel2); }
 .logro img, .logro-aviso img { image-rendering: pixelated; }
@@ -826,6 +829,17 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .logro em, .logro-aviso em { font-style: normal; font-weight: 700; font-size: calc(12px * var(--letra)); line-height: 1.5; color: #14172b; background: var(--rango); border-radius: 999px; padding: 0 10px; }
 .logro-aviso em { align-self: flex-start; }
 .logro:not(.hecho) img { opacity: .75; }
+/* En línea: medalla a la izquierda; al lado, nombre y rango, descripción, y fecha o lo que falta con su barra */
+.logro-avance { display: none; }
+.logros.en-linea { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.en-linea .logro { display: grid; grid-template-columns: 48px 1fr auto; align-content: center; align-items: center; gap: 2px 12px; padding: 8px 12px; text-align: left; }
+.en-linea .logro img { width: 48px; height: 48px; grid-row: 1 / span 4; }
+.en-linea .logro b { grid-column: 2; grid-row: 1; margin: 0; }
+.en-linea .logro em { grid-column: 3; grid-row: 1; white-space: nowrap; }
+.en-linea .logro span, .en-linea .logro small, .en-linea .logro-avance { grid-column: 2 / -1; }
+.en-linea .logro small { margin: 0; padding: 0; }
+.en-linea .logro-avance { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: var(--hover); overflow: hidden; }
+.logro-avance i { display: block; height: 100%; border-radius: 3px; background: var(--rango, #ffc53a); }
 /* Aviso «¡Logro conseguido!» */
 #logro-zona { position: fixed; z-index: 9500; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 54px); display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
 .logro-aviso { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 420px; padding: 10px 20px 10px 12px; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--rango); border-radius: 14px; box-shadow: 0 10px 34px rgb(0 0 0 / .45); cursor: pointer; animation: logro-entra .35s ease-out; }
