@@ -76,16 +76,27 @@ const RUNAS = Array.from("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒ
 const lluvia = (x) => new Promise((ok) => {
   const lienzo = document.createElement("canvas"), v = x.caja.closest(".win");
   lienzo.className = "dc-matrix";
-  lienzo.style.top = x.caja.offsetTop + "px";
-  lienzo.style.height = x.caja.offsetHeight + "px";
   lienzo.setAttribute("aria-hidden", "true");
   v.append(lienzo);
-  lienzo.width = lienzo.clientWidth;
-  lienzo.height = lienzo.clientHeight;
-  const g = lienzo.getContext("2d"), T = 18, gotas = Array.from({ length: Math.ceil(lienzo.width / T) }, () => -azar(30));
-  g.font = `${T - 2}px "Segoe UI Historic", "Noto Sans Runic", sans-serif`;
+  const g = lienzo.getContext("2d"), T = 18, gotas = [];
+  /* Ocupa todo el terminal, también al maximizar o estirar la ventana. Cambiar el tamaño borra el lienzo: se copia lo que había. */
+  const medir = () => {
+    const w = x.caja.offsetWidth, h = x.caja.offsetHeight;
+    if (!w || !h || (w === lienzo.width && h === lienzo.height)) return;   // minimizada, o sin cambios
+    const antes = lienzo.width && lienzo.height ? g.getImageData(0, 0, lienzo.width, lienzo.height) : null;
+    lienzo.style.top = x.caja.offsetTop + "px";
+    lienzo.style.height = h + "px";
+    lienzo.width = w;
+    lienzo.height = h;
+    if (antes) g.putImageData(antes, 0, 0);
+    g.font = `${T - 2}px "Segoe UI Historic", "Noto Sans Runic", sans-serif`;
+    gotas.length = Math.min(gotas.length, Math.ceil(w / T));
+    while (gotas.length < Math.ceil(w / T)) gotas.push(-azar(30));
+  };
+  medir();
   const reloj = setInterval(() => {
     if (!lienzo.isConnected) return fin();
+    medir();
     g.fillStyle = "rgb(8 10 20 / .16)";
     g.fillRect(0, 0, lienzo.width, lienzo.height);
     gotas.forEach((y, i) => {
