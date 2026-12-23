@@ -1,7 +1,13 @@
 {
- "actualizado": "2026-12-21T20:35:38+00:00",
+ "actualizado": "2026-12-23T19:01:06+00:00",
  "canales": {
   "dragon": [
+   {
+    "id": "HVEBn4StOzM",
+    "titulo": "Traigo un REGALO para ti… y ya puedes abrirlo 🎁😱",
+    "fecha": "2026-12-23T19:00:10+00:00",
+    "miniatura": "https://i1.ytimg.com/vi/HVEBn4StOzM/hqdefault.jpg"
+   },
    {
     "id": "Whz-i7MB91E",
     "titulo": "No sobreviví a The Man From The Fog en Minecraft 💀",
@@ -85,12 +91,6 @@
     "titulo": "🚨 SUBNAUTICA 2 | Hoy vamos a acabar la Early access y vamos a invetigar",
     "fecha": "2026-05-23T20:36:34+00:00",
     "miniatura": "https://i2.ytimg.com/vi/uz3Rl-4RdPY/hqdefault.jpg"
-   },
-   {
-    "id": "61ZCBW5wV7c",
-    "titulo": "🚨 SUBNAUTICA 2 | Llegó el momento de ir más profundo",
-    "fecha": "2026-05-15T23:22:34+00:00",
-    "miniatura": "https://i3.ytimg.com/vi/61ZCBW5wV7c/hqdefault.jpg"
    }
   ],
   "dreamforge": [
