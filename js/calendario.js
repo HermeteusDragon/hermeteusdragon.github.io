@@ -1,9 +1,8 @@
-/* Calendario de GuaridaOS: la ventana del mes y la ventana «Esta semana».
-   Las dos leen datos/calendario.md (una sola lista de eventos; la entiende js/calendario_md.js). */
+/* Calendario de GuaridaOS: la ventana del mes. Lee datos/calendario.md (lo entiende js/calendario_md.js). */
 import { accion } from "./logros.js";
 import { monedaEscondida } from "./monedas.js";
 import * as V from "./ventanas.js";
-import { esc, guardado, hoyISO, sumarDias, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
+import { esc, guardado, hoyISO, isoLocal, abrirFuera, ejemplo, etiquetaCanal, diaCorto, datos, eventosOrdenados } from "./util.js";
 import { t, LOCAL } from "./idioma.js";
 
 const MESES = t(
@@ -22,7 +21,7 @@ function primerDia() {
   } catch { return 1; }
 }
 
-/* Una fila de evento (la misma en el mes y en la semana). */
+/* Una fila de evento (la misma en el día elegido y en «Lo próximo»). */
 function filaEvento(e, i, conDia = true) {
   const tag = e.url ? 'button type="button"' : "div";
   return `<li><${tag} class="row" data-i="${i}">
@@ -41,23 +40,6 @@ function avisoRevision() {
   const { eventos, errores = [] } = datos.calendario;
   return `<div class="cal-revisar${errores.length ? " mal" : ""}" role="status"><b>calendario.md</b>: ${eventos.length} ${eventos.length === 1 ? "evento leído" : "eventos leídos"}, ${errores.length ? "y hay algo que revisar:" : "todo bien."}
     ${errores.length ? `<ul>${errores.map((x) => `<li>Línea ${x.linea}: ${esc(x.texto)}.</li>`).join("")}</ul>` : ""}</div>`;
-}
-
-/* ── «Esta semana»: los próximos 7 días ── */
-export function ventanaSemana() {
-  V.abrir({ id: "semana", titulo: t("Esta semana", "This week"), icono: "semana", ancho: 460, alto: 430, pintar: (c) => {
-    const hoy = hoyISO(), fin = sumarDias(hoy, 7);
-    const eventos = eventosOrdenados().filter((e) => e.fecha >= hoy && e.fecha <= fin);
-    c.innerHTML = `<h2>${t("Esta semana en la guarida", "This week in the den")}</h2>
-      <p class="muted">${t("Vídeos, directos y eventos de los próximos 7 días.", "Videos, streams and events for the next 7 days.")}</p>
-      ${eventos.length ? `<ul class="list">${eventos.map((e, i) => filaEvento(e, i)).join("")}</ul>`
-        : `<div class="empty">${t("Esta semana no hay nada anunciado todavía.<br>Pásate por los canales mientras tanto.", "Nothing announced for this week yet.<br>Check out the channels in the meantime.")}</div>`}
-      <div class="actions">
-        <button type="button" class="btn ghost" id="sem-cal">${t("Ver el calendario", "Open the calendar")}</button>
-      </div>`;
-    enlazarFilas(c, eventos);
-    c.querySelector("#sem-cal").addEventListener("click", () => ventanaCalendario());
-  } });
 }
 
 const esMesQueViene = (a, m) => { const h = new Date(), s = new Date(h.getFullYear(), h.getMonth() + 1, 1); return s.getFullYear() === a && s.getMonth() === m; };   // ahí hay una moneda escondida

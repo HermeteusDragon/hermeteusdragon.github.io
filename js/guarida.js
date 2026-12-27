@@ -8,21 +8,22 @@ import { accion, alPulsarAviso } from "./logros.js";
 import { barraSup } from "./ventanas.js";
 
 import { $, esc, sinAcentos, guardado, hoyISO, sumarDias, abrirFuera, ejemplo, diaCorto, datos, cargarDatos, eventosOrdenados } from "./util.js";
-import { ventanaSemana, ventanaCalendario } from "./calendario.js";
+import { ventanaCalendario } from "./calendario.js";
 import { ventanaCanal, nuevos, videosDe, siCambianGlobos, videosNuevos } from "./canales.js";
 import { t, idioma, LOCAL, etiqueta, traducirPagina, selectorIdioma } from "./idioma.js";
 import { abrirTienda } from "./tienda.js";
 import { bajaTotal, revisarEmergencia, suscrito } from "./avisos.js";
 import { ventanaPerfil, leerPerfil, siCambiaPerfil, iconoBarra } from "./perfil.js";
-import { abrirMenu } from "./menu.js";
+import { abrirMenu, cerrarMenu, menuDe } from "./menu.js";
 import { ventanaPersonalizar, aplicarFondo, leerFondo, cambiarTema, vigilarTema } from "./personalizar.js";
 import { ventanaNovedades } from "./novedades.js";
-import { ventanaPanel } from "./panel.js";
+import { ventanaPanel, conectarIdioma } from "./panel.js";
 import { ventanaBazar } from "./bazar.js";
 import { ventanaCodigos } from "./canjear.js";
 import { cargarPremios } from "./codigos.js";
 import { ventanaDragonCore } from "./dragoncore.js";
-import { apuntarVisita, encontrar, encontrada, monedaEscondida } from "./monedas.js";
+import { ventanaPreguntas, preguntas } from "./preguntas.js";
+import { apuntarVisita, encontrar, encontrada, mirarTesoro, monedaEscondida } from "./monedas.js";
 import { pocoMovimiento } from "./ajustes.js";
 import { sonar } from "./sonidos.js";
 import { iniciarAsistente, recibir, personajeActual, ventanaAbierta } from "./asistente.js";
@@ -106,17 +107,20 @@ function pintarEscritorio() {
   });
 }
 
-/* DragonCore, el terminal (js/dragoncore.js): puede abrir las aplicaciones del escritorio y las ventanas del sistema. */
-const abrirDragonCore = () => ventanaDragonCore([...APPS,
-  { id: "semana", nombre: t("Esta semana", "This week"), abrir: ventanaSemana },
+/* Las aplicaciones del escritorio y las ventanas del sistema: lo que pueden abrir DragonCore y las preguntas frecuentes. */
+const todasLasApps = () => [...APPS,
   { id: "personalizar", nombre: t("Personalizar", "Customise"), abrir: () => ventanaPersonalizar() },
   { id: "perfil", nombre: t("Perfil", "Profile"), abrir: () => ventanaPerfil() },
   { id: "logros", nombre: t("Logros", "Achievements"), abrir: () => ventanaPerfil("logros") },
   { id: "novedades", nombre: t("Novedades", "What's new"), abrir: ventanaNovedades },
-  { id: "panel", nombre: t("Panel de control", "Control panel"), abrir: ventanaPanel },
-  { id: "idioma", nombre: t("Idioma", "Language"), abrir: ventanaIdioma },
+  { id: "panel", nombre: t("Panel de control", "Control panel"), abrir: () => ventanaPanel() },
+  { id: "idioma", nombre: t("Idioma", "Language"), abrir: () => ventanaPanel("idioma") },
+  { id: "preguntas", nombre: t("Preguntas frecuentes", "FAQ"), abrir: () => abrirPreguntas() },
   { id: "cookies", nombre: "Cookies", abrir: ventanaCookies },
-], indice, () => juegosZona().map((j) => ({ nombre: j.nombre, abrir: () => ventanaJugar(j) })));
+];
+const abrirPreguntas = (cual) => ventanaPreguntas(todasLasApps(), cual);
+/* DragonCore, el terminal (js/dragoncore.js). */
+const abrirDragonCore = () => ventanaDragonCore(todasLasApps(), indice, () => juegosZona().map((j) => ({ nombre: j.nombre, abrir: () => ventanaJugar(j) })));
 
 /* ── Menú del botón derecho en el escritorio (en lugar del del navegador) ──
    Sobre un icono: «Abrir» y debajo lo general. Con Mayúsculas + clic derecho sale el menú del navegador. */
@@ -135,13 +139,11 @@ function menuEscritorio(e) {
   const y = teclado ? r.top + r.height / 2 : e.clientY;
   abrirMenu(x, y, [
     ...(app ? [{ texto: t(`Abrir ${app.nombre}`, `Open ${app.nombre}`), icono: app.icono, accion: app.abrir }, "-"] : []),
-    { texto: t("Esta semana", "This week"), icono: "semana", accion: ventanaSemana },
-    ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }]),
-    "-",
+    ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }, "-"]),
     { texto: t("Personalizar", "Customise"), icono: "personalizar", accion: ventanaPersonalizar },
     { texto: "DragonCore", icono: "terminal", accion: abrirDragonCore },
     { texto: t("Perfil", "Profile"), icono: "perfil", accion: ventanaPerfil },
-    { texto: t("Idioma", "Language"), icono: "idioma", accion: ventanaIdioma },
+    { texto: t("Idioma", "Language"), icono: "idioma", accion: () => ventanaPanel("idioma") },
     { texto: t("Cookies y datos guardados", "Cookies and stored data"), icono: "cookies", accion: ventanaCookies },
     "-",
     { texto: t("Recargar la Guarida", "Reload GuaridaOS"), icono: "recargar", accion: recargar },
@@ -485,27 +487,6 @@ function ventanaCookies() {
   } });
 }
 
-/* ── Ventana «Idioma» ── */
-function ventanaIdioma() {
-  V.abrir({ id: "idioma", titulo: t("Idioma", "Language"), icono: "idioma", ancho: 380, alto: 240, pintar: (c) => {
-    c.innerHTML = `<h2>${t("Elige el idioma", "Choose your language")}</h2>
-      ${selectorIdioma()}
-      <p class="muted">${t("Al cambiarlo, la Guarida se recarga. Los títulos de los vídeos salen como están en YouTube.", "GuaridaOS reloads when you change it. Video titles appear as they are on YouTube.")}</p>`;
-    conectarIdioma(c);
-  } });
-}
-
-/* Botones Español / English: guarda la elección (gos_idioma) y, si cambia, recarga la página. */
-function conectarIdioma(c) {
-  c.querySelectorAll("[data-idioma]").forEach((b) => b.addEventListener("click", () => {
-    const nuevo = b.dataset.idioma;
-    if (nuevo !== idioma && V.lista().some((v) => v.id.startsWith("jugar-"))
-      && !confirm(t("Tienes un juego abierto y se cerrará al cambiar de idioma. ¿Seguir?", "You have a game open and it will close when you change the language. Continue?"))) return;
-    guardado.escribir("gos_idioma", nuevo);
-    if (nuevo !== idioma) location.reload();
-  }));
-}
-
 /* ── Bienvenida: solo la primera vez, por encima de todo ── */
 function ventanaBienvenida() {
   V.abrir({ id: "bienvenida", titulo: t("Bienvenida", "Welcome"), icono: "info", ancho: 480, alto: 460, modal: true,
@@ -535,7 +516,7 @@ function ventanaBienvenida() {
 /* ── Barra de tareas: ventanas abiertas, reloj y modo noche/día ── */
 /* Ventanas que ya tienen su propio botón fijo en la barra: al abrirlas se marca ese botón
    (punto debajo) en vez de añadir otro icono igual. */
-const FIJOS = { semana: "#tb-home", panel: "#tb-panel", idioma: "#tb-idioma", cookies: "#tb-cookies", novedades: "#tb-novedades", perfil: "#tb-perfil" };
+const FIJOS = { panel: "#tb-panel", preguntas: "#tb-preguntas", cookies: "#tb-cookies", novedades: "#tb-novedades", perfil: "#tb-perfil" };
 /* Botón fijo: si su ventana no está abierta, la abre; si lo está, la minimiza o la recupera (como los demás iconos). */
 const botonFijo = (id, abrir) => () => (V.lista().some((v) => v.id === id) ? V.alternar(id) : abrir());
 
@@ -560,6 +541,23 @@ function pintarBarra() {
     caja.append(b);
   }
   $("#tb-cerrar").hidden = !abiertas.some((v) => !v.velo);
+}
+
+/* Menú del logo de la barra de tareas: todo lo que hay en la barra, con su nombre. Así se llega a todo aunque en el móvil no quepan los botones. */
+function menuInicio(e) {
+  const boton = $("#tb-home");
+  if (menuDe(boton)) return cerrarMenu();
+  abrirMenu(0, 0, [
+    { texto: t("Panel de control", "Control panel"), icono: "panel", accion: () => ventanaPanel() },
+    ...(V.esMovil() ? [] : [{ texto: t("Ordenar iconos", "Tidy up icons"), icono: "ordenar", accion: ordenarIconos }]),
+    "-",
+    { texto: $("#tb-asistente").getAttribute("aria-pressed") === "true" ? t("Esconder el asistente", "Hide the assistant") : t("Enseñar el asistente", "Show the assistant"), icono: "asistente", accion: () => $("#tb-asistente").click() },
+    { texto: t("Preguntas frecuentes", "FAQ"), icono: "preguntas", accion: () => abrirPreguntas() },
+    { texto: "Cookies", icono: "cookies", accion: ventanaCookies },
+    { texto: t("Novedades", "What's new"), icono: "novedades", accion: ventanaNovedades },
+    { texto: t("Perfil", "Profile"), icono: "perfil", accion: () => ventanaPerfil() },
+    ...($("#tb-cerrar").hidden ? [] : ["-", { texto: t("Cerrar todas las ventanas", "Close all windows"), icono: "cerrarTodo", accion: cerrarTodo }]),
+  ], { teclado: e.detail === 0, etiqueta: t("Menú de la Guarida", "Den menu"), boton });
 }
 
 /* Botón «Cerrar todo»: solo sale si hay ventanas abiertas (también las minimizadas). Con un juego abierto, pregunta antes. */
@@ -592,15 +590,18 @@ function reloj() {
 function indice() {
   const r = [];
   const add = (texto, k, tipo, icono, ir) => r.push({ t: texto, k: sinAcentos(texto + " " + k), tipo, icono, ir });
-  APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos channel" : "") + (a.id === "codigos" ? " codigo canjear premio regalo redeem code reward gift" : ""), a.canal ? t("Canal", "Channel") : "App", a.icono, a.abrir));
-  add(t("Esta semana", "This week"), "proximos dias semana calendario week calendar", "App", "semana", ventanaSemana);
+  APPS.forEach((a) => add(a.nombre, (a.sub || "") + " app" + (a.canal ? " canal videos channel" : "") + (a.id === "codigos" ? " codigo canjear premio regalo redeem code reward gift" : "") + (a.id === "calendario" ? " semana proximos dias eventos week events" : ""), a.canal ? t("Canal", "Channel") : "App", a.icono, a.abrir));
   if (datos.comunidad.discord) add("Discord · " + (datos.comunidad.discord.nombre || t("comunidad", "community")), "discord comunidad servidor server chat unirse invitacion community join", t("Comunidad", "Community"), "discord", ventanaDiscord);
   add(t("Perfil", "Profile"), "perfil nombre avatar exportar importar profile name export import", t("Ajuste", "Setting"), "perfil", ventanaPerfil);
   add(t("Logros", "Achievements"), "logros medallas trofeos conseguir achievements medals trophies badges", t("Perfil", "Profile"), "perfil", () => ventanaPerfil("logros"));
   add(t("Personalizar", "Customise"), "personalizar fondo de pantalla imagen barra de tareas color modo noche dia tema wallpaper background image taskbar colour color night day mode theme customise customize asistente personaje lobo goblin slime polilla dragon assistant character wolf moth", t("Ajuste", "Setting"), "personalizar", ventanaPersonalizar);
   add(t("Novedades", "What's new"), "novedades actualizaciones cambios noticias updates news changelog what's new", "App", "novedades", ventanaNovedades);
-  add(t("Panel de control", "Control panel"), "panel de control ajustes configuracion opciones sistema sonidos sonido volumen silencio efectos accesibilidad letra grande contraste animaciones no molestar asistente settings options system sounds volume mute effects accessibility text size large contrast animations do not disturb", t("Ajuste", "Setting"), "panel", ventanaPanel);
-  add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", ventanaIdioma);
+  add(t("Panel de control", "Control panel"), "panel de control ajustes configuracion opciones sistema settings options system", t("Ajuste", "Setting"), "panel", () => ventanaPanel());
+  add(t("Sonido", "Sound"), "sonidos volumen silencio efectos audio sounds volume mute effects", t("Ajuste", "Setting"), "panel", () => ventanaPanel("sonido"));
+  add(t("Accesibilidad", "Accessibility"), "accesibilidad letra grande tamaño contraste animaciones text size large contrast animations", t("Ajuste", "Setting"), "panel", () => ventanaPanel("accesibilidad"));
+  add(t("No molestar", "Do not disturb"), "asistente callar silencio assistant quiet", t("Ajuste", "Setting"), "panel", () => ventanaPanel("asistente"));
+  add(t("Idioma", "Language"), "idioma language español ingles english spanish", t("Ajuste", "Setting"), "idioma", () => ventanaPanel("idioma"));
+  add(t("Preguntas frecuentes", "FAQ"), "preguntas frecuentes ayuda dudas faq help questions", "App", "preguntas", () => abrirPreguntas());
   add(t("Cookies y datos guardados", "Cookies and stored data"), "privacidad almacenamiento borrar privacy storage delete", "App", "cookies", ventanaCookies);
   add(t("Modo noche / día", "Night / day mode"), "tema oscuro claro theme dark light", t("Ajuste", "Setting"), "tema", cambiarTema);
   (datos.recursos.juegos || []).forEach((j) => {
@@ -615,6 +616,7 @@ function indice() {
     add(e.titulo, `${e.canal || ""} calendario evento ${e.fecha}`, diaCorto(e.fecha), "semana", () => ventanaCalendario(e.fecha)));
   ["dragon", "dreamforge"].forEach((canal) => videosDe(canal).forEach((v) =>
     add(v.titulo, `video ${canal} youtube`, t("Vídeo", "Video"), canal, () => ventanaCanal(canal, v.id))));
+  preguntas().forEach((p) => add(p.pregunta, "pregunta duda ayuda question help", t("Pregunta", "Question"), "preguntas", () => abrirPreguntas(p.pregunta)));
   if (!encontrada("buscador")) add(t("Una moneda escondida", "A hidden coin"), "moneda monedas tesoro oro dorada coin coins treasure gold", "???", "bazar", () => encontrar("buscador"));
   return r;
 }
@@ -670,6 +672,7 @@ function mirarVentanas() {
 function logrosDeAntes() {
   Object.keys(datos.canales).filter(suscrito).forEach((canal) => accion(`avisos:${canal}`));
   if (leerPerfil()) accion("perfil:crear");
+  mirarTesoro();
   if (leerFondo().imagen) accion("fondo:propio");
   if (personajeActual() !== "dragon") accion("asistente:cambiar", true);
   if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) accion("app:instalada");
@@ -698,11 +701,11 @@ async function iniciar() {
   reloj();
   vigilarTema();
   iniciarAsistente({ indice, novedades: loNuevo, puedeHablar });
-  $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
-  $("#tb-panel").addEventListener("click", botonFijo("panel", ventanaPanel));
+  $("#tb-home").addEventListener("click", menuInicio);
+  $("#tb-panel").addEventListener("click", botonFijo("panel", () => ventanaPanel()));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
   $("#tb-cerrar").addEventListener("click", cerrarTodo);
-  $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
+  $("#tb-preguntas").addEventListener("click", botonFijo("preguntas", () => abrirPreguntas()));
   $("#tb-cookies").addEventListener("click", botonFijo("cookies", ventanaCookies));
   $("#tb-novedades").addEventListener("click", botonFijo("novedades", ventanaNovedades));
   $("#tb-perfil").addEventListener("click", botonFijo("perfil", ventanaPerfil));

@@ -1,6 +1,6 @@
 # Calendario de la guarida
 
-Escribe tus eventos al final de este archivo. Salen en el Calendario y en «Esta semana».
+Escribe tus eventos al final de este archivo. Salen en el Calendario.
 
 Copia este modelo y cámbialo:
 

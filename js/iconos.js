@@ -30,6 +30,11 @@ export const ICONOS = {
   abrir: svg("M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 5v11h14V8z"),
   personalizar: svg("M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v9.6l4.3-4.3 3.2 3.2 4.5-4.5 4 4V6zm4.5 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"),
   novedades: svg("M19 3v18l-6.5-4.5H9.6l1.1 4.5H7.6l-1.2-4.6A4 4 0 0 1 3 12.5v-1A4 4 0 0 1 7 7.5h5.5zm-2 3.8-3.9 2.7H7a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h6.1l3.9 2.7zM21 10a2.5 2.5 0 0 1 0 4z"),
+  // Asistente y «Cerrar todo»: los mismos dibujos que en la barra de tareas (index.html)
+  asistente: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>`,
+  cerrarTodo: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-.500M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm2 4 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>`,
+  // Preguntas frecuentes: un bocadillo con «?»
+  preguntas: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-5l-4.500 4.200V18H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM8.400 8h2.100c.1-1 .7-1.500 1.600-1.500s1.500.5 1.500 1.300c0 .7-.4 1.100-1.200 1.600-1 .7-1.400 1.300-1.400 2.600h2c0-.7.3-1 1.100-1.500 1-.7 1.600-1.500 1.600-2.800 0-1.800-1.400-3-3.600-3S8.500 5.900 8.400 8zM10.900 13h2.200v2.200h-2.200z"/></svg>`,
   // DragonCore: una pantalla con «>_»
   terminal: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm1.300 5.200L8.100 12l-2.800 2.800 1.400 1.400L10.900 12 6.700 7.800zM12 14.500v2h6v-2z"/></svg>`,
   tema: svg("M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3z"),

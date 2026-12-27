@@ -3,12 +3,13 @@
    Se cierra al elegir, con Escape, al pulsar fuera, al girar o cambiar el tamaño de la ventana. */
 import { ICONOS } from "./iconos.js";
 
-let abierto = null;   // { el, volver }
+let abierto = null;   // { el, volver, boton }
 
 export function cerrarMenu() {
   if (!abierto) return;
-  const { el, volver } = abierto;
+  const { el, volver, boton } = abierto;
   abierto = null;
+  boton?.setAttribute("aria-expanded", "false");
   el.remove();
   removeEventListener("pointerdown", fuera, true);
   removeEventListener("resize", cerrarMenu);
@@ -16,10 +17,13 @@ export function cerrarMenu() {
   removeEventListener("scroll", cerrarMenu, true);
   if (volver?.isConnected && document.activeElement === document.body) volver.focus({ preventScroll: true });
 }
-const fuera = (e) => { if (abierto && !abierto.el.contains(e.target)) cerrarMenu(); };
+const fuera = (e) => { if (abierto && !abierto.el.contains(e.target) && !abierto.boton?.contains(e.target)) cerrarMenu(); };
+/* Si el menú abierto es el de ese botón (al pulsarlo otra vez, se cierra). */
+export const menuDe = (boton) => abierto?.boton === boton;
 
-/* teclado: si se ha abierto con el teclado, el foco va a la primera opción. */
-export function abrirMenu(x, y, opciones, { teclado = false, etiqueta = "" } = {}) {
+/* teclado: si se ha abierto con el teclado, el foco va a la primera opción.
+   boton: el que lo abre (el logo de la barra de tareas); x e y no hacen falta: sale pegado a él, encima o debajo según dónde haya sitio. */
+export function abrirMenu(x, y, opciones, { teclado = false, etiqueta = "", boton = null } = {}) {
   const volver = document.activeElement;
   cerrarMenu();
   const el = document.createElement("div");
@@ -43,6 +47,12 @@ export function abrirMenu(x, y, opciones, { teclado = false, etiqueta = "" } = {
 
   // Dentro de la pantalla: si no cabe a la derecha o abajo, se abre hacia el otro lado.
   const w = el.offsetWidth, h = el.offsetHeight;
+  if (boton) {
+    const r = boton.getBoundingClientRect();
+    x = Math.min(r.left, innerWidth - 4 - w);
+    y = r.top > innerHeight / 2 ? r.top - 10 - h : r.bottom + 6;
+    boton.setAttribute("aria-expanded", "true");
+  }
   el.style.left = Math.max(4, x + w > innerWidth - 4 ? x - w : x) + "px";
   el.style.top = Math.max(4, y + h > innerHeight - 4 ? y - h : y) + "px";
 
@@ -64,7 +74,7 @@ export function abrirMenu(x, y, opciones, { teclado = false, etiqueta = "" } = {
   el.addEventListener("contextmenu", (e) => e.preventDefault());
   items.forEach((b) => b.addEventListener("pointermove", () => b.focus({ preventScroll: true })));
 
-  abierto = { el, volver };
+  abierto = { el, volver, boton };
   addEventListener("pointerdown", fuera, true);
   addEventListener("resize", cerrarMenu);
   addEventListener("blur", cerrarMenu);

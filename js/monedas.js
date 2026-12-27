@@ -6,7 +6,7 @@
 import { guardado, hoyISO } from "./util.js";
 import { t } from "./idioma.js";
 import { sonar } from "./sonidos.js";
-import { monedasDeLogros } from "./logros.js";
+import { accion, monedasDeLogros } from "./logros.js";
 
 const CLAVE = "gos_bazar";
 export const POR_VISITA = 10, POR_ESCONDIDA = 10;
@@ -40,7 +40,9 @@ const oyentes = new Set();
 export const siCambianMonedas = (f) => oyentes.add(f);
 const avisar = () => oyentes.forEach((f) => f());
 document.addEventListener("gos-logros", avisar);
-const guardar = (b) => { guardado.escribir(CLAVE, b); avisar(); };
+/* El logro de encontrarlas todas. También se mira al entrar, por quien ya las tuviera, y al importar un perfil. */
+export const mirarTesoro = () => { if (leerBazar().monedas.length === ESCONDIDAS.length) accion("monedas:todas", true); };
+const guardar = (b) => { guardado.escribir(CLAVE, b); avisar(); mirarTesoro(); };
 
 /* La primera vez que se entra cada día. */
 export function apuntarVisita() {

@@ -32,7 +32,7 @@ export function traducirPagina() {
   document.querySelectorAll("[data-en-ph]").forEach((e) => { e.placeholder = e.dataset.enPh; });
 }
 
-/* Selector Español / English (en la bienvenida y en la ventana «Idioma»). */
+/* Selector Español / English (en la bienvenida y en el Panel de control). */
 export const selectorIdioma = () => `<div class="seg" role="group" aria-label="Idioma / Language">
     <button type="button" lang="es" data-idioma="es" aria-pressed="${idioma === "es"}">Español</button>
     <button type="button" lang="en" data-idioma="en" aria-pressed="${idioma === "en"}">English</button>

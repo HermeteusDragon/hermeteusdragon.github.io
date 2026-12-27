@@ -48,6 +48,7 @@ export const datos = {
   novedades: { novedades: [] },   // actualizaciones de la Guarida (ventana «Novedades»)
   asistente: { fechas: [], frases: [] },   // frases y fechas especiales del asistente (js/asistente.js)
   bazar: { articulos: [] },       // lo que se vende en el Bazar (js/bazar.js)
+  preguntas: { grupos: [] },      // preguntas frecuentes (js/preguntas.js)
   logros: { logros: [] },         // logros (Perfil → Logros, js/logros.js)
   comunidad: {},                  // servidor de Discord (ventana «Discord»)                     // dirección del Worker y clave pública de los avisos (js/avisos.js)
 };

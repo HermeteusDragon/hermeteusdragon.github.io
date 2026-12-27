@@ -50,12 +50,12 @@
   <div id="windows"></div>
 
   <nav class="taskbar" aria-label="Barra de tareas" data-en-label="Taskbar">
-    <button type="button" class="tb-btn tb-logo" id="tb-home" aria-label="Esta semana" data-en-label="This week">
+    <button type="button" class="tb-btn tb-logo" id="tb-home" aria-haspopup="menu" aria-expanded="false" aria-label="Menú de la Guarida" data-en-label="Den menu">
       <svg viewBox="0 0 22 24" aria-hidden="true">
         <path d="M11 1 21 6.5v11L11 23 1 17.5v-11z" fill="none" stroke="#ffb02e" stroke-width="2"/>
         <path d="M11 6.5 16 9.25v5.5L11 17.5 6 14.75v-5.5z" fill="#7c5cff"/>
       </svg>
-      <span class="tip" data-en="This week">Esta semana</span>
+      <span class="tip" data-en="Menu">Menú</span>
     </button>
     <button type="button" class="tb-btn" id="tb-panel" aria-label="Panel de control" data-en-label="Control panel">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.08 4.85L10.35 2.14L13.65 2.14L13.92 4.85L15.70 5.59L17.81 3.86L20.14 6.19L18.41 8.30L19.15 10.08L21.86 10.35L21.86 13.65L19.15 13.92L18.41 15.70L20.14 17.81L17.81 20.14L15.70 18.41L13.92 19.15L13.65 21.86L10.35 21.86L10.08 19.15L8.30 18.41L6.19 20.14L3.86 17.81L5.59 15.70L4.85 13.92L2.14 13.65L2.14 10.35L4.85 10.08L5.59 8.30L3.86 6.19L6.19 3.86L8.30 5.59zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>
@@ -64,10 +64,6 @@
     <button type="button" class="tb-btn" id="tb-ordenar" aria-label="Ordenar los iconos del escritorio" data-en-label="Tidy up the desktop icons">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm9 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/></svg>
       <span class="tip" data-en="Tidy up icons">Ordenar iconos</span>
-    </button>
-    <button type="button" class="tb-btn" id="tb-idioma" aria-label="Idioma / Language">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-4.5 5-4.5 13 0 18 4.5-5 4.5-13 0-18z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-      <span class="tip" data-en="Language">Idioma</span>
     </button>
     <div class="tb-wins" id="tb-wins"></div>
     <button type="button" class="tb-btn" id="tb-cerrar" aria-label="Cerrar todas las ventanas" data-en-label="Close all windows" hidden>
@@ -78,6 +74,10 @@
     <button type="button" class="tb-btn" id="tb-asistente" aria-pressed="true" aria-label="Enseñar o esconder el asistente (Ctrl+K para buscar)" data-en-label="Show or hide the assistant (Ctrl+K to search)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
       <span class="tip" data-en="Assistant">Asistente</span>
+    </button>
+    <button type="button" class="tb-btn" id="tb-preguntas" aria-label="Preguntas frecuentes" data-en-label="Frequently asked questions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-5l-4.500 4.200V18H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM8.400 8h2.100c.1-1 .7-1.500 1.600-1.500s1.500.5 1.500 1.300c0 .7-.4 1.100-1.200 1.600-1 .7-1.400 1.300-1.400 2.600h2c0-.7.3-1 1.100-1.500 1-.7 1.600-1.500 1.600-2.800 0-1.800-1.400-3-3.600-3S8.500 5.900 8.400 8zM10.900 13h2.200v2.200h-2.200z"/></svg>
+      <span class="tip" data-en="FAQ">Preguntas frecuentes</span>
     </button>
     <button type="button" class="tb-btn" id="tb-cookies" aria-label="Cookies y datos guardados" data-en-label="Cookies and stored data">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5zm-3.5 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-7 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4-4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>

@@ -1,0 +1,113 @@
+{
+  "_ayuda": "Preguntas frecuentes, por grupos y en el orden en que salen. pregunta y respuesta; con «_en», en inglés (si falta, sale el español). Si respuesta está vacía, la pregunta NO sale en la web: así puedes dejarla apuntada. abrir (opcional): pone un botón que abre esa ventana: dragon, dreamforge, discord, proyectos, recursos, calendario, tienda, bazar, codigos, semana, personalizar, perfil, logros, novedades, panel, idioma o cookies.",
+  "grupos": [
+    {
+      "titulo": "La Guarida",
+      "titulo_en": "The den",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué es GuaridaOS?",
+          "pregunta_en": "What is GuaridaOS?",
+          "respuesta": "Es mi web con aspecto de sistema operativo. Aquí tienes los vídeos de mis dos canales, el calendario, recursos para tus juegos y los juegos que he creado. Es solo una web: no cambia nada en tu equipo.",
+          "respuesta_en": "It's my website, made to look like an operating system. Here you'll find videos from my two channels, the calendar, resources for your games and the games I've made. It's only a website: it doesn't change anything on your device."
+        },
+        {
+          "pregunta": "¿Cuesta algo?",
+          "pregunta_en": "Does it cost anything?",
+          "respuesta": "No, es gratis. Las monedas son solo de la Guarida: se ganan usándola y nunca se pagan con dinero.",
+          "respuesta_en": "No, it's free. Coins only exist inside the den: you earn them by using it and never pay for them with real money."
+        },
+        {
+          "pregunta": "¿Cómo consigo monedas?",
+          "pregunta_en": "How do I get coins?",
+          "respuesta": "Entrando cada día, consiguiendo logros y encontrando las monedas escondidas. Se gastan en el Bazar, en fondos, bordes y símbolos.",
+          "respuesta_en": "By dropping by each day, unlocking achievements and finding the hidden coins. You spend them at the Bazaar on wallpapers, borders and symbols.",
+          "abrir": "bazar"
+        },
+        {
+          "pregunta": "¿Dónde encuentro los códigos?",
+          "pregunta_en": "Where do I find codes?",
+          "respuesta": "En algunos de mis vídeos hay códigos escondidos. Escríbelos en la ventana «Códigos» y desbloquea su premio.",
+          "respuesta_en": "Some of my videos have hidden codes. Type them in the “Codes” window to unlock their reward.",
+          "abrir": "codigos"
+        },
+        {
+          "pregunta": "¿Qué datos guardas de mí?",
+          "pregunta_en": "What data do you keep about me?",
+          "respuesta": "Ninguno personal. Tus preferencias, logros y monedas se quedan en tu dispositivo. En la ventana de Cookies está explicado todo, también lo de los avisos de vídeos.",
+          "respuesta_en": "Nothing personal. Your preferences, achievements and coins stay on your device. The Cookies window explains everything, including video alerts.",
+          "abrir": "cookies"
+        },
+        {
+          "pregunta": "¿Puedo llevarme mis logros y monedas a otro dispositivo?",
+          "pregunta_en": "Can I take my achievements and coins to another device?",
+          "respuesta": "Sí. En «Perfil», exporta tu perfil: se descarga un archivo. En el otro dispositivo, impórtalo desde el mismo sitio.",
+          "respuesta_en": "Yes. In “Profile”, export your profile to download a file. On the other device, import it from the same place.",
+          "abrir": "perfil"
+        },
+        {
+          "pregunta": "¿Puedo instalar la Guarida como una aplicación?",
+          "pregunta_en": "Can I install the den as an app?",
+          "respuesta": "Sí. En el menú de tu navegador, busca «Instalar» o «Añadir a pantalla de inicio». El nombre cambia según el navegador, y alguno no lo permite.",
+          "respuesta_en": "Yes. In your browser's menu, look for “Install” or “Add to Home Screen”. The name depends on the browser, and some don't support it."
+        },
+        {
+          "pregunta": "He encontrado un fallo, ¿dónde te lo cuento?",
+          "pregunta_en": "I've found a bug. Where can I tell you?",
+          "respuesta": "En mi servidor de Discord. Dime qué estabas haciendo y si era en el móvil o en el ordenador.",
+          "respuesta_en": "On my Discord server. Tell me what you were doing and whether you were on a phone or a computer.",
+          "abrir": "discord"
+        }
+      ]
+    },
+    {
+      "titulo": "Los canales",
+      "titulo_en": "The channels",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué diferencia hay entre los dos canales?",
+          "pregunta_en": "What's the difference between the two channels?",
+          "respuesta": "En HermeteusDragon subo gameplays, sobre todo de Subnautica. En HermeteusDreamforge, vídeo-ensayos de diseño de videojuegos.",
+          "respuesta_en": "On HermeteusDragon I upload gameplays, mostly Subnautica. On HermeteusDreamforge, video essays on game design."
+        },
+        {
+          "pregunta": "¿Cuándo sale el próximo vídeo?",
+          "pregunta_en": "When is the next video coming out?",
+          "respuesta": "Lo que ya tiene fecha está en el calendario.",
+          "respuesta_en": "Anything with a set date is in the calendar.",
+          "abrir": "calendario"
+        },
+        {
+          "pregunta": "¿Cómo me entero de los vídeos nuevos?",
+          "pregunta_en": "How do I find out about new videos?",
+          "respuesta": "Abre la ventana de un canal y pulsa «🔔 Avisarme». Puedes quitar los avisos cuando quieras, en el mismo sitio.",
+          "respuesta_en": "Open a channel's window and press “🔔 Notify me”. You can turn alerts off whenever you like, in the same place."
+        },
+        {
+          "pregunta": "¿Cada cuánto publicas?",
+          "pregunta_en": "How often do you post?",
+          "respuesta": "",
+          "respuesta_en": ""
+        },
+        {
+          "pregunta": "¿Qué mods usas?",
+          "pregunta_en": "Which mods do you use?",
+          "respuesta": "",
+          "respuesta_en": ""
+        },
+        {
+          "pregunta": "¿Con qué grabas y editas?",
+          "pregunta_en": "What do you record and edit with?",
+          "respuesta": "",
+          "respuesta_en": ""
+        },
+        {
+          "pregunta": "¿Qué ordenador tienes?",
+          "pregunta_en": "What computer do you have?",
+          "respuesta": "",
+          "respuesta_en": ""
+        }
+      ]
+    }
+  ]
+}

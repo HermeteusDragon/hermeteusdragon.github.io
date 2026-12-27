@@ -472,6 +472,8 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 }
 .tb-btn:hover .tip, .tb-btn:focus-visible .tip { opacity: 1; transform: translateX(-50%); }
 .tb-logo svg { width: 24px; height: 26px; }
+.tb-logo[aria-expanded="true"] { background: var(--tint); }
+.tb-logo[aria-expanded="true"] .tip { display: none; }
 .tb-sep { flex: none; width: 1px; height: 26px; margin: 0 4px; background: var(--border); }
 .tb-wins { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-wins:empty { display: none; }
@@ -769,7 +771,6 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .sonidos-op { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 6px 0 4px; }
 .sonidos-op .encuadre-zoom { flex: 1 1 200px; }
 .sonidos-op output { min-width: 46px; text-align: right; font-weight: 400; color: var(--muted); }
-.panel-op + .panel-op { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--border); }
 .panel-op h3 { margin: 10px 0 2px; }
 .panel-op .seg { flex-wrap: wrap; margin: 6px 0 10px; }
 .interruptores { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
@@ -794,6 +795,16 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 .barra-defecto { background: linear-gradient(135deg, var(--muted) 50%, var(--border) 50%); }
 
 /* Ventana «Novedades» */
+/* Preguntas frecuentes: cada una se despliega */
+.pregunta { margin: 8px 0; background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; }
+.pregunta summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; font-weight: 600; cursor: pointer; list-style: none; border-radius: 12px; }
+.pregunta summary::-webkit-details-marker { display: none; }
+.pregunta summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pregunta[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.pregunta summary:hover { background: var(--hover); }
+.pregunta > div { padding: 0 14px 14px; }
+.pregunta p { margin: 0; }
+.pregunta .btn { margin-top: 10px; }
 .novedades h2 { margin-bottom: 2px; }
 .novedad { margin-top: 14px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; }
 .novedad:first-of-type { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
@@ -1054,7 +1065,7 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 }
 
 /* ── Móvil de lado: hay poca altura, así que el nombre y la barra de tareas comparten una sola franja arriba ── */
-@media (max-width: 360px) { .tb-btn { flex: 0 1 40px; min-width: 0; } }   /* móviles muy estrechos: los botones se encogen para caber todos */
+@media (max-width: 420px) { .tb-btn { flex: 0 1 40px; min-width: 0; } }   /* móviles estrechos: los botones se encogen para caber todos */
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --barra-sup: 40px; --barra-inf: 0px; }
   .os-logo svg { width: 17px; height: 19px; }
