@@ -3,7 +3,7 @@
    Al pulsar un juego se abre su ficha, y el botón «Jugar» de la ficha lo abre en su ventana (jugar, en guarida.js).
    No se carga nada de itch.io hasta entonces. */
 import * as V from "./ventanas.js";
-import { esc, sinAcentos } from "./util.js";
+import { esc, sinAcentos, abrirFuera } from "./util.js";
 import { t, LOCAL, etiqueta } from "./idioma.js";
 import { monedaEscondida } from "./monedas.js";
 
@@ -27,6 +27,21 @@ function iconoApp(j) {
   return `<span class="tienda-ic"><img src="${esc(img)}" alt="" draggable="false" style="object-position:${x} 50%"></span>`;
 }
 
+/* Documento de diseño (GDD) en su ventana, con el visor de Google Drive: no se carga nada de Google hasta abrirla.
+   Un enlace que no sea de un archivo de Drive no se puede meter en la ventana (index.html solo deja Drive): se abre en otra pestaña. */
+function abrirGDD(j) {
+  const id = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(j.gdd)?.[1];
+  if (!id) return abrirFuera(j.gdd);
+  V.abrir({ id: "gdd-" + j.jugar, titulo: `GDD · ${j.nombre}`, icono: "dreamforge", ancho: 900, alto: 680, pintar: (c) => {
+    c.classList.add("win-juego");
+    c.innerHTML = `<div class="juego-marco gdd-marco"><iframe src="https://drive.google.com/file/d/${id}/preview" title="GDD · ${esc(j.nombre)}" allow="fullscreen"></iframe></div>
+      <div class="juego-pie">
+        <span class="muted">${t("Se ve con el visor de Google Drive.", "Shown with the Google Drive viewer.")}</span>
+        <a class="btn" href="${esc(j.gdd)}" target="_blank" rel="noopener">${t("Ver GDD ↗", "View GDD ↗")}</a>
+      </div>`;
+  } }).classList.add("win-gdd");
+}
+
 /* Ficha de un juego: banner, descripción, etiquetas y botones «Jugar», itch.io y, si tiene el campo gdd, su documento de diseño. */
 function abrirFicha(j, jugar) {
   V.abrir({ id: "ficha-" + j.jugar, titulo: j.nombre, icono: "tienda", ancho: 520, alto: 440, pintar: (c) => {
@@ -37,11 +52,12 @@ function abrirFicha(j, jugar) {
         <div class="actions">
           <button type="button" class="btn tienda-jugar">${t("▶ Jugar", "▶ Play")}</button>
           ${j.url ? `<a class="btn ghost" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
-          ${j.gdd ? `<a class="btn ghost" href="${esc(j.gdd)}" target="_blank" rel="noopener" title="${t("Documento de diseño del juego", "Game design document")}">${t("Ver GDD ↗", "View GDD ↗")}</a>` : ""}
+          ${j.gdd ? `<button type="button" class="btn ghost ficha-gdd" title="${t("Documento de diseño del juego", "Game design document")}">${t("Ver GDD", "View GDD")}</button>` : ""}
         </div>
         ${sinAcentos(j.nombre) === "hoardbreaker" ? monedaEscondida("juego") : ""}
       </div>`;
     c.querySelector(".tienda-jugar").addEventListener("click", () => jugar(j));
+    c.querySelector(".ficha-gdd")?.addEventListener("click", () => abrirGDD(j));
   } });
 }
 

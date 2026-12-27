@@ -445,6 +445,8 @@ function ventanaCookies() {
         Para dejar de recibirlos, pulsa «🔕 Dejar de avisarme» o «Borrar mis datos» aquí abajo: se borra también de Cloudflare.</p>
       <h3>Juegos de navegador</h3>
       <p>Los juegos de navegador (en Proyectos y en Zona juegos) se cargan desde itch.io solo cuando abres uno para jugar; itch.io puede usar sus propias cookies.</p>
+      <h3>Documentos de diseño (GDD)</h3>
+      <p>El GDD de un juego se carga con el visor de Google Drive solo cuando pulsas «Ver GDD»; Google puede usar sus propias cookies.</p>
       <h3>Vídeos de YouTube</h3>
       <p>Las miniaturas de los vídeos se cargan desde los servidores de imágenes de YouTube, sin cookies.
         Los vídeos no se reproducen dentro de la Guarida: al pulsar uno se abre en YouTube, en otra pestaña.</p>
@@ -462,6 +464,8 @@ function ventanaCookies() {
         To stop receiving them, press “🔕 Stop alerts” or “Delete my data” below: it is deleted from Cloudflare too.</p>
       <h3>Browser games</h3>
       <p>Browser games (in Projects and in Game zone) load from itch.io only when you open one to play; itch.io may use its own cookies.</p>
+      <h3>Game design documents (GDD)</h3>
+      <p>A game's GDD loads with the Google Drive viewer only when you press “View GDD”; Google may use its own cookies.</p>
       <h3>YouTube videos</h3>
       <p>Video thumbnails load from YouTube's image servers, without cookies.
         Videos don't play inside GuaridaOS: when you press one, it opens on YouTube in another tab.</p>

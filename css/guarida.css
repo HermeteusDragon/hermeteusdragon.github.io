@@ -1046,7 +1046,7 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .tb-wins, .taskbar .tb-sep, .tb-clock { display: none !important; }
   #tb-ordenar { display: none; }   /* en el móvil los iconos ya van siempre ordenados */
   .asis { width: 64px; height: 64px; }
-  body:has(.win-jugando.is-focus:not([hidden])) :is(.asis, .asis-globo) { display: none; }   /* que no tape los botones del juego */
+  body:has(:is(.win-jugando, .win-gdd).is-focus:not([hidden])) :is(.asis, .asis-globo) { display: none; }   /* que no tape los botones del juego */
   .tb-btn .tip { display: none; }
   .canal-head { flex-direction: column; }
   .video-row img { width: 96px; }
