@@ -555,6 +555,15 @@ function pintarBarra() {
     b.addEventListener("click", () => V.alternar(v.id));
     caja.append(b);
   }
+  $("#tb-cerrar").hidden = !abiertas.some((v) => !v.velo);
+}
+
+/* Botón «Cerrar todo»: solo sale si hay ventanas abiertas (también las minimizadas). Con un juego abierto, pregunta antes. */
+function cerrarTodo() {
+  if (V.lista().some((v) => v.id.startsWith("jugar-"))
+    && !confirm(t("Tienes un juego abierto y también se cerrará. ¿Seguir?", "You have a game open and it will close too. Continue?"))) return;
+  V.cerrarTodas();
+  $("#tb-home").focus({ preventScroll: true });   // este botón se esconde: que el teclado no pierda el sitio
 }
 
 /* Botón «Perfil», a la derecha del todo: el avatar y el nombre, o una silueta si aún no hay perfil. */
@@ -688,6 +697,7 @@ async function iniciar() {
   $("#tb-home").addEventListener("click", botonFijo("semana", ventanaSemana));
   $("#tb-panel").addEventListener("click", botonFijo("panel", ventanaPanel));
   $("#tb-ordenar").addEventListener("click", ordenarIconos);
+  $("#tb-cerrar").addEventListener("click", cerrarTodo);
   $("#tb-idioma").addEventListener("click", botonFijo("idioma", ventanaIdioma));
   $("#tb-cookies").addEventListener("click", botonFijo("cookies", ventanaCookies));
   $("#tb-novedades").addEventListener("click", botonFijo("novedades", ventanaNovedades));

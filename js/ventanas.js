@@ -97,6 +97,14 @@ export function cerrar(id, callado = false) {
   if (arriba) enfocar(arriba[0]); else alCambiar();
 }
 
+/* Cierra todas menos las de aviso (modales), con un solo sonido. */
+export function cerrarTodas() {
+  const ids = [...ventanas].filter(([, v]) => !v.velo).map(([id]) => id);
+  if (!ids.length) return;
+  sonar("cerrar");
+  ids.forEach((id) => cerrar(id, true));
+}
+
 export function minimizar(id) {
   const v = ventanas.get(id);
   if (!v) return;

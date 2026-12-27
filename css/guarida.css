@@ -475,7 +475,7 @@ button.banner { font: inherit; color: inherit; text-align: left; cursor: pointer
 .tb-sep { flex: none; width: 1px; height: 26px; margin: 0 4px; background: var(--border); }
 .tb-wins { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-wins:empty { display: none; }
-.tb-wins:empty + .tb-sep { display: none; }
+#tb-cerrar[hidden], .tb-wins:empty + #tb-cerrar[hidden] + .tb-sep { display: none; }
 /* Fondo de pantalla elegido en «Personalizar» (con un velo para que se lean los iconos) */
 html.con-fondo body {
   background: linear-gradient(rgb(5 7 16 / .28), rgb(5 7 16 / .28)), var(--fondo) var(--fondo-pos, center) / var(--fondo-tam, cover) no-repeat fixed, var(--bg);
@@ -1043,7 +1043,7 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
   .win.is-modal { inset: auto 8px calc(var(--abajo) + 8px) 8px !important; padding: 0; border-radius: 14px; border-width: 1px; max-height: calc(100dvh - var(--arriba) - var(--abajo) - 16px); }
   .win.is-modal .win-bar { border-radius: 14px 14px 0 0; }
   .taskbar { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; padding: 4px; }
-  .tb-wins, .tb-wins + .tb-sep, .tb-clock { display: none; }
+  .tb-wins, .taskbar .tb-sep, .tb-clock { display: none !important; }
   #tb-ordenar { display: none; }   /* en el móvil los iconos ya van siempre ordenados */
   .asis { width: 64px; height: 64px; }
   body:has(.win-jugando.is-focus:not([hidden])) :is(.asis, .asis-globo) { display: none; }   /* que no tape los botones del juego */
@@ -1054,6 +1054,7 @@ body.encuadrando > *:not(.encuadre) { visibility: hidden; }
 }
 
 /* ── Móvil de lado: hay poca altura, así que el nombre y la barra de tareas comparten una sola franja arriba ── */
+@media (max-width: 360px) { .tb-btn { flex: 0 1 40px; min-width: 0; } }   /* móviles muy estrechos: los botones se encogen para caber todos */
 @media (max-height: 500px) and (orientation: landscape) {
   :root { --barra-sup: 40px; --barra-inf: 0px; }
   .os-logo svg { width: 17px; height: 19px; }

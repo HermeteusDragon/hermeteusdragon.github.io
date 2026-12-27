@@ -27,7 +27,7 @@ function iconoApp(j) {
   return `<span class="tienda-ic"><img src="${esc(img)}" alt="" draggable="false" style="object-position:${x} 50%"></span>`;
 }
 
-/* Ficha de un juego: banner, descripción, etiquetas y botón «Jugar». */
+/* Ficha de un juego: banner, descripción, etiquetas y botones «Jugar», itch.io y, si tiene el campo gdd, su documento de diseño. */
 function abrirFicha(j, jugar) {
   V.abrir({ id: "ficha-" + j.jugar, titulo: j.nombre, icono: "tienda", ancho: 520, alto: 440, pintar: (c) => {
     c.innerHTML = `<div class="ficha">
@@ -37,6 +37,7 @@ function abrirFicha(j, jugar) {
         <div class="actions">
           <button type="button" class="btn tienda-jugar">${t("▶ Jugar", "▶ Play")}</button>
           ${j.url ? `<a class="btn ghost" href="${esc(j.url)}" target="_blank" rel="noopener">${t("Ver en itch.io ↗", "View on itch.io ↗")}</a>` : ""}
+          ${j.gdd ? `<a class="btn ghost" href="${esc(j.gdd)}" target="_blank" rel="noopener" title="${t("Documento de diseño del juego", "Game design document")}">${t("Ver GDD ↗", "View GDD ↗")}</a>` : ""}
         </div>
         ${sinAcentos(j.nombre) === "hoardbreaker" ? monedaEscondida("juego") : ""}
       </div>`;
